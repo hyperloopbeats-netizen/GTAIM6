@@ -12,11 +12,11 @@ Open `index.html` in a modern browser. It is one self-contained file.
 The source is in `src/`. It needs Python 3 and Node.
 
 ```sh
-python3 src/build.py   # writes src/saltline.html (the page body) and src/game.out.js
+python3 src/build.py   # writes index.html (the game) and src/game.out.js (the script alone)
 cd src && node dup.js  # checks for duplicate names
 ```
 
-`index.html` at the root is `saltline.html` wrapped in a normal HTML document.
+`index.html` is build output: change the files in `src/` and run the build.
 
 - `build.py` – the build, and the list of modules in the order they are joined
 - `page.html` – the page: markup and base styles, with placeholders the build fills

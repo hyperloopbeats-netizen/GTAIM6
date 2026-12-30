@@ -13,12 +13,14 @@ so a module may only rely on modules listed before it.
 page.html is the page around the script. Its placeholders are filled with
 the CSS files, three.js (vendor/three.min.js) and the script.
 
-Writes src/game.out.js (the script) and src/saltline.html (the page body).
+Writes index.html at the root of the repository (the game, one self-contained page)
+and src/game.out.js (the script alone, for the checks).
 """
 import os
 import sys
 
 SRC = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(SRC)
 HELPERS = ['save.js', 'timing.js', 'surf.js']
 CORE = 'game.js'
 MODULES = [
@@ -82,7 +84,7 @@ def main():
     js = script()
     with open(os.path.join(SRC, 'game.out.js'), 'w', encoding='utf-8') as f:
         f.write(js)
-    with open(os.path.join(SRC, 'saltline.html'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page(js))
 
 

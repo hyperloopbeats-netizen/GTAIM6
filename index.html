@@ -1,10 +1,14 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Saltline Open City (Copy)</title>
-<meta name="claude:search" content="An open-city 3D action game in the browser, in the style of GTA. You walk, drive, ride and fly around a coastal city, take on jobs, eat, watch matches, visit shops, a casino and your own house, and play your own music on the radio. It has blocky characters, a day and night cycle and a touch-screen HUD.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f16">
+<title>GTAIM6: Saltline Open City</title>
+<meta name="description" content="An open-city 3D action game in the browser, in the style of GTA. You walk, drive, ride and fly around a coastal city, take on jobs, eat, watch matches, visit shops, a casino and your own house, and play your own music on the radio. It has blocky characters, a day and night cycle and a touch-screen HUD.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Pixelify+Sans:wght@700&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#0d0f16;--bone:#f1ece2;--sig:#ffb347;--pink:#ff5d8f;--teal:#3fe0c5;--fd:'Big Shoulders Display',Impact,'Arial Narrow',sans-serif;--fl:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
+:root{color-scheme:dark;--ink:#0d0f16;--bone:#f1ece2;--sig:#ffb347;--pink:#ff5d8f;--teal:#3fe0c5;--fd:'Barlow Condensed','Arial Narrow',sans-serif;--fl:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font-family:var(--fl)}
 #app{position:fixed;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -346,7 +350,19 @@ body.win #ctx{display:none}
 #czchips i{width:22px;height:22px;margin-left:-6px;border-radius:50%;background:#d6453d;border:3px dashed #fff;box-shadow:0 2px 3px #0008}
 #czchips i:nth-child(3n){background:#2e7dd1}#czchips i:nth-child(3n+1){background:#2fa37b}
 #czchips b{margin-left:10px;font-size:13px;color:#f2c14e}
+/* ===== dialogs ===== */
+#ask,#gpulost{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:#05060acc}
+#ask[hidden],#gpulost[hidden]{display:none}
+#ask .card,#gpulost .card{width:min(460px,100%);background:#121724f5;border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 18px 60px #000a}
+#ask h3,#gpulost h3{margin:0 0 8px;font:700 30px/1.05 var(--fp);text-transform:uppercase;color:var(--bone)}
+#ask p,#gpulost p{margin:0 0 18px;font-size:18px;line-height:1.35;color:#d6dbe4}
+#ask .row,#gpulost .row{justify-content:flex-end;margin:0}
+#ask button,#gpulost button{border-radius:10px;letter-spacing:.08em}
+#ask button.danger{background:#d0412b;border-color:#d0412b;color:#fff}
+#ask button:focus-visible,#gpulost button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 </style>
+</head>
+<body>
 <div id="app">
 <canvas id="view"></canvas>
 <div id="hurt"></div>
@@ -4205,8 +4221,82 @@ void main() {
 }`,Kx=class{constructor(){this.texture=null,this.mesh=null,this.depthNear=0,this.depthFar=0}init(e,t){if(this.texture===null){let i=new Sf(e.texture);(e.depthNear!==t.depthNear||e.depthFar!==t.depthFar)&&(this.depthNear=e.depthNear,this.depthFar=e.depthFar),this.texture=i}}getMesh(e){if(this.texture!==null&&this.mesh===null){let t=e.cameras[0].viewport,i=new vn({vertexShader:L9,fragmentShader:F9,uniforms:{depthColor:{value:this.texture},depthWidth:{value:t.z},depthHeight:{value:t.w}}});this.mesh=new ht(new w0(20,20),i)}return this.mesh}reset(){this.texture=null,this.mesh=null}getDepthTexture(){return this.texture}},Jx=class extends So{constructor(e,t){super();let i=this,s=null,o=1,r=null,a="local-floor",l=1,c=null,u=null,f=null,h=null,p=null,d=null,m=typeof XRWebGLBinding<"u",x=new Kx,v={},y=t.getContextAttributes(),b=null,g=null,E=[],M=[],_=new We,T=null,w=new zn;w.viewport=new Jt;let S=new zn;S.viewport=new Jt;let R=[w,S],z=new ip,I=null,L=null;this.cameraAutoUpdate=!0,this.enabled=!1,this.isPresenting=!1,this.getController=function(G){let te=E[G];return te===void 0&&(te=new Fc,E[G]=te),te.getTargetRaySpace()},this.getControllerGrip=function(G){let te=E[G];return te===void 0&&(te=new Fc,E[G]=te),te.getGripSpace()},this.getHand=function(G){let te=E[G];return te===void 0&&(te=new Fc,E[G]=te),te.getHandSpace()};function U(G){let te=M.indexOf(G.inputSource);if(te===-1)return;let oe=E[te];oe!==void 0&&(oe.update(G.inputSource,G.frame,c||r),oe.dispatchEvent({type:G.type,data:G.inputSource}))}function k(){s.removeEventListener("select",U),s.removeEventListener("selectstart",U),s.removeEventListener("selectend",U),s.removeEventListener("squeeze",U),s.removeEventListener("squeezestart",U),s.removeEventListener("squeezeend",U),s.removeEventListener("end",k),s.removeEventListener("inputsourceschange",C);for(let G=0;G<E.length;G++){let te=M[G];te!==null&&(M[G]=null,E[G].disconnect(te))}I=null,L=null,x.reset();for(let G in v)delete v[G];e.setRenderTarget(b),p=null,h=null,f=null,s=null,g=null,J.stop(),i.isPresenting=!1,e.setPixelRatio(T),e.setSize(_.width,_.height,!1),i.dispatchEvent({type:"sessionend"})}this.setFramebufferScaleFactor=function(G){o=G,i.isPresenting===!0&&console.warn("THREE.WebXRManager: Cannot change framebuffer scale while presenting.")},this.setReferenceSpaceType=function(G){a=G,i.isPresenting===!0&&console.warn("THREE.WebXRManager: Cannot change reference space type while presenting.")},this.getReferenceSpace=function(){return c||r},this.setReferenceSpace=function(G){c=G},this.getBaseLayer=function(){return h!==null?h:p},this.getBinding=function(){return f===null&&m&&(f=new XRWebGLBinding(s,t)),f},this.getFrame=function(){return d},this.getSession=function(){return s},this.setSession=async function(G){if(s=G,s!==null){if(b=e.getRenderTarget(),s.addEventListener("select",U),s.addEventListener("selectstart",U),s.addEventListener("selectend",U),s.addEventListener("squeeze",U),s.addEventListener("squeezestart",U),s.addEventListener("squeezeend",U),s.addEventListener("end",k),s.addEventListener("inputsourceschange",C),y.xrCompatible!==!0&&await t.makeXRCompatible(),T=e.getPixelRatio(),e.getSize(_),m&&"createProjectionLayer"in XRWebGLBinding.prototype){let oe=null,ee=null,le=null;y.depth&&(le=y.stencil?t.DEPTH24_STENCIL8:t.DEPTH_COMPONENT24,oe=y.stencil?Kc:Tc,ee=y.stencil?jc:oo);let xe={colorFormat:t.RGBA8,depthFormat:le,scaleFactor:o};f=this.getBinding(),h=f.createProjectionLayer(xe),s.updateRenderState({layers:[h]}),e.setPixelRatio(1),e.setSize(h.textureWidth,h.textureHeight,!1),g=new Zn(h.textureWidth,h.textureHeight,{format:$0,type:wi,depthTexture:new Xr(h.textureWidth,h.textureHeight,ee,void 0,void 0,void 0,void 0,void 0,void 0,oe),stencilBuffer:y.stencil,colorSpace:e.outputColorSpace,samples:y.antialias?4:0,resolveDepthBuffer:h.ignoreDepthValues===!1,resolveStencilBuffer:h.ignoreDepthValues===!1})}else{let oe={antialias:y.antialias,alpha:!0,depth:y.depth,stencil:y.stencil,framebufferScaleFactor:o};p=new XRWebGLLayer(s,t,oe),s.updateRenderState({baseLayer:p}),e.setPixelRatio(1),e.setSize(p.framebufferWidth,p.framebufferHeight,!1),g=new Zn(p.framebufferWidth,p.framebufferHeight,{format:$0,type:wi,colorSpace:e.outputColorSpace,stencilBuffer:y.stencil,resolveDepthBuffer:p.ignoreDepthValues===!1,resolveStencilBuffer:p.ignoreDepthValues===!1})}g.isXRRenderTarget=!0,this.setFoveation(l),c=null,r=await s.requestReferenceSpace(a),J.setContext(s),J.start(),i.isPresenting=!0,i.dispatchEvent({type:"sessionstart"})}},this.getEnvironmentBlendMode=function(){if(s!==null)return s.environmentBlendMode},this.getDepthTexture=function(){return x.getDepthTexture()};function C(G){for(let te=0;te<G.removed.length;te++){let oe=G.removed[te],ee=M.indexOf(oe);ee>=0&&(M[ee]=null,E[ee].disconnect(oe))}for(let te=0;te<G.added.length;te++){let oe=G.added[te],ee=M.indexOf(oe);if(ee===-1){for(let xe=0;xe<E.length;xe++)if(xe>=M.length){M.push(oe),ee=xe;break}else if(M[xe]===null){M[xe]=oe,ee=xe;break}if(ee===-1)break}let le=E[ee];le&&le.connect(oe)}}let A=new K,F=new K;function H(G,te,oe){A.setFromMatrixPosition(te.matrixWorld),F.setFromMatrixPosition(oe.matrixWorld);let ee=A.distanceTo(F),le=te.projectionMatrix.elements,xe=oe.projectionMatrix.elements,j=le[14]/(le[10]-1),O=le[14]/(le[10]+1),q=(le[9]+1)/le[5],ue=(le[9]-1)/le[5],de=(le[8]-1)/le[0],$=(xe[8]+1)/xe[0],se=j*de,fe=j*$,me=ee/(-de+$),ge=me*-de;if(te.matrixWorld.decompose(G.position,G.quaternion,G.scale),G.translateX(ge),G.translateZ(me),G.matrixWorld.compose(G.position,G.quaternion,G.scale),G.matrixWorldInverse.copy(G.matrixWorld).invert(),le[10]===-1)G.projectionMatrix.copy(te.projectionMatrix),G.projectionMatrixInverse.copy(te.projectionMatrixInverse);else{let ce=j+me,P=O+me,D=se-ge,B=fe+(ee-ge),X=q*O/P*ce,re=ue*O/P*ce;G.projectionMatrix.makePerspective(D,B,X,re,ce,P),G.projectionMatrixInverse.copy(G.projectionMatrix).invert()}}function N(G,te){te===null?G.matrixWorld.copy(G.matrix):G.matrixWorld.multiplyMatrices(te.matrixWorld,G.matrix),G.matrixWorldInverse.copy(G.matrixWorld).invert()}this.updateCamera=function(G){if(s===null)return;let te=G.near,oe=G.far;x.texture!==null&&(x.depthNear>0&&(te=x.depthNear),x.depthFar>0&&(oe=x.depthFar)),z.near=S.near=w.near=te,z.far=S.far=w.far=oe,(I!==z.near||L!==z.far)&&(s.updateRenderState({depthNear:z.near,depthFar:z.far}),I=z.near,L=z.far),z.layers.mask=G.layers.mask|6,w.layers.mask=z.layers.mask&3,S.layers.mask=z.layers.mask&5;let ee=G.parent,le=z.cameras;N(z,ee);for(let xe=0;xe<le.length;xe++)N(le[xe],ee);le.length===2?H(z,w,S):z.projectionMatrix.copy(w.projectionMatrix),Z(G,z,ee)};function Z(G,te,oe){oe===null?G.matrix.copy(te.matrixWorld):(G.matrix.copy(oe.matrixWorld),G.matrix.invert(),G.matrix.multiply(te.matrixWorld)),G.matrix.decompose(G.position,G.quaternion,G.scale),G.updateMatrixWorld(!0),G.projectionMatrix.copy(te.projectionMatrix),G.projectionMatrixInverse.copy(te.projectionMatrixInverse),G.isPerspectiveCamera&&(G.fov=Rc*2*Math.atan(1/G.projectionMatrix.elements[5]),G.zoom=1)}this.getCamera=function(){return z},this.getFoveation=function(){if(!(h===null&&p===null))return l},this.setFoveation=function(G){l=G,h!==null&&(h.fixedFoveation=G),p!==null&&p.fixedFoveation!==void 0&&(p.fixedFoveation=G)},this.hasDepthSensing=function(){return x.texture!==null},this.getDepthSensingMesh=function(){return x.getMesh(z)},this.getCameraTexture=function(G){return v[G]};let Q=null;function W(G,te){if(u=te.getViewerPose(c||r),d=te,u!==null){let oe=u.views;p!==null&&(e.setRenderTargetFramebuffer(g,p.framebuffer),e.setRenderTarget(g));let ee=!1;oe.length!==z.cameras.length&&(z.cameras.length=0,ee=!0);for(let O=0;O<oe.length;O++){let q=oe[O],ue=null;if(p!==null)ue=p.getViewport(q);else{let $=f.getViewSubImage(h,q);ue=$.viewport,O===0&&(e.setRenderTargetTextures(g,$.colorTexture,$.depthStencilTexture),e.setRenderTarget(g))}let de=R[O];de===void 0&&(de=new zn,de.layers.enable(O),de.viewport=new Jt,R[O]=de),de.matrix.fromArray(q.transform.matrix),de.matrix.decompose(de.position,de.quaternion,de.scale),de.projectionMatrix.fromArray(q.projectionMatrix),de.projectionMatrixInverse.copy(de.projectionMatrix).invert(),de.viewport.set(ue.x,ue.y,ue.width,ue.height),O===0&&(z.matrix.copy(de.matrix),z.matrix.decompose(z.position,z.quaternion,z.scale)),ee===!0&&z.cameras.push(de)}let le=s.enabledFeatures;if(le&&le.includes("depth-sensing")&&s.depthUsage=="gpu-optimized"&&m){f=i.getBinding();let O=f.getDepthInformation(oe[0]);O&&O.isValid&&O.texture&&x.init(O,s.renderState)}if(le&&le.includes("camera-access")&&m){e.state.unbindTexture(),f=i.getBinding();for(let O=0;O<oe.length;O++){let q=oe[O].camera;if(q){let ue=v[q];ue||(ue=new Sf,v[q]=ue);let de=f.getCameraImage(q);ue.sourceTexture=de}}}}for(let oe=0;oe<E.length;oe++){let ee=M[oe],le=E[oe];ee!==null&&le!==void 0&&le.update(ee,te,c||r)}Q&&Q(G,te),te.detectedPlanes&&i.dispatchEvent({type:"planesdetected",data:te}),d=null}let J=new IM;J.setAnimationLoop(W),this.setAnimationLoop=function(G){Q=G},this.dispose=function(){}}},tu=new _0,N9=new Je;function U9(n,e){function t(x,v){x.matrixAutoUpdate===!0&&x.updateMatrix(),v.value.copy(x.matrix)}function i(x,v){v.color.getRGB(x.fogColor.value,Ix(n)),v.isFog?(x.fogNear.value=v.near,x.fogFar.value=v.far):v.isFogExp2&&(x.fogDensity.value=v.density)}function s(x,v,y,b,g){v.isMeshBasicMaterial||v.isMeshLambertMaterial?o(x,v):v.isMeshToonMaterial?(o(x,v),f(x,v)):v.isMeshPhongMaterial?(o(x,v),u(x,v)):v.isMeshStandardMaterial?(o(x,v),h(x,v),v.isMeshPhysicalMaterial&&p(x,v,g)):v.isMeshMatcapMaterial?(o(x,v),d(x,v)):v.isMeshDepthMaterial?o(x,v):v.isMeshDistanceMaterial?(o(x,v),m(x,v)):v.isMeshNormalMaterial?o(x,v):v.isLineBasicMaterial?(r(x,v),v.isLineDashedMaterial&&a(x,v)):v.isPointsMaterial?l(x,v,y,b):v.isSpriteMaterial?c(x,v):v.isShadowMaterial?(x.color.value.copy(v.color),x.opacity.value=v.opacity):v.isShaderMaterial&&(v.uniformsNeedUpdate=!1)}function o(x,v){x.opacity.value=v.opacity,v.color&&x.diffuse.value.copy(v.color),v.emissive&&x.emissive.value.copy(v.emissive).multiplyScalar(v.emissiveIntensity),v.map&&(x.map.value=v.map,t(v.map,x.mapTransform)),v.alphaMap&&(x.alphaMap.value=v.alphaMap,t(v.alphaMap,x.alphaMapTransform)),v.bumpMap&&(x.bumpMap.value=v.bumpMap,t(v.bumpMap,x.bumpMapTransform),x.bumpScale.value=v.bumpScale,v.side===ts&&(x.bumpScale.value*=-1)),v.normalMap&&(x.normalMap.value=v.normalMap,t(v.normalMap,x.normalMapTransform),x.normalScale.value.copy(v.normalScale),v.side===ts&&x.normalScale.value.negate()),v.displacementMap&&(x.displacementMap.value=v.displacementMap,t(v.displacementMap,x.displacementMapTransform),x.displacementScale.value=v.displacementScale,x.displacementBias.value=v.displacementBias),v.emissiveMap&&(x.emissiveMap.value=v.emissiveMap,t(v.emissiveMap,x.emissiveMapTransform)),v.specularMap&&(x.specularMap.value=v.specularMap,t(v.specularMap,x.specularMapTransform)),v.alphaTest>0&&(x.alphaTest.value=v.alphaTest);let y=e.get(v),b=y.envMap,g=y.envMapRotation;b&&(x.envMap.value=b,tu.copy(g),tu.x*=-1,tu.y*=-1,tu.z*=-1,b.isCubeTexture&&b.isRenderTargetTexture===!1&&(tu.y*=-1,tu.z*=-1),x.envMapRotation.value.setFromMatrix4(N9.makeRotationFromEuler(tu)),x.flipEnvMap.value=b.isCubeTexture&&b.isRenderTargetTexture===!1?-1:1,x.reflectivity.value=v.reflectivity,x.ior.value=v.ior,x.refractionRatio.value=v.refractionRatio),v.lightMap&&(x.lightMap.value=v.lightMap,x.lightMapIntensity.value=v.lightMapIntensity,t(v.lightMap,x.lightMapTransform)),v.aoMap&&(x.aoMap.value=v.aoMap,x.aoMapIntensity.value=v.aoMapIntensity,t(v.aoMap,x.aoMapTransform))}function r(x,v){x.diffuse.value.copy(v.color),x.opacity.value=v.opacity,v.map&&(x.map.value=v.map,t(v.map,x.mapTransform))}function a(x,v){x.dashSize.value=v.dashSize,x.totalSize.value=v.dashSize+v.gapSize,x.scale.value=v.scale}function l(x,v,y,b){x.diffuse.value.copy(v.color),x.opacity.value=v.opacity,x.size.value=v.size*y,x.scale.value=b*.5,v.map&&(x.map.value=v.map,t(v.map,x.uvTransform)),v.alphaMap&&(x.alphaMap.value=v.alphaMap,t(v.alphaMap,x.alphaMapTransform)),v.alphaTest>0&&(x.alphaTest.value=v.alphaTest)}function c(x,v){x.diffuse.value.copy(v.color),x.opacity.value=v.opacity,x.rotation.value=v.rotation,v.map&&(x.map.value=v.map,t(v.map,x.mapTransform)),v.alphaMap&&(x.alphaMap.value=v.alphaMap,t(v.alphaMap,x.alphaMapTransform)),v.alphaTest>0&&(x.alphaTest.value=v.alphaTest)}function u(x,v){x.specular.value.copy(v.specular),x.shininess.value=Math.max(v.shininess,1e-4)}function f(x,v){v.gradientMap&&(x.gradientMap.value=v.gradientMap)}function h(x,v){x.metalness.value=v.metalness,v.metalnessMap&&(x.metalnessMap.value=v.metalnessMap,t(v.metalnessMap,x.metalnessMapTransform)),x.roughness.value=v.roughness,v.roughnessMap&&(x.roughnessMap.value=v.roughnessMap,t(v.roughnessMap,x.roughnessMapTransform)),v.envMap&&(x.envMapIntensity.value=v.envMapIntensity)}function p(x,v,y){x.ior.value=v.ior,v.sheen>0&&(x.sheenColor.value.copy(v.sheenColor).multiplyScalar(v.sheen),x.sheenRoughness.value=v.sheenRoughness,v.sheenColorMap&&(x.sheenColorMap.value=v.sheenColorMap,t(v.sheenColorMap,x.sheenColorMapTransform)),v.sheenRoughnessMap&&(x.sheenRoughnessMap.value=v.sheenRoughnessMap,t(v.sheenRoughnessMap,x.sheenRoughnessMapTransform))),v.clearcoat>0&&(x.clearcoat.value=v.clearcoat,x.clearcoatRoughness.value=v.clearcoatRoughness,v.clearcoatMap&&(x.clearcoatMap.value=v.clearcoatMap,t(v.clearcoatMap,x.clearcoatMapTransform)),v.clearcoatRoughnessMap&&(x.clearcoatRoughnessMap.value=v.clearcoatRoughnessMap,t(v.clearcoatRoughnessMap,x.clearcoatRoughnessMapTransform)),v.clearcoatNormalMap&&(x.clearcoatNormalMap.value=v.clearcoatNormalMap,t(v.clearcoatNormalMap,x.clearcoatNormalMapTransform),x.clearcoatNormalScale.value.copy(v.clearcoatNormalScale),v.side===ts&&x.clearcoatNormalScale.value.negate())),v.dispersion>0&&(x.dispersion.value=v.dispersion),v.iridescence>0&&(x.iridescence.value=v.iridescence,x.iridescenceIOR.value=v.iridescenceIOR,x.iridescenceThicknessMinimum.value=v.iridescenceThicknessRange[0],x.iridescenceThicknessMaximum.value=v.iridescenceThicknessRange[1],v.iridescenceMap&&(x.iridescenceMap.value=v.iridescenceMap,t(v.iridescenceMap,x.iridescenceMapTransform)),v.iridescenceThicknessMap&&(x.iridescenceThicknessMap.value=v.iridescenceThicknessMap,t(v.iridescenceThicknessMap,x.iridescenceThicknessMapTransform))),v.transmission>0&&(x.transmission.value=v.transmission,x.transmissionSamplerMap.value=y.texture,x.transmissionSamplerSize.value.set(y.width,y.height),v.transmissionMap&&(x.transmissionMap.value=v.transmissionMap,t(v.transmissionMap,x.transmissionMapTransform)),x.thickness.value=v.thickness,v.thicknessMap&&(x.thicknessMap.value=v.thicknessMap,t(v.thicknessMap,x.thicknessMapTransform)),x.attenuationDistance.value=v.attenuationDistance,x.attenuationColor.value.copy(v.attenuationColor)),v.anisotropy>0&&(x.anisotropyVector.value.set(v.anisotropy*Math.cos(v.anisotropyRotation),v.anisotropy*Math.sin(v.anisotropyRotation)),v.anisotropyMap&&(x.anisotropyMap.value=v.anisotropyMap,t(v.anisotropyMap,x.anisotropyMapTransform))),x.specularIntensity.value=v.specularIntensity,x.specularColor.value.copy(v.specularColor),v.specularColorMap&&(x.specularColorMap.value=v.specularColorMap,t(v.specularColorMap,x.specularColorMapTransform)),v.specularIntensityMap&&(x.specularIntensityMap.value=v.specularIntensityMap,t(v.specularIntensityMap,x.specularIntensityMapTransform))}function d(x,v){v.matcap&&(x.matcap.value=v.matcap)}function m(x,v){let y=e.get(v).light;x.referencePosition.value.setFromMatrixPosition(y.matrixWorld),x.nearDistance.value=y.shadow.camera.near,x.farDistance.value=y.shadow.camera.far}return{refreshFogUniforms:i,refreshMaterialUniforms:s}}function B9(n,e,t,i){let s={},o={},r=[],a=n.getParameter(n.MAX_UNIFORM_BUFFER_BINDINGS);function l(y,b){let g=b.program;i.uniformBlockBinding(y,g)}function c(y,b){let g=s[y.id];g===void 0&&(d(y),g=u(y),s[y.id]=g,y.addEventListener("dispose",x));let E=b.program;i.updateUBOMapping(y,E);let M=e.render.frame;o[y.id]!==M&&(h(y),o[y.id]=M)}function u(y){let b=f();y.__bindingPointIndex=b;let g=n.createBuffer(),E=y.__size,M=y.usage;return n.bindBuffer(n.UNIFORM_BUFFER,g),n.bufferData(n.UNIFORM_BUFFER,E,M),n.bindBuffer(n.UNIFORM_BUFFER,null),n.bindBufferBase(n.UNIFORM_BUFFER,b,g),g}function f(){for(let y=0;y<a;y++)if(r.indexOf(y)===-1)return r.push(y),y;return console.error("THREE.WebGLRenderer: Maximum number of simultaneously usable uniforms groups reached."),0}function h(y){let b=s[y.id],g=y.uniforms,E=y.__cache;n.bindBuffer(n.UNIFORM_BUFFER,b);for(let M=0,_=g.length;M<_;M++){let T=Array.isArray(g[M])?g[M]:[g[M]];for(let w=0,S=T.length;w<S;w++){let R=T[w];if(p(R,M,w,E)===!0){let z=R.__offset,I=Array.isArray(R.value)?R.value:[R.value],L=0;for(let U=0;U<I.length;U++){let k=I[U],C=m(k);typeof k=="number"||typeof k=="boolean"?(R.__data[0]=k,n.bufferSubData(n.UNIFORM_BUFFER,z+L,R.__data)):k.isMatrix3?(R.__data[0]=k.elements[0],R.__data[1]=k.elements[1],R.__data[2]=k.elements[2],R.__data[3]=0,R.__data[4]=k.elements[3],R.__data[5]=k.elements[4],R.__data[6]=k.elements[5],R.__data[7]=0,R.__data[8]=k.elements[6],R.__data[9]=k.elements[7],R.__data[10]=k.elements[8],R.__data[11]=0):(k.toArray(R.__data,L),L+=C.storage/Float32Array.BYTES_PER_ELEMENT)}n.bufferSubData(n.UNIFORM_BUFFER,z,R.__data)}}}n.bindBuffer(n.UNIFORM_BUFFER,null)}function p(y,b,g,E){let M=y.value,_=b+"_"+g;if(E[_]===void 0)return typeof M=="number"||typeof M=="boolean"?E[_]=M:E[_]=M.clone(),!0;{let T=E[_];if(typeof M=="number"||typeof M=="boolean"){if(T!==M)return E[_]=M,!0}else if(T.equals(M)===!1)return T.copy(M),!0}return!1}function d(y){let b=y.uniforms,g=0,E=16;for(let _=0,T=b.length;_<T;_++){let w=Array.isArray(b[_])?b[_]:[b[_]];for(let S=0,R=w.length;S<R;S++){let z=w[S],I=Array.isArray(z.value)?z.value:[z.value];for(let L=0,U=I.length;L<U;L++){let k=I[L],C=m(k),A=g%E,F=A%C.boundary,H=A+F;g+=F,H!==0&&E-H<C.storage&&(g+=E-H),z.__data=new Float32Array(C.storage/Float32Array.BYTES_PER_ELEMENT),z.__offset=g,g+=C.storage}}}let M=g%E;return M>0&&(g+=E-M),y.__size=g,y.__cache={},this}function m(y){let b={boundary:0,storage:0};return typeof y=="number"||typeof y=="boolean"?(b.boundary=4,b.storage=4):y.isVector2?(b.boundary=8,b.storage=8):y.isVector3||y.isColor?(b.boundary=16,b.storage=12):y.isVector4?(b.boundary=16,b.storage=16):y.isMatrix3?(b.boundary=48,b.storage=48):y.isMatrix4?(b.boundary=64,b.storage=64):y.isTexture?console.warn("THREE.WebGLRenderer: Texture samplers can not be part of an uniforms group."):console.warn("THREE.WebGLRenderer: Unsupported uniform value type.",y),b}function x(y){let b=y.target;b.removeEventListener("dispose",x);let g=r.indexOf(b.__bindingPointIndex);r.splice(g,1),n.deleteBuffer(s[b.id]),delete s[b.id],delete o[b.id]}function v(){for(let y in s)n.deleteBuffer(s[y]);r=[],s={},o={}}return{bind:l,update:c,dispose:v}}var Qp=class{constructor(e={}){let{canvas:t=Px(),context:i=null,depth:s=!0,stencil:o=!1,alpha:r=!1,antialias:a=!1,premultipliedAlpha:l=!0,preserveDrawingBuffer:c=!1,powerPreference:u="default",failIfMajorPerformanceCaveat:f=!1,reversedDepthBuffer:h=!1}=e;this.isWebGLRenderer=!0;let p;if(i!==null){if(typeof WebGLRenderingContext<"u"&&i instanceof WebGLRenderingContext)throw new Error("THREE.WebGLRenderer: WebGL 1 is not supported since r163.");p=i.getContextAttributes().alpha}else p=r;let d=new Uint32Array(4),m=new Int32Array(4),x=null,v=null,y=[],b=[];this.domElement=t,this.debug={checkShaderErrors:!0,onShaderError:null},this.autoClear=!0,this.autoClearColor=!0,this.autoClearDepth=!0,this.autoClearStencil=!0,this.sortObjects=!0,this.clippingPlanes=[],this.localClippingEnabled=!1,this.toneMapping=Cs,this.toneMappingExposure=1,this.transmissionResolutionScale=1;let g=this,E=!1;this._outputColorSpace=In;let M=0,_=0,T=null,w=-1,S=null,R=new Jt,z=new Jt,I=null,L=new Qe(0),U=0,k=t.width,C=t.height,A=1,F=null,H=null,N=new Jt(0,0,k,C),Z=new Jt(0,0,k,C),Q=!1,W=new wa,J=!1,G=!1,te=new Je,oe=new K,ee=new Jt,le={background:null,fog:null,environment:null,overrideMaterial:null,isScene:!0},xe=!1;function j(){return T===null?A:1}let O=i;function q(be,Le){return t.getContext(be,Le)}try{let be={alpha:!0,depth:s,stencil:o,antialias:a,premultipliedAlpha:l,preserveDrawingBuffer:c,powerPreference:u,failIfMajorPerformanceCaveat:f};if("setAttribute"in t&&t.setAttribute("data-engine",`three.js r${"180"}`),t.addEventListener("webglcontextlost",ke,!1),t.addEventListener("webglcontextrestored",je,!1),t.addEventListener("webglcontextcreationerror",Ze,!1),O===null){let Le="webgl2";if(O=q(Le,be),O===null)throw q(Le)?new Error("Error creating WebGL context with your selected attributes."):new Error("Error creating WebGL context.")}}catch(be){throw console.error("THREE.WebGLRenderer: "+be.message),be}let ue,de,$,se,fe,me,ge,ce,P,D,B,X,re,Y,he,V,ne,ye,Te,Re,Ue,Ve,ze,Ge;function _e(){ue=new s7(O),ue.init(),Ve=new NM(O,ue),de=new KC(O,ue,e,Ve),$=new z9(O,ue),de.reversedDepthBuffer&&h&&$.buffers.depth.setReversed(!0),se=new a7(O),fe=new b9,me=new D9(O,ue,$,fe,de,Ve,se),ge=new QC(g),ce=new i7(g),P=new d8(O),ze=new ZC(O,P),D=new o7(O,P,se,ze),B=new c7(O,D,P,se),Te=new l7(O,de,me),V=new JC(fe),X=new y9(g,ge,ce,ue,de,ze,V),re=new U9(g,fe),Y=new _9,he=new R9(ue),ye=new $C(g,ge,ce,$,B,p,l),ne=new P9(g,B,de),Ge=new B9(O,se,de,$),Re=new jC(O,ue,se),Ue=new r7(O,ue,se),se.programs=X.programs,g.capabilities=de,g.extensions=ue,g.properties=fe,g.renderLists=Y,g.shadowMap=ne,g.state=$,g.info=se}_e();let Ne=new Jx(g,O);this.xr=Ne,this.getContext=function(){return O},this.getContextAttributes=function(){return O.getContextAttributes()},this.forceContextLoss=function(){let be=ue.get("WEBGL_lose_context");be&&be.loseContext()},this.forceContextRestore=function(){let be=ue.get("WEBGL_lose_context");be&&be.restoreContext()},this.getPixelRatio=function(){return A},this.setPixelRatio=function(be){be!==void 0&&(A=be,this.setSize(k,C,!1))},this.getSize=function(be){return be.set(k,C)},this.setSize=function(be,Le,Fe=!0){if(Ne.isPresenting){console.warn("THREE.WebGLRenderer: Can't change size while VR device is presenting.");return}k=be,C=Le,t.width=Math.floor(be*A),t.height=Math.floor(Le*A),Fe===!0&&(t.style.width=be+"px",t.style.height=Le+"px"),this.setViewport(0,0,be,Le)},this.getDrawingBufferSize=function(be){return be.set(k*A,C*A).floor()},this.setDrawingBufferSize=function(be,Le,Fe){k=be,C=Le,A=Fe,t.width=Math.floor(be*Fe),t.height=Math.floor(Le*Fe),this.setViewport(0,0,be,Le)},this.getCurrentViewport=function(be){return be.copy(R)},this.getViewport=function(be){return be.copy(N)},this.setViewport=function(be,Le,Fe,He){be.isVector4?N.set(be.x,be.y,be.z,be.w):N.set(be,Le,Fe,He),$.viewport(R.copy(N).multiplyScalar(A).round())},this.getScissor=function(be){return be.copy(Z)},this.setScissor=function(be,Le,Fe,He){be.isVector4?Z.set(be.x,be.y,be.z,be.w):Z.set(be,Le,Fe,He),$.scissor(z.copy(Z).multiplyScalar(A).round())},this.getScissorTest=function(){return Q},this.setScissorTest=function(be){$.setScissorTest(Q=be)},this.setOpaqueSort=function(be){F=be},this.setTransparentSort=function(be){H=be},this.getClearColor=function(be){return be.copy(ye.getClearColor())},this.setClearColor=function(){ye.setClearColor(...arguments)},this.getClearAlpha=function(){return ye.getClearAlpha()},this.setClearAlpha=function(){ye.setClearAlpha(...arguments)},this.clear=function(be=!0,Le=!0,Fe=!0){let He=0;if(be){let De=!1;if(T!==null){let ve=T.texture.format;De=ve===_p||ve===Mp||ve===qf}if(De){let ve=T.texture.type,we=ve===wi||ve===oo||ve===Zc||ve===jc||ve===yp||ve===bp,Ae=ye.getClearColor(),ie=ye.getClearAlpha(),ae=Ae.r,pe=Ae.g,Ee=Ae.b;we?(d[0]=ae,d[1]=pe,d[2]=Ee,d[3]=ie,O.clearBufferuiv(O.COLOR,0,d)):(m[0]=ae,m[1]=pe,m[2]=Ee,m[3]=ie,O.clearBufferiv(O.COLOR,0,m))}else He|=O.COLOR_BUFFER_BIT}Le&&(He|=O.DEPTH_BUFFER_BIT),Fe&&(He|=O.STENCIL_BUFFER_BIT,this.state.buffers.stencil.setMask(4294967295)),O.clear(He)},this.clearColor=function(){this.clear(!0,!1,!1)},this.clearDepth=function(){this.clear(!1,!0,!1)},this.clearStencil=function(){this.clear(!1,!1,!0)},this.dispose=function(){t.removeEventListener("webglcontextlost",ke,!1),t.removeEventListener("webglcontextrestored",je,!1),t.removeEventListener("webglcontextcreationerror",Ze,!1),ye.dispose(),Y.dispose(),he.dispose(),fe.dispose(),ge.dispose(),ce.dispose(),B.dispose(),ze.dispose(),Ge.dispose(),X.dispose(),Ne.dispose(),Ne.removeEventListener("sessionstart",Gt),Ne.removeEventListener("sessionend",vi),q0.stop()};function ke(be){be.preventDefault(),console.log("THREE.WebGLRenderer: Context Lost."),E=!0}function je(){console.log("THREE.WebGLRenderer: Context Restored."),E=!1;let be=se.autoReset,Le=ne.enabled,Fe=ne.autoUpdate,He=ne.needsUpdate,De=ne.type;_e(),se.autoReset=be,ne.enabled=Le,ne.autoUpdate=Fe,ne.needsUpdate=He,ne.type=De}function Ze(be){console.error("THREE.WebGLRenderer: A WebGL context could not be created. Reason: ",be.statusMessage)}function qe(be){let Le=be.target;Le.removeEventListener("dispose",qe),Oe(Le)}function Oe(be){mt(be),fe.remove(be)}function mt(be){let Le=fe.get(be).programs;Le!==void 0&&(Le.forEach(function(Fe){X.releaseProgram(Fe)}),be.isShaderMaterial&&X.releaseShaderCache(be))}this.renderBufferDirect=function(be,Le,Fe,He,De,ve){Le===null&&(Le=le);let we=De.isMesh&&De.matrixWorld.determinant()<0,Ae=Zt(be,Le,Fe,He,De);$.setMaterial(He,we);let ie=Fe.index,ae=1;if(He.wireframe===!0){if(ie=D.getWireframeAttribute(Fe),ie===void 0)return;ae=2}let pe=Fe.drawRange,Ee=Fe.attributes.position,Me=pe.start*ae,Ie=(pe.start+pe.count)*ae;ve!==null&&(Me=Math.max(Me,ve.start*ae),Ie=Math.min(Ie,(ve.start+ve.count)*ae)),ie!==null?(Me=Math.max(Me,0),Ie=Math.min(Ie,ie.count)):Ee!=null&&(Me=Math.max(Me,0),Ie=Math.min(Ie,Ee.count));let Ce=Ie-Me;if(Ce<0||Ce===1/0)return;ze.setup(De,He,Ae,Fe,ie);let Ye,rt=Re;if(ie!==null&&(Ye=P.get(ie),rt=Ue,rt.setIndex(Ye)),De.isMesh)He.wireframe===!0?($.setLineWidth(He.wireframeLinewidth*j()),rt.setMode(O.LINES)):rt.setMode(O.TRIANGLES);else if(De.isLine){let Be=He.linewidth;Be===void 0&&(Be=1),$.setLineWidth(Be*j()),De.isLineSegments?rt.setMode(O.LINES):De.isLineLoop?rt.setMode(O.LINE_LOOP):rt.setMode(O.LINE_STRIP)}else De.isPoints?rt.setMode(O.POINTS):De.isSprite&&rt.setMode(O.TRIANGLES);if(De.isBatchedMesh)if(De._multiDrawInstances!==null)yf("THREE.WebGLRenderer: renderMultiDrawInstances has been deprecated and will be removed in r184. Append to renderMultiDraw arguments and use indirection."),rt.renderMultiDrawInstances(De._multiDrawStarts,De._multiDrawCounts,De._multiDrawCount,De._multiDrawInstances);else if(ue.get("WEBGL_multi_draw"))rt.renderMultiDraw(De._multiDrawStarts,De._multiDrawCounts,De._multiDrawCount);else{let Be=De._multiDrawStarts,_t=De._multiDrawCounts,wt=De._multiDrawCount,z0=ie?P.get(ie).bytesPerElement:1,Pi=fe.get(He).currentProgram.getUniforms();for(let Lt=0;Lt<wt;Lt++)Pi.setValue(O,"_gl_DrawID",Lt),rt.render(Be[Lt]/z0,_t[Lt])}else if(De.isInstancedMesh)rt.renderInstances(Me,Ce,De.count);else if(Fe.isInstancedBufferGeometry){let Be=Fe._maxInstanceCount!==void 0?Fe._maxInstanceCount:1/0,_t=Math.min(Fe.instanceCount,Be);rt.renderInstances(Me,Ce,_t)}else rt.render(Me,Ce)};function $e(be,Le,Fe){be.transparent===!0&&be.side===ln&&be.forceSinglePass===!1?(be.side=ts,be.needsUpdate=!0,bi(be,Le,Fe),be.side=Vr,be.needsUpdate=!0,bi(be,Le,Fe),be.side=ln):bi(be,Le,Fe)}this.compile=function(be,Le,Fe=null){Fe===null&&(Fe=be),v=he.get(Fe),v.init(Le),b.push(v),Fe.traverseVisible(function(De){De.isLight&&De.layers.test(Le.layers)&&(v.pushLight(De),De.castShadow&&v.pushShadow(De))}),be!==Fe&&be.traverseVisible(function(De){De.isLight&&De.layers.test(Le.layers)&&(v.pushLight(De),De.castShadow&&v.pushShadow(De))}),v.setupLights();let He=new Set;return be.traverse(function(De){if(!(De.isMesh||De.isPoints||De.isLine||De.isSprite))return;let ve=De.material;if(ve)if(Array.isArray(ve))for(let we=0;we<ve.length;we++){let Ae=ve[we];$e(Ae,Fe,De),He.add(Ae)}else $e(ve,Fe,De),He.add(ve)}),v=b.pop(),He},this.compileAsync=function(be,Le,Fe=null){let He=this.compile(be,Le,Fe);return new Promise(De=>{function ve(){if(He.forEach(function(we){fe.get(we).currentProgram.isReady()&&He.delete(we)}),He.size===0){De(be);return}setTimeout(ve,10)}ue.get("KHR_parallel_shader_compile")!==null?ve():setTimeout(ve,10)})};let Ke=null;function Bt(be){Ke&&Ke(be)}function Gt(){q0.stop()}function vi(){q0.start()}let q0=new IM;q0.setAnimationLoop(Bt),typeof self<"u"&&q0.setContext(self),this.setAnimationLoop=function(be){Ke=be,Ne.setAnimationLoop(be),be===null?q0.stop():q0.start()},Ne.addEventListener("sessionstart",Gt),Ne.addEventListener("sessionend",vi),this.render=function(be,Le){if(Le!==void 0&&Le.isCamera!==!0){console.error("THREE.WebGLRenderer.render: camera is not an instance of THREE.Camera.");return}if(E===!0)return;if(be.matrixWorldAutoUpdate===!0&&be.updateMatrixWorld(),Le.parent===null&&Le.matrixWorldAutoUpdate===!0&&Le.updateMatrixWorld(),Ne.enabled===!0&&Ne.isPresenting===!0&&(Ne.cameraAutoUpdate===!0&&Ne.updateCamera(Le),Le=Ne.getCamera()),be.isScene===!0&&be.onBeforeRender(g,be,Le,T),v=he.get(be,b.length),v.init(Le),b.push(v),te.multiplyMatrices(Le.projectionMatrix,Le.matrixWorldInverse),W.setFromProjectionMatrix(te,no,Le.reversedDepth),G=this.localClippingEnabled,J=V.init(this.clippingPlanes,G),x=Y.get(be,y.length),x.init(),y.push(x),Ne.enabled===!0&&Ne.isPresenting===!0){let ve=g.xr.getDepthSensingMesh();ve!==null&&yi(ve,Le,-1/0,g.sortObjects)}yi(be,Le,0,g.sortObjects),x.finish(),g.sortObjects===!0&&x.sort(F,H),xe=Ne.enabled===!1||Ne.isPresenting===!1||Ne.hasDepthSensing()===!1,xe&&ye.addToRenderList(x,be),this.info.render.frame++,J===!0&&V.beginShadows();let Fe=v.state.shadowsArray;ne.render(Fe,be,Le),J===!0&&V.endShadows(),this.info.autoReset===!0&&this.info.reset();let He=x.opaque,De=x.transmissive;if(v.setupLights(),Le.isArrayCamera){let ve=Le.cameras;if(De.length>0)for(let we=0,Ae=ve.length;we<Ae;we++){let ie=ve[we];P0(He,De,be,ie)}xe&&ye.render(be);for(let we=0,Ae=ve.length;we<Ae;we++){let ie=ve[we];sn(x,be,ie,ie.viewport)}}else De.length>0&&P0(He,De,be,Le),xe&&ye.render(be),sn(x,be,Le);T!==null&&_===0&&(me.updateMultisampleRenderTarget(T),me.updateRenderTargetMipmap(T)),be.isScene===!0&&be.onAfterRender(g,be,Le),ze.resetDefaultState(),w=-1,S=null,b.pop(),b.length>0?(v=b[b.length-1],J===!0&&V.setGlobalState(g.clippingPlanes,v.state.camera)):v=null,y.pop(),y.length>0?x=y[y.length-1]:x=null};function yi(be,Le,Fe,He){if(be.visible===!1)return;if(be.layers.test(Le.layers)){if(be.isGroup)Fe=be.renderOrder;else if(be.isLOD)be.autoUpdate===!0&&be.update(Le);else if(be.isLight)v.pushLight(be),be.castShadow&&v.pushShadow(be);else if(be.isSprite){if(!be.frustumCulled||W.intersectsSprite(be)){He&&ee.setFromMatrixPosition(be.matrixWorld).applyMatrix4(te);let we=B.update(be),Ae=be.material;Ae.visible&&x.push(be,we,Ae,Fe,ee.z,null)}}else if((be.isMesh||be.isLine||be.isPoints)&&(!be.frustumCulled||W.intersectsObject(be))){let we=B.update(be),Ae=be.material;if(He&&(be.boundingSphere!==void 0?(be.boundingSphere===null&&be.computeBoundingSphere(),ee.copy(be.boundingSphere.center)):(we.boundingSphere===null&&we.computeBoundingSphere(),ee.copy(we.boundingSphere.center)),ee.applyMatrix4(be.matrixWorld).applyMatrix4(te)),Array.isArray(Ae)){let ie=we.groups;for(let ae=0,pe=ie.length;ae<pe;ae++){let Ee=ie[ae],Me=Ae[Ee.materialIndex];Me&&Me.visible&&x.push(be,we,Me,Fe,ee.z,Ee)}}else Ae.visible&&x.push(be,we,Ae,Fe,ee.z,null)}}let ve=be.children;for(let we=0,Ae=ve.length;we<Ae;we++)yi(ve[we],Le,Fe,He)}function sn(be,Le,Fe,He){let De=be.opaque,ve=be.transmissive,we=be.transparent;v.setupLightsView(Fe),J===!0&&V.setGlobalState(g.clippingPlanes,Fe),He&&$.viewport(R.copy(He)),De.length>0&&$t(De,Le,Fe),ve.length>0&&$t(ve,Le,Fe),we.length>0&&$t(we,Le,Fe),$.buffers.depth.setTest(!0),$.buffers.depth.setMask(!0),$.buffers.color.setMask(!0),$.setPolygonOffset(!1)}function P0(be,Le,Fe,He){if((Fe.isScene===!0?Fe.overrideMaterial:null)!==null)return;v.state.transmissionRenderTarget[He.id]===void 0&&(v.state.transmissionRenderTarget[He.id]=new Zn(1,1,{generateMipmaps:!0,type:ue.has("EXT_color_buffer_half_float")||ue.has("EXT_color_buffer_float")?ro:wi,minFilter:yn,samples:4,stencilBuffer:o,resolveDepthBuffer:!1,resolveStencilBuffer:!1,colorSpace:S0.workingColorSpace}));let ve=v.state.transmissionRenderTarget[He.id],we=He.viewport||R;ve.setSize(we.z*g.transmissionResolutionScale,we.w*g.transmissionResolutionScale);let Ae=g.getRenderTarget(),ie=g.getActiveCubeFace(),ae=g.getActiveMipmapLevel();g.setRenderTarget(ve),g.getClearColor(L),U=g.getClearAlpha(),U<1&&g.setClearColor(16777215,.5),g.clear(),xe&&ye.render(Fe);let pe=g.toneMapping;g.toneMapping=Cs;let Ee=He.viewport;if(He.viewport!==void 0&&(He.viewport=void 0),v.setupLightsView(He),J===!0&&V.setGlobalState(g.clippingPlanes,He),$t(be,Fe,He),me.updateMultisampleRenderTarget(ve),me.updateRenderTargetMipmap(ve),ue.has("WEBGL_multisampled_render_to_texture")===!1){let Me=!1;for(let Ie=0,Ce=Le.length;Ie<Ce;Ie++){let Ye=Le[Ie],rt=Ye.object,Be=Ye.geometry,_t=Ye.material,wt=Ye.group;if(_t.side===ln&&rt.layers.test(He.layers)){let z0=_t.side;_t.side=ts,_t.needsUpdate=!0,Sn(rt,Fe,He,Be,_t,wt),_t.side=z0,_t.needsUpdate=!0,Me=!0}}Me===!0&&(me.updateMultisampleRenderTarget(ve),me.updateRenderTargetMipmap(ve))}g.setRenderTarget(Ae,ie,ae),g.setClearColor(L,U),Ee!==void 0&&(He.viewport=Ee),g.toneMapping=pe}function $t(be,Le,Fe){let He=Le.isScene===!0?Le.overrideMaterial:null;for(let De=0,ve=be.length;De<ve;De++){let we=be[De],Ae=we.object,ie=we.geometry,ae=we.group,pe=we.material;pe.allowOverride===!0&&He!==null&&(pe=He),Ae.layers.test(Fe.layers)&&Sn(Ae,Le,Fe,ie,pe,ae)}}function Sn(be,Le,Fe,He,De,ve){be.onBeforeRender(g,Le,Fe,He,De,ve),be.modelViewMatrix.multiplyMatrices(Fe.matrixWorldInverse,be.matrixWorld),be.normalMatrix.getNormalMatrix(be.modelViewMatrix),De.onBeforeRender(g,Le,Fe,He,be,ve),De.transparent===!0&&De.side===ln&&De.forceSinglePass===!1?(De.side=ts,De.needsUpdate=!0,g.renderBufferDirect(Fe,Le,He,De,be,ve),De.side=Vr,De.needsUpdate=!0,g.renderBufferDirect(Fe,Le,He,De,be,ve),De.side=ln):g.renderBufferDirect(Fe,Le,He,De,be,ve),be.onAfterRender(g,Le,Fe,He,De,ve)}function bi(be,Le,Fe){Le.isScene!==!0&&(Le=le);let He=fe.get(be),De=v.state.lights,ve=v.state.shadowsArray,we=De.state.version,Ae=X.getParameters(be,De.state,ve,Le,Fe),ie=X.getProgramCacheKey(Ae),ae=He.programs;He.environment=be.isMeshStandardMaterial?Le.environment:null,He.fog=Le.fog,He.envMap=(be.isMeshStandardMaterial?ce:ge).get(be.envMap||He.environment),He.envMapRotation=He.environment!==null&&be.envMap===null?Le.environmentRotation:be.envMapRotation,ae===void 0&&(be.addEventListener("dispose",qe),ae=new Map,He.programs=ae);let pe=ae.get(ie);if(pe!==void 0){if(He.currentProgram===pe&&He.lightsStateVersion===we)return xn(be,Ae),pe}else Ae.uniforms=X.getUniforms(be),be.onBeforeCompile(Ae,g),pe=X.acquireProgram(Ae,ie),ae.set(ie,pe),He.uniforms=Ae.uniforms;let Ee=He.uniforms;return(!be.isShaderMaterial&&!be.isRawShaderMaterial||be.clipping===!0)&&(Ee.clippingPlanes=V.uniform),xn(be,Ae),He.needsLights=ws(be),He.lightsStateVersion=we,He.needsLights&&(Ee.ambientLightColor.value=De.state.ambient,Ee.lightProbe.value=De.state.probe,Ee.directionalLights.value=De.state.directional,Ee.directionalLightShadows.value=De.state.directionalShadow,Ee.spotLights.value=De.state.spot,Ee.spotLightShadows.value=De.state.spotShadow,Ee.rectAreaLights.value=De.state.rectArea,Ee.ltc_1.value=De.state.rectAreaLTC1,Ee.ltc_2.value=De.state.rectAreaLTC2,Ee.pointLights.value=De.state.point,Ee.pointLightShadows.value=De.state.pointShadow,Ee.hemisphereLights.value=De.state.hemi,Ee.directionalShadowMap.value=De.state.directionalShadowMap,Ee.directionalShadowMatrix.value=De.state.directionalShadowMatrix,Ee.spotShadowMap.value=De.state.spotShadowMap,Ee.spotLightMatrix.value=De.state.spotLightMatrix,Ee.spotLightMap.value=De.state.spotLightMap,Ee.pointShadowMap.value=De.state.pointShadowMap,Ee.pointShadowMatrix.value=De.state.pointShadowMatrix),He.currentProgram=pe,He.uniformsList=null,pe}function oi(be){if(be.uniformsList===null){let Le=be.currentProgram.getUniforms();be.uniformsList=Qf.seqWithValue(Le.seq,be.uniforms)}return be.uniformsList}function xn(be,Le){let Fe=fe.get(be);Fe.outputColorSpace=Le.outputColorSpace,Fe.batching=Le.batching,Fe.batchingColor=Le.batchingColor,Fe.instancing=Le.instancing,Fe.instancingColor=Le.instancingColor,Fe.instancingMorph=Le.instancingMorph,Fe.skinning=Le.skinning,Fe.morphTargets=Le.morphTargets,Fe.morphNormals=Le.morphNormals,Fe.morphColors=Le.morphColors,Fe.morphTargetsCount=Le.morphTargetsCount,Fe.numClippingPlanes=Le.numClippingPlanes,Fe.numIntersection=Le.numClipIntersection,Fe.vertexAlphas=Le.vertexAlphas,Fe.vertexTangents=Le.vertexTangents,Fe.toneMapping=Le.toneMapping}function Zt(be,Le,Fe,He,De){Le.isScene!==!0&&(Le=le),me.resetTextureUnits();let ve=Le.fog,we=He.isMeshStandardMaterial?Le.environment:null,Ae=T===null?g.outputColorSpace:T.isXRRenderTarget===!0?T.texture.colorSpace:Wr,ie=(He.isMeshStandardMaterial?ce:ge).get(He.envMap||we),ae=He.vertexColors===!0&&!!Fe.attributes.color&&Fe.attributes.color.itemSize===4,pe=!!Fe.attributes.tangent&&(!!He.normalMap||He.anisotropy>0),Ee=!!Fe.morphAttributes.position,Me=!!Fe.morphAttributes.normal,Ie=!!Fe.morphAttributes.color,Ce=Cs;He.toneMapped&&(T===null||T.isXRRenderTarget===!0)&&(Ce=g.toneMapping);let Ye=Fe.morphAttributes.position||Fe.morphAttributes.normal||Fe.morphAttributes.color,rt=Ye!==void 0?Ye.length:0,Be=fe.get(He),_t=v.state.lights;if(J===!0&&(G===!0||be!==S)){let Tn=be===S&&He.id===w;V.setState(He,be,Tn)}let wt=!1;He.version===Be.__version?(Be.needsLights&&Be.lightsStateVersion!==_t.state.version||Be.outputColorSpace!==Ae||De.isBatchedMesh&&Be.batching===!1||!De.isBatchedMesh&&Be.batching===!0||De.isBatchedMesh&&Be.batchingColor===!0&&De.colorTexture===null||De.isBatchedMesh&&Be.batchingColor===!1&&De.colorTexture!==null||De.isInstancedMesh&&Be.instancing===!1||!De.isInstancedMesh&&Be.instancing===!0||De.isSkinnedMesh&&Be.skinning===!1||!De.isSkinnedMesh&&Be.skinning===!0||De.isInstancedMesh&&Be.instancingColor===!0&&De.instanceColor===null||De.isInstancedMesh&&Be.instancingColor===!1&&De.instanceColor!==null||De.isInstancedMesh&&Be.instancingMorph===!0&&De.morphTexture===null||De.isInstancedMesh&&Be.instancingMorph===!1&&De.morphTexture!==null||Be.envMap!==ie||He.fog===!0&&Be.fog!==ve||Be.numClippingPlanes!==void 0&&(Be.numClippingPlanes!==V.numPlanes||Be.numIntersection!==V.numIntersection)||Be.vertexAlphas!==ae||Be.vertexTangents!==pe||Be.morphTargets!==Ee||Be.morphNormals!==Me||Be.morphColors!==Ie||Be.toneMapping!==Ce||Be.morphTargetsCount!==rt)&&(wt=!0):(wt=!0,Be.__version=He.version);let z0=Be.currentProgram;wt===!0&&(z0=bi(He,Le,De));let Pi=!1,Lt=!1,o0=!1,g0=z0.getUniforms(),M0=Be.uniforms;if($.useProgram(z0.program)&&(Pi=!0,Lt=!0,o0=!0),He.id!==w&&(w=He.id,Lt=!0),Pi||S!==be){$.buffers.depth.getReversed()&&be.reversedDepth!==!0&&(be._reversedDepth=!0,be.updateProjectionMatrix()),g0.setValue(O,"projectionMatrix",be.projectionMatrix),g0.setValue(O,"viewMatrix",be.matrixWorldInverse);let ri=g0.map.cameraPosition;ri!==void 0&&ri.setValue(O,oe.setFromMatrixPosition(be.matrixWorld)),de.logarithmicDepthBuffer&&g0.setValue(O,"logDepthBufFC",2/(Math.log(be.far+1)/Math.LN2)),(He.isMeshPhongMaterial||He.isMeshToonMaterial||He.isMeshLambertMaterial||He.isMeshBasicMaterial||He.isMeshStandardMaterial||He.isShaderMaterial)&&g0.setValue(O,"isOrthographic",be.isOrthographicCamera===!0),S!==be&&(S=be,Lt=!0,o0=!0)}if(De.isSkinnedMesh){g0.setOptional(O,De,"bindMatrix"),g0.setOptional(O,De,"bindMatrixInverse");let Tn=De.skeleton;Tn&&(Tn.boneTexture===null&&Tn.computeBoneTexture(),g0.setValue(O,"boneTexture",Tn.boneTexture,me))}De.isBatchedMesh&&(g0.setOptional(O,De,"batchingTexture"),g0.setValue(O,"batchingTexture",De._matricesTexture,me),g0.setOptional(O,De,"batchingIdTexture"),g0.setValue(O,"batchingIdTexture",De._indirectTexture,me),g0.setOptional(O,De,"batchingColorTexture"),De._colorsTexture!==null&&g0.setValue(O,"batchingColorTexture",De._colorsTexture,me));let on=Fe.morphAttributes;if((on.position!==void 0||on.normal!==void 0||on.color!==void 0)&&Te.update(De,Fe,z0),(Lt||Be.receiveShadow!==De.receiveShadow)&&(Be.receiveShadow=De.receiveShadow,g0.setValue(O,"receiveShadow",De.receiveShadow)),He.isMeshGouraudMaterial&&He.envMap!==null&&(M0.envMap.value=ie,M0.flipEnvMap.value=ie.isCubeTexture&&ie.isRenderTargetTexture===!1?-1:1),He.isMeshStandardMaterial&&He.envMap===null&&Le.environment!==null&&(M0.envMapIntensity.value=Le.environmentIntensity),Lt&&(g0.setValue(O,"toneMappingExposure",g.toneMappingExposure),Be.needsLights&&Vs(M0,o0),ve&&He.fog===!0&&re.refreshFogUniforms(M0,ve),re.refreshMaterialUniforms(M0,He,A,C,v.state.transmissionRenderTarget[be.id]),Qf.upload(O,oi(Be),M0,me)),He.isShaderMaterial&&He.uniformsNeedUpdate===!0&&(Qf.upload(O,oi(Be),M0,me),He.uniformsNeedUpdate=!1),He.isSpriteMaterial&&g0.setValue(O,"center",De.center),g0.setValue(O,"modelViewMatrix",De.modelViewMatrix),g0.setValue(O,"normalMatrix",De.normalMatrix),g0.setValue(O,"modelMatrix",De.matrixWorld),He.isShaderMaterial||He.isRawShaderMaterial){let Tn=He.uniformsGroups;for(let ri=0,Ht=Tn.length;ri<Ht;ri++){let rn=Tn[ri];Ge.update(rn,z0),Ge.bind(rn,z0)}}return z0}function Vs(be,Le){be.ambientLightColor.needsUpdate=Le,be.lightProbe.needsUpdate=Le,be.directionalLights.needsUpdate=Le,be.directionalLightShadows.needsUpdate=Le,be.pointLights.needsUpdate=Le,be.pointLightShadows.needsUpdate=Le,be.spotLights.needsUpdate=Le,be.spotLightShadows.needsUpdate=Le,be.rectAreaLights.needsUpdate=Le,be.hemisphereLights.needsUpdate=Le}function ws(be){return be.isMeshLambertMaterial||be.isMeshToonMaterial||be.isMeshPhongMaterial||be.isMeshStandardMaterial||be.isShadowMaterial||be.isShaderMaterial&&be.lights===!0}this.getActiveCubeFace=function(){return M},this.getActiveMipmapLevel=function(){return _},this.getRenderTarget=function(){return T},this.setRenderTargetTextures=function(be,Le,Fe){let He=fe.get(be);He.__autoAllocateDepthBuffer=be.resolveDepthBuffer===!1,He.__autoAllocateDepthBuffer===!1&&(He.__useRenderToTexture=!1),fe.get(be.texture).__webglTexture=Le,fe.get(be.depthTexture).__webglTexture=He.__autoAllocateDepthBuffer?void 0:Fe,He.__hasExternalTextures=!0},this.setRenderTargetFramebuffer=function(be,Le){let Fe=fe.get(be);Fe.__webglFramebuffer=Le,Fe.__useDefaultFramebuffer=Le===void 0};let cl=O.createFramebuffer();this.setRenderTarget=function(be,Le=0,Fe=0){T=be,M=Le,_=Fe;let He=!0,De=null,ve=!1,we=!1;if(be){let ie=fe.get(be);if(ie.__useDefaultFramebuffer!==void 0)$.bindFramebuffer(O.FRAMEBUFFER,null),He=!1;else if(ie.__webglFramebuffer===void 0)me.setupRenderTarget(be);else if(ie.__hasExternalTextures)me.rebindTextures(be,fe.get(be.texture).__webglTexture,fe.get(be.depthTexture).__webglTexture);else if(be.depthBuffer){let Ee=be.depthTexture;if(ie.__boundDepthTexture!==Ee){if(Ee!==null&&fe.has(Ee)&&(be.width!==Ee.image.width||be.height!==Ee.image.height))throw new Error("WebGLRenderTarget: Attached DepthTexture is initialized to the incorrect size.");me.setupDepthRenderbuffer(be)}}let ae=be.texture;(ae.isData3DTexture||ae.isDataArrayTexture||ae.isCompressedArrayTexture)&&(we=!0);let pe=fe.get(be).__webglFramebuffer;be.isWebGLCubeRenderTarget?(Array.isArray(pe[Le])?De=pe[Le][Fe]:De=pe[Le],ve=!0):be.samples>0&&me.useMultisampledRTT(be)===!1?De=fe.get(be).__webglMultisampledFramebuffer:Array.isArray(pe)?De=pe[Fe]:De=pe,R.copy(be.viewport),z.copy(be.scissor),I=be.scissorTest}else R.copy(N).multiplyScalar(A).floor(),z.copy(Z).multiplyScalar(A).floor(),I=Q;if(Fe!==0&&(De=cl),$.bindFramebuffer(O.FRAMEBUFFER,De)&&He&&$.drawBuffers(be,De),$.viewport(R),$.scissor(z),$.setScissorTest(I),ve){let ie=fe.get(be.texture);O.framebufferTexture2D(O.FRAMEBUFFER,O.COLOR_ATTACHMENT0,O.TEXTURE_CUBE_MAP_POSITIVE_X+Le,ie.__webglTexture,Fe)}else if(we){let ie=Le;for(let ae=0;ae<be.textures.length;ae++){let pe=fe.get(be.textures[ae]);O.framebufferTextureLayer(O.FRAMEBUFFER,O.COLOR_ATTACHMENT0+ae,pe.__webglTexture,Fe,ie)}}else if(be!==null&&Fe!==0){let ie=fe.get(be.texture);O.framebufferTexture2D(O.FRAMEBUFFER,O.COLOR_ATTACHMENT0,O.TEXTURE_2D,ie.__webglTexture,Fe)}w=-1},this.readRenderTargetPixels=function(be,Le,Fe,He,De,ve,we,Ae=0){if(!(be&&be.isWebGLRenderTarget)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");return}let ie=fe.get(be).__webglFramebuffer;if(be.isWebGLCubeRenderTarget&&we!==void 0&&(ie=ie[we]),ie){$.bindFramebuffer(O.FRAMEBUFFER,ie);try{let ae=be.textures[Ae],pe=ae.format,Ee=ae.type;if(!de.textureFormatReadable(pe)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in RGBA or implementation defined format.");return}if(!de.textureTypeReadable(Ee)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in UnsignedByteType or implementation defined type.");return}Le>=0&&Le<=be.width-He&&Fe>=0&&Fe<=be.height-De&&(be.textures.length>1&&O.readBuffer(O.COLOR_ATTACHMENT0+Ae),O.readPixels(Le,Fe,He,De,Ve.convert(pe),Ve.convert(Ee),ve))}finally{let ae=T!==null?fe.get(T).__webglFramebuffer:null;$.bindFramebuffer(O.FRAMEBUFFER,ae)}}},this.readRenderTargetPixelsAsync=async function(be,Le,Fe,He,De,ve,we,Ae=0){if(!(be&&be.isWebGLRenderTarget))throw new Error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");let ie=fe.get(be).__webglFramebuffer;if(be.isWebGLCubeRenderTarget&&we!==void 0&&(ie=ie[we]),ie)if(Le>=0&&Le<=be.width-He&&Fe>=0&&Fe<=be.height-De){$.bindFramebuffer(O.FRAMEBUFFER,ie);let ae=be.textures[Ae],pe=ae.format,Ee=ae.type;if(!de.textureFormatReadable(pe))throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.");if(!de.textureTypeReadable(Ee))throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.");let Me=O.createBuffer();O.bindBuffer(O.PIXEL_PACK_BUFFER,Me),O.bufferData(O.PIXEL_PACK_BUFFER,ve.byteLength,O.STREAM_READ),be.textures.length>1&&O.readBuffer(O.COLOR_ATTACHMENT0+Ae),O.readPixels(Le,Fe,He,De,Ve.convert(pe),Ve.convert(Ee),0);let Ie=T!==null?fe.get(T).__webglFramebuffer:null;$.bindFramebuffer(O.FRAMEBUFFER,Ie);let Ce=O.fenceSync(O.SYNC_GPU_COMMANDS_COMPLETE,0);return O.flush(),await Q4(O,Ce,4),O.bindBuffer(O.PIXEL_PACK_BUFFER,Me),O.getBufferSubData(O.PIXEL_PACK_BUFFER,0,ve),O.deleteBuffer(Me),O.deleteSync(Ce),ve}else throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: requested read bounds are out of range.")},this.copyFramebufferToTexture=function(be,Le=null,Fe=0){let He=Math.pow(2,-Fe),De=Math.floor(be.image.width*He),ve=Math.floor(be.image.height*He),we=Le!==null?Le.x:0,Ae=Le!==null?Le.y:0;me.setTexture2D(be,0),O.copyTexSubImage2D(O.TEXTURE_2D,Fe,0,0,we,Ae,De,ve),$.unbindTexture()};let I0=O.createFramebuffer(),Kt=O.createFramebuffer();this.copyTextureToTexture=function(be,Le,Fe=null,He=null,De=0,ve=null){ve===null&&(De!==0?(yf("WebGLRenderer: copyTextureToTexture function signature has changed to support src and dst mipmap levels."),ve=De,De=0):ve=0);let we,Ae,ie,ae,pe,Ee,Me,Ie,Ce,Ye=be.isCompressedTexture?be.mipmaps[ve]:be.image;if(Fe!==null)we=Fe.max.x-Fe.min.x,Ae=Fe.max.y-Fe.min.y,ie=Fe.isBox3?Fe.max.z-Fe.min.z:1,ae=Fe.min.x,pe=Fe.min.y,Ee=Fe.isBox3?Fe.min.z:0;else{let on=Math.pow(2,-De);we=Math.floor(Ye.width*on),Ae=Math.floor(Ye.height*on),be.isDataArrayTexture?ie=Ye.depth:be.isData3DTexture?ie=Math.floor(Ye.depth*on):ie=1,ae=0,pe=0,Ee=0}He!==null?(Me=He.x,Ie=He.y,Ce=He.z):(Me=0,Ie=0,Ce=0);let rt=Ve.convert(Le.format),Be=Ve.convert(Le.type),_t;Le.isData3DTexture?(me.setTexture3D(Le,0),_t=O.TEXTURE_3D):Le.isDataArrayTexture||Le.isCompressedArrayTexture?(me.setTexture2DArray(Le,0),_t=O.TEXTURE_2D_ARRAY):(me.setTexture2D(Le,0),_t=O.TEXTURE_2D),O.pixelStorei(O.UNPACK_FLIP_Y_WEBGL,Le.flipY),O.pixelStorei(O.UNPACK_PREMULTIPLY_ALPHA_WEBGL,Le.premultiplyAlpha),O.pixelStorei(O.UNPACK_ALIGNMENT,Le.unpackAlignment);let wt=O.getParameter(O.UNPACK_ROW_LENGTH),z0=O.getParameter(O.UNPACK_IMAGE_HEIGHT),Pi=O.getParameter(O.UNPACK_SKIP_PIXELS),Lt=O.getParameter(O.UNPACK_SKIP_ROWS),o0=O.getParameter(O.UNPACK_SKIP_IMAGES);O.pixelStorei(O.UNPACK_ROW_LENGTH,Ye.width),O.pixelStorei(O.UNPACK_IMAGE_HEIGHT,Ye.height),O.pixelStorei(O.UNPACK_SKIP_PIXELS,ae),O.pixelStorei(O.UNPACK_SKIP_ROWS,pe),O.pixelStorei(O.UNPACK_SKIP_IMAGES,Ee);let g0=be.isDataArrayTexture||be.isData3DTexture,M0=Le.isDataArrayTexture||Le.isData3DTexture;if(be.isDepthTexture){let on=fe.get(be),Tn=fe.get(Le),ri=fe.get(on.__renderTarget),Ht=fe.get(Tn.__renderTarget);$.bindFramebuffer(O.READ_FRAMEBUFFER,ri.__webglFramebuffer),$.bindFramebuffer(O.DRAW_FRAMEBUFFER,Ht.__webglFramebuffer);for(let rn=0;rn<ie;rn++)g0&&(O.framebufferTextureLayer(O.READ_FRAMEBUFFER,O.COLOR_ATTACHMENT0,fe.get(be).__webglTexture,De,Ee+rn),O.framebufferTextureLayer(O.DRAW_FRAMEBUFFER,O.COLOR_ATTACHMENT0,fe.get(Le).__webglTexture,ve,Ce+rn)),O.blitFramebuffer(ae,pe,we,Ae,Me,Ie,we,Ae,O.DEPTH_BUFFER_BIT,O.NEAREST);$.bindFramebuffer(O.READ_FRAMEBUFFER,null),$.bindFramebuffer(O.DRAW_FRAMEBUFFER,null)}else if(De!==0||be.isRenderTargetTexture||fe.has(be)){let on=fe.get(be),Tn=fe.get(Le);$.bindFramebuffer(O.READ_FRAMEBUFFER,I0),$.bindFramebuffer(O.DRAW_FRAMEBUFFER,Kt);for(let ri=0;ri<ie;ri++)g0?O.framebufferTextureLayer(O.READ_FRAMEBUFFER,O.COLOR_ATTACHMENT0,on.__webglTexture,De,Ee+ri):O.framebufferTexture2D(O.READ_FRAMEBUFFER,O.COLOR_ATTACHMENT0,O.TEXTURE_2D,on.__webglTexture,De),M0?O.framebufferTextureLayer(O.DRAW_FRAMEBUFFER,O.COLOR_ATTACHMENT0,Tn.__webglTexture,ve,Ce+ri):O.framebufferTexture2D(O.DRAW_FRAMEBUFFER,O.COLOR_ATTACHMENT0,O.TEXTURE_2D,Tn.__webglTexture,ve),De!==0?O.blitFramebuffer(ae,pe,we,Ae,Me,Ie,we,Ae,O.COLOR_BUFFER_BIT,O.NEAREST):M0?O.copyTexSubImage3D(_t,ve,Me,Ie,Ce+ri,ae,pe,we,Ae):O.copyTexSubImage2D(_t,ve,Me,Ie,ae,pe,we,Ae);$.bindFramebuffer(O.READ_FRAMEBUFFER,null),$.bindFramebuffer(O.DRAW_FRAMEBUFFER,null)}else M0?be.isDataTexture||be.isData3DTexture?O.texSubImage3D(_t,ve,Me,Ie,Ce,we,Ae,ie,rt,Be,Ye.data):Le.isCompressedArrayTexture?O.compressedTexSubImage3D(_t,ve,Me,Ie,Ce,we,Ae,ie,rt,Ye.data):O.texSubImage3D(_t,ve,Me,Ie,Ce,we,Ae,ie,rt,Be,Ye):be.isDataTexture?O.texSubImage2D(O.TEXTURE_2D,ve,Me,Ie,we,Ae,rt,Be,Ye.data):be.isCompressedTexture?O.compressedTexSubImage2D(O.TEXTURE_2D,ve,Me,Ie,Ye.width,Ye.height,rt,Ye.data):O.texSubImage2D(O.TEXTURE_2D,ve,Me,Ie,we,Ae,rt,Be,Ye);O.pixelStorei(O.UNPACK_ROW_LENGTH,wt),O.pixelStorei(O.UNPACK_IMAGE_HEIGHT,z0),O.pixelStorei(O.UNPACK_SKIP_PIXELS,Pi),O.pixelStorei(O.UNPACK_SKIP_ROWS,Lt),O.pixelStorei(O.UNPACK_SKIP_IMAGES,o0),ve===0&&Le.generateMipmaps&&O.generateMipmap(_t),$.unbindTexture()},this.initRenderTarget=function(be){fe.get(be).__webglFramebuffer===void 0&&me.setupRenderTarget(be)},this.initTexture=function(be){be.isCubeTexture?me.setTextureCube(be,0):be.isData3DTexture?me.setTexture3D(be,0):be.isDataArrayTexture||be.isCompressedArrayTexture?me.setTexture2DArray(be,0):me.setTexture2D(be,0),$.unbindTexture()},this.resetState=function(){M=0,_=0,T=null,$.reset(),ze.reset()},typeof __THREE_DEVTOOLS__<"u"&&__THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe",{detail:this}))}get coordinateSystem(){return no}get outputColorSpace(){return this._outputColorSpace}set outputColorSpace(e){this._outputColorSpace=e;let t=this.getContext();t.drawingBufferColorSpace=S0._getDrawingBufferColorSpace(e),t.unpackColorSpace=S0._getUnpackColorSpace()}};;window.THREE=Object.assign({},ut,{WebGLRenderer:Qp});})();
 </script>
 <script>
+(document.fonts && document.fonts.load ? Promise.race([
+  Promise.all(['800 40px "Barlow Condensed"', '600 20px "Barlow Condensed"', '700 40px "Pixelify Sans"'].map(f => document.fonts.load(f))),
+  new Promise(r => setTimeout(r, 2500)),
+]).catch(() => {}) : Promise.resolve()).then(() => {
 (()=>{
 "use strict";
+/* =================================================================
+   SAVES: the main copy, a rolling backup and safe storage access.
+   Plain functions with no game state, so tests/save.test.js can run
+   them in Node.
+   ================================================================= */
+/* storage that works when the browser blocks localStorage (some private modes); nothing then survives a reload */
+function memoryStorage() {
+  const m = new Map();
+  return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }, key: i => [...m.keys()][i] ?? null, get length() { return m.size; }, memory: true };
+}
+function safeStorage(get) {
+  try { const s = get(); const probe = '__saltline_probe__'; s.setItem(probe, '1'); s.removeItem(probe); return s; } catch (e) { return memoryStorage(); }
+}
+/* numbers that JSON cannot hold (NaN, Infinity) are written as null; drop them so defaults apply on load */
+function cleanSave(v) {
+  if (Array.isArray(v)) return v.map(cleanSave);
+  if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) { if (typeof x === 'number' && !Number.isFinite(x)) continue; o[k] = cleanSave(x); } return o; }
+  return v;
+}
+function makeSaveStore(storage, key, now = () => Date.now()) {
+  const BACKUP = key + '-backup';
+  const read = k => { let t; try { t = storage.getItem(k); } catch (e) { return undefined; } if (!t) return null; try { return JSON.parse(t); } catch (e) { return undefined; } };
+  const put = (k, v) => { try { storage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  return {
+    key, backupKey: BACKUP, memory: !!storage.memory,
+    /* from: 'main', 'backup' (main copy missing or damaged), 'none' (first run) */
+    load() {
+      const main = read(key);
+      if (main && typeof main === 'object' && !Array.isArray(main)) return { data: main, from: 'main' };
+      const bak = read(BACKUP);
+      if (bak && bak.data && typeof bak.data === 'object') return { data: bak.data, from: 'backup', at: bak.at };
+      return { data: null, from: main === undefined ? 'damaged' : 'none' };
+    },
+    write: obj => put(key, cleanSave(obj)),
+    backup: obj => put(BACKUP, { at: now(), data: cleanSave(obj) }),
+    readBackup: () => read(BACKUP),
+  };
+}
+/* =================================================================
+   TIMING: how a frame's time is cut into simulation steps.
+   Plain functions, tested in tests/timing.test.js.
+   ================================================================= */
+/* a frame of `seconds` runs as n equal steps of at most `step`; past max steps the game slows down instead of
+   freezing, so a long stall (a hidden tab, a hitch) never runs dozens of steps at once */
+function splitFrame(seconds, step = 1 / 30, max = 4) {
+  const t = Math.min(Math.max(seconds, 0), step * max);
+  const n = Math.max(1, Math.ceil(t / step - 1e-9));
+  return [n, t / n];
+}
+/* how many pieces a move of `distance` metres is cut into so that no piece is longer than `piece`, up to `max` */
+function substeps(distance, piece = .8, max = 4) {
+  return Math.min(max, Math.max(1, Math.ceil(distance / piece - 1e-9)));
+}
+/* the resolution governor, called every 1.5 s with the average frame time in ms.
+   A frame slower than 19.5 ms lowers the resolution a step, but only keeps the lower step if frames got
+   at least 8% faster. If they didn't, the browser is capping the frame rate (30 fps in Low Power Mode or
+   battery saver) or the CPU is the limit, so the old resolution comes back and that frame time becomes
+   the new target. g holds { scale, cap, probe } and is changed in place; the new scale is returned */
+function governScale(g, avg, min = .65) {
+  g.cap = g.cap || 0;
+  if (g.probe) {
+    const p = g.probe; g.probe = null;
+    if (avg > p.avg * .92) { g.scale = p.from; g.cap = Math.max(g.cap, p.avg); return g.scale; }
+  }
+  if (g.cap && avg < g.cap * .85) g.cap = 0;          // frames got much faster: the cap has lifted
+  const slowMs = g.cap ? g.cap * 1.12 : 19.5, fastMs = g.cap ? g.cap * 1.04 : 17.5;
+  if (avg > slowMs && g.scale > min) { g.probe = { from: g.scale, avg }; g.scale = Math.max(min, g.scale - .08); }
+  else if (avg < fastMs) g.scale = Math.min(1, g.scale + .04);
+  return g.scale;
+}
 /* =================================================================
    SURFACES: brick, stone, cracked paving and puddles, drawn in the
    shader from world position, so any wall or road can wear them
@@ -4271,6 +4361,8 @@ const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random
 const pick = a => a[Math.random() * a.length | 0];
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+/* signs and labels drawn on canvas use the condensed font the page loads */
+const SIGN_FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
 /* ---------- city layout: N x N blocks on a grid of roads ---------- */
 const N = 8, CELL = 72, ROAD = 16, WALK = 4, HALF = N * CELL / 2, EDGE = HALF + ROAD / 2 + WALK, XW = EDGE + 600;
@@ -4394,7 +4486,7 @@ const neon = [];
 function sign(text, color, x, y, z, ry, w = 9) {
   const tex = canvasTex(512, 128, g => {
     g.fillStyle = '#10121a'; g.fillRect(0, 0, 512, 128); g.strokeStyle = color; g.lineWidth = 8; g.strokeRect(8, 8, 496, 112);
-    g.fillStyle = color; g.font = '900 68px "Big Shoulders Display", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 68, 460);
+    g.fillStyle = color; g.font = '800 68px ' + SIGN_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 68, 460);
   });
   const m = new T.Mesh(new T.PlaneGeometry(w, w / 4), new T.MeshBasicMaterial({ map: tex }));
   m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); neon.push(m); return m;
@@ -4474,7 +4566,7 @@ const Sprites = (() => {
   const rr = (g, x, y, w, h, c, rad = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, rad); g.fill(); };
   const circ = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const poly = (g, pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); };
-  const text = (g, t, x, y, size, c, max) => { g.fillStyle = c; g.font = `900 ${size}px "Big Shoulders Display", Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y, max); };
+  const text = (g, t, x, y, size, c, max) => { g.fillStyle = c; g.font = `800 ${size}px ${SIGN_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y, max); };
   const SYL = ['Mar', 'Sol', 'Tide', 'Lux', 'Pal', 'Cor', 'Vel', 'Bri', 'Nova', 'Kel', 'Dri', 'Azu'], END = ['a', 'o', 'ine', 'ex', 'ora', 'wave', 'co', 'ly'];
   const word = r => of(r, SYL) + of(r, END);
   const KINDS = {
@@ -4715,9 +4807,44 @@ const WEAPONS = [
 ];
 const SAVE_KEY = 'saltline-city-v1';
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
+const STORE = safeStorage(() => window.localStorage), saves = makeSaveStore(STORE, SAVE_KEY);
 let save = fresh();
-try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) {}
-const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const loaded = saves.load(); Object.assign(save, loaded.data || {});
+/* told to the player once the game starts */
+let saveNote = saves.memory ? 'This browser window blocks storage, so progress will be lost when you close it.'
+  : loaded.from === 'backup' ? 'Your save was damaged, so your last backup was loaded.' : loaded.from === 'damaged' ? 'Your save was damaged and no backup was found, so a new game started.' : '';
+/* every write is checked; a failure is shown once, and a backup copy is refreshed every two minutes */
+let saveFailed = false, lastBackup = 0;
+const persist = () => {
+  const ok = saves.write(save);
+  if (!ok) { if (!saveFailed) { saveFailed = true; banner('', 'Progress could not be saved: browser storage is full or blocked', '#ff6a4a', 4); } return false; }
+  if (saveFailed) { saveFailed = false; banner('', 'Saving works again', '#8ff0a4', 2); }
+  if (Date.now() - lastBackup > 120000) { lastBackup = Date.now(); saves.backup(save); }
+  return true;
+};
+/* settings the player chose; a new game keeps them */
+const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music'];
+/* a new game reloads the page, so every module starts again from its own defaults and nothing from the old world is left behind */
+const BACKUP_KEY = SAVE_KEY + '-before-new';
+function newGame() {
+  const keep = {}; for (const k of SETTING_KEYS) if (save[k] !== undefined) keep[k] = save[k];
+  try { STORE.setItem(BACKUP_KEY, JSON.stringify(save)); } catch (e) {}
+  save = Object.assign(fresh(), keep); persist(); location.reload();
+}
+/* a game with any progress asks first; the old one is kept and can be brought back from the title screen */
+async function askNewGame() {
+  const started = save.mission > 0 || save.money !== 40;
+  if (started && !await confirmBox('Start a new game?', `Your current game (job ${Math.min(save.mission + 1, MISSIONS.length)} of ${MISSIONS.length}, $${save.money.toLocaleString()}) will be replaced. You can bring it back with <b>Restore last game</b> on this screen.`, 'Start new game', 'Keep my game', 'danger')) return;
+  newGame();
+}
+async function restoreLastGame() {
+  let old; try { old = JSON.parse(STORE.getItem(BACKUP_KEY)); } catch (e) {}
+  if (!old) return;
+  if (!await confirmBox('Restore your last game?', `This brings back the game you had before you started a new one (job ${Math.min((old.mission | 0) + 1, MISSIONS.length)}, $${(old.money | 0).toLocaleString()}). The game you have now is kept in its place, so you can swap back.`, 'Restore', 'Cancel')) return;
+  try { STORE.setItem(BACKUP_KEY, JSON.stringify(save)); } catch (e) {}
+  for (const k of SETTING_KEYS) if (save[k] !== undefined) old[k] = save[k];
+  save = old; persist(); location.reload();
+}
 
 const P = { x: PLACES.garage.x + 3, z: PLACES.garage.z, y: 0, vy: 0, yaw: Math.PI, hp: 100, armor: 0, car: null, weapon: 0, cool: 0, aim: 0, mesh: person(0xff5d8f, 0x222a3a, 0x14151a) };
 let state = 'title', wanted = 0, heat = 0, unseen = 0, copTimer = 0, clock = 9 * 60, hurtFx = 0, shake = 0, downT = 0, bustT = 0;
@@ -5057,7 +5184,7 @@ const MISSIONS = [
   } },
   { title: 'Collections', who: 'Crane', pay: 1200, build() {
     say('Crane', 'Three men at Flamingo Park think they can keep my money. Correct them. Buy something loud first if you like.');
-    save.ammo[1] = Math.max(save.ammo[1], 36);
+    lend({ ammo: { 1: 36 } });
     const cx = blockC(2), cz = blockC(3);
     return [goTo({ x: cx, z: cz + 34 }, 'Go to the park', { r: 14 }), { text: "Take out Crane's three debtors", at: { x: cx, z: cz },
       enter: () => { for (let i = 0; i < 3; i++) { const p = { x: cx - 10 + i * 10, z: cz - 6 + (i % 2) * 10, bi: 2, bj: 3, k: i, hp: 90, flee: 0, dead: 0, yaw: 0, cool: 2 + i * .4, speed: 1, target: true, armed: true, mesh: person(0x8c1c2c, 0x18181c, 0xff5d8f) }; peds.push(p); M.enemies.push(p); } },
@@ -5071,7 +5198,7 @@ const MISSIONS = [
   } },
   { title: 'The Last Instalment', who: 'Crane', pay: 8000, build() {
     say('Juno', "The crate was his ledgers. Every cop he pays. He knows. End it at the pier before he sails.");
-    save.ammo[2] = Math.max(save.ammo[2], 150); save.owned[2] = true; P.armor = 100;
+    lend({ ammo: { 2: 150 }, own: [2], armor: 100 });
     const x = roadAt(4), z = -EDGE - 40; let boss;
     return [goTo({ x, z: roadAt(0) }, 'Get to the north pier', { r: 14 }), { text: 'Take down Crane and his crew', at: { x, z },
       enter: () => { say('Crane', 'Eight thousand dollars, Rook. You could have just paid it.'); for (let i = 0; i < 5; i++) { const p = { x: x - 5 + (i % 3) * 5, z: z + 12 - i * 6, bi: 4, bj: 0, k: 0, hp: i === 4 ? 320 : 90, flee: 0, dead: 0, yaw: 0, cool: 1.5 + i * .3, speed: 0, target: true, armed: true, anchor: true, mesh: person(i === 4 ? 0xf4f1e8 : 0x8c1c2c, 0x18181c, i === 4 ? 0xf4f1e8 : 0x111111) }; if (i === 4) { p.mesh.scale.setScalar(1.18); boss = p; } peds.push(p); M.enemies.push(p); } },
@@ -5079,6 +5206,22 @@ const MISSIONS = [
   } },
 ];
 
+/* gear a job hands out is a loan: keep it if the job is done, hand back whatever is left of it if the job fails */
+function lend({ ammo = {}, own = [], armor }) {
+  M.loan = { ammo: save.ammo.slice(), owned: save.owned.slice(), armor: P.armor, given: [] };
+  for (const [i, n] of Object.entries(ammo)) { M.loan.given[i] = Math.max(0, n - save.ammo[i]); save.ammo[i] += M.loan.given[i]; }
+  for (const i of own) save.owned[i] = true;
+  if (armor !== undefined) P.armor = Math.max(P.armor, armor);
+  persist();
+}
+function returnLoan() {
+  const l = M && M.loan; if (!l) return; M.loan = null;
+  /* the loan is used up first; ammo bought during the job stays */
+  l.given.forEach((g, i) => { if (g) save.ammo[i] = Math.max(Math.min(save.ammo[i], l.ammo[i]), save.ammo[i] - g); });
+  l.owned.forEach((had, i) => { if (!had) save.owned[i] = false; });
+  if (!save.owned[P.weapon]) P.weapon = 0;
+  P.armor = Math.min(P.armor, l.armor); persist();
+}
 function startMission() {
   const def = MISSIONS[save.mission]; M = { def, step: -1, props: [], enemies: [], timer: null, stageT: 0 };
   M.steps = def.build(); nextStep(); banner(def.title, 'Job ' + (save.mission + 1) + ' of ' + MISSIONS.length, '#3fe0c5');
@@ -5099,7 +5242,7 @@ function endMission() {
   for (const p of M.enemies) { p.target = false; p.armed = false; if (!p.dead) p.flee = 10; }
   M = null; beam.visible = false;
 }
-function failMission(why, quiet) { if (!M) return; if (!quiet) banner('Job failed', why, '#ff5a5a'); endMission(); }
+function failMission(why, quiet) { if (!M) return; if (!quiet) banner('Job failed', why, '#ff5a5a'); returnLoan(); endMission(); }
 function updateMission(dt) {
   if (!M) {
     if (save.mission < MISSIONS.length && !P.car && dist(P, PLACES.garage) < 4 && !wanted) startMission();
@@ -5240,8 +5383,12 @@ if (TOUCH) {
   btn('MAP', 16, 242, () => action('KeyM'));
   btn('II', 92, 202, () => setPause(true));
 }
-$('go').onclick = () => { Audio_.init(); state = 'play'; show(null); lock(); if (save.mission === 0 && !M) say('Juno', "You made it. Walk over to the light and we'll talk."); };
-$('new').onclick = () => { save = fresh(); persist(); $('go').click(); };
+$('go').onclick = () => { Audio_.init(); state = 'play'; show(null); lock();
+  /* ask the browser not to clear this site's storage on its own (Safari deletes it after 7 days without a visit) */
+  if (!$('go').asked) { $('go').asked = true; navigator.storage?.persist?.().catch(() => {}); }
+  if (saveNote) { banner('', saveNote, '#ffb347', 5); saveNote = ''; } if (save.mission === 0 && !M) say('Juno', "You made it. Walk over to the light and we'll talk."); };
+$('new').onclick = () => askNewGame();
+if (STORE.getItem(BACKUP_KEY)) { const b = document.createElement('button'); b.id = 'restore'; b.textContent = 'Restore last game'; b.onclick = restoreLastGame; $('new').after(b); }
 $('resume').onclick = () => setPause(false);
 $('sound').onclick = () => $('sound').textContent = 'Sound: ' + (Audio_.toggle() ? 'on' : 'off');
 $('abort').onclick = () => { failMission('', true); setPause(false); };
@@ -5308,9 +5455,10 @@ function tick(dt) {
   let siren = 0; if (wanted && state === 'play') for (const c of cars) if (c.type === 'police' && c.ai) siren = Math.max(siren, .07 * clamp(1 - dist(c, P) / 120, 0, 1));
   Audio_.update(!!P.car && state === 'play', P.car ? speedOf(P.car) : 0, siren);
 }
+/* the world moves in steps of at most 1/30 s: a slow frame runs up to four steps, so the game only slows down below 7.5 fps */
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-  if (state !== 'paused' && state !== 'shop' && state !== 'phone' && !$('lab').classList.contains('on')) tick(dt);
+  const [steps, dt] = splitFrame((now - last) / 1000 || .016); last = now;
+  if (state !== 'paused' && state !== 'shop' && state !== 'phone' && !$('lab').classList.contains('on')) for (let i = 0; i < steps; i++) tick(dt);
   watchFps((now - (frame.prev || now)) / 1000); frame.prev = now; renderProbe();
   present();
   requestAnimationFrame(frame);
@@ -5811,8 +5959,12 @@ const BOXZ = [1, 1, 1.5, 2, 2.2];
 /* ================================================================================
    ENGINE 2: reflections, sparks, vehicle damage, motorcycle + helicopter
    ================================================================================ */
+/* older versions wrote 'low' here by themselves after a few slow seconds; give those saves live reflections back once */
+if (save.gfxV !== 2) { save.gfx = 'high'; save.gfxV = 2; }
 if (save.gfx !== 'low') save.gfx = 'high';
-const high = () => save.gfx === 'high';
+/* the frame-rate watch can turn live reflections off for this session only; the saved choice stays the player's */
+let gfxAutoLow = false;
+const high = () => save.gfx === 'high' && !gfxAutoLow;
 
 /* ---------- reflections 1: image-based sky lighting that follows the clock ---------- */
 const pmrem = new T.PMREMGenerator(renderer);
@@ -6258,16 +6410,20 @@ if (TOUCH) {
   $('touch').appendChild(downBtn);
 }
 const menuBtn = (label, fn) => { const b = document.createElement('button'); b.textContent = label(); b.onclick = () => { fn(); b.textContent = label(); persist(); }; $('pause').querySelector('.row').appendChild(b); return b; };
-const gfxBtn = menuBtn(() => 'Reflections: ' + (high() ? 'live' : 'sky only'), () => save.gfx = high() ? 'low' : 'high');
+const gfxBtn = menuBtn(() => 'Reflections: ' + (save.gfx !== 'high' ? 'sky only' : gfxAutoLow ? 'live (paused for speed)' : 'live'), () => { if (gfxAutoLow) gfxAutoLow = false; else save.gfx = save.gfx === 'high' ? 'low' : 'high'; });
 menuBtn(() => 'Weather: ' + (weather.goal ? 'rain' : 'clear'), () => { weather.goal = weather.goal ? 0 : 1; weather.rain = weather.goal; weather.next = 90; for (const m of wetMats) { m.roughness = .9 - weather.rain * .8; m.metalness = weather.rain * .55; } });
 
 /* ---------- frame: drop to sky-only reflections if the device cannot keep up ---------- */
-let slow = 0, frames = 0, span = 0;
+/* it is the last of three steps: resolution drops first, then shadows and crowds, and only then reflections.
+   Loading hitches, the first seconds after a pause and hidden tabs are ignored, and a Quality setting of High turns every automatic drop off */
+let slow = 0, frames = 0, span = 0, settle = 0;
 function watchFps(raw) {
-  if (state !== 'play' || !high() || raw > .5) return;
+  if (state !== 'play' || document.hidden) { settle = 8; frames = span = slow = 0; return; }
+  if ((settle -= raw) > 0 || !high() || raw > .5 || save.quality === 'high') return;
   frames++; span += raw; if (span < 3) return;
-  slow = frames / span < 24 ? slow + 1 : 0; frames = span = 0;
-  if (slow >= 3) { save.gfx = 'low'; gfxBtn.textContent = 'Reflections: sky only'; banner('', 'Live reflections off to keep the frame rate up', '#3fe0c5', 2.5); slow = 0; }
+  const lastStep = gov.scale <= .66 && crowdCap < CROWD;
+  slow = frames / span < 24 && lastStep ? slow + 1 : 0; frames = span = 0;
+  if (slow >= 3) { gfxAutoLow = true; gfxBtn.textContent = 'Reflections: live (paused for speed)'; banner('', 'Live reflections paused to keep the frame rate up', '#3fe0c5', 2.5); slow = 0; }
 }
 const _tick2 = tick;
 tick = raw => {
@@ -6279,7 +6435,6 @@ tick = raw => {
 };
 for (const c of cars) prepare(c);
 stock();
-
 /* ================================================================================
    ENGINE 3: sky, facades, car detail, weather audio, movement, guns, stores, partner
    ================================================================================ */
@@ -6552,7 +6707,6 @@ function normalise() {
   while (save.owned.length < WEAPONS.length) save.owned.push(false);
 }
 normalise();
-$('new').onclick = () => { save = fresh(); normalise(); P.weapon = 0; clip.forEach((_, i) => clip[i] = MAG[i]); persist(); $('go').click(); };
 for (const [label, cost, i, n] of [['Magnum (36 rounds)', 900, 5, 36], ['Sniper rifle (25 rounds)', 2400, 6, 25], ['Auto shotgun (60 shells)', 2100, 7, 60], ['LMG (300 rounds)', 3200, 8, 300], ['Rocket launcher (6 rockets)', 4500, 9, 6], ['Grenades x6', 400, 10, 6]])
   SHOPS.guns.splice(SHOPS.guns.length - 1, 0, [label, cost, () => { save.owned[i] = true; save.ammo[i] += n; }, i]);
 SHOPS.guns.forEach(s => { if (s[3] === undefined) s[3] = /SMG/.test(s[0]) ? 2 : /Shotgun/.test(s[0]) ? 3 : /Carbine/.test(s[0]) ? 4 : /Pistol/.test(s[0]) ? 1 : undefined; });
@@ -6829,7 +6983,6 @@ tick = raw => {
 const _frameAmb = updateRain;
 updateRain = dt => { _frameAmb(dt); Amb.update(dt); };
 updateSkyDome(0);
-
 /* ================================================================================
    ENGINE 4: black glass HUD and touch controls
    ================================================================================ */
@@ -6950,7 +7103,6 @@ if (TOUCH) {
   const _show = show;
   show = id => { if (id) { release.forEach(f => f()); firing = false; keys.Space = keys.KeyC = false; more.classList.remove('open'); moreBtn.classList.remove('on'); } _show(id); };
 }
-
 /* ================================================================================
    ENGINE 5: ballistics and glass, armed citizens, gangs and crews, big venues
    ================================================================================ */
@@ -7014,7 +7166,7 @@ const numTex = new Map(), nums = [], rings = [];
 function damageNumber(x, y, z, n, head) {
   if (nums.length > 14) { const o = nums.shift(); scene.remove(o.s); o.s.material.dispose(); }
   const key = n + (head ? 'h' : '');
-  if (!numTex.has(key)) numTex.set(key, (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '900 46px "Big Shoulders Display", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = '#000'; g.strokeText(n, 64, 33); g.fillStyle = head ? '#ff4d6d' : '#ffe9a8'; g.fillText(n, 64, 33); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })());
+  if (!numTex.has(key)) numTex.set(key, (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '800 46px ' + SIGN_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = '#000'; g.strokeText(n, 64, 33); g.fillStyle = head ? '#ff4d6d' : '#ffe9a8'; g.fillText(n, 64, 33); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })());
   const s = new T.Sprite(new T.SpriteMaterial({ map: numTex.get(key), depthTest: false, transparent: true })); s.position.set(x + rand(-.3, .3), y, z); s.scale.set(1.3, .65, 1); scene.add(s); nums.push({ s, t: .8 });
 }
 const ringG = new T.RingGeometry(.82, 1, 48).rotateX(-Math.PI / 2);
@@ -7579,7 +7731,6 @@ tick = raw => {
   for (const p of peds) { p.mesh.visible = Math.abs(p.x - P.x) < 120 && Math.abs(p.z - P.z) < 120; if (p.swing > 0) { p.swing -= raw; p.mesh.arms[1].rotation.x = -1.6; } }
 };
 
-
 /* =================================================================
    ENGINE 6: map kernel (1 pixel = 1 metre) and working venue crews
    ================================================================= */
@@ -8060,7 +8211,6 @@ action = code => {
   el7('div', 'titleart', '', t); t.prepend($('titleart'));
   $('lab1').innerHTML = I7.image + 'Art gallery'; $('new').innerHTML = I7.flag + 'New game';
   const go = $('go'), label = () => { go.innerHTML = I7.play + go.textContent.trim(); }; setTimeout(label, 0);
-  const _new = $('new').onclick; $('new').onclick = () => { _new(); density = 1; };
 }
 
 /* ---- pause menu, as in the interface sheet ---- */
@@ -9034,8 +9184,8 @@ function present() {
   if (ms > 0 && ms < 250) { gov.t += ms; gov.n++; }
   if (gov.t > 1500) {
     const avg = gov.t / gov.n; gov.fps = 1000 / avg; gov.t = gov.n = 0;
-    if (state === 'play') { if (avg > 19.5) gov.scale = Math.max(.65, gov.scale - .08); else if (avg < 17.5) gov.scale = Math.min(1, gov.scale + .04); }
-    if (save.fps) fpsEl.textContent = `${Math.round(gov.fps)} fps · ${Math.round(gov.scale * 100)}% res`;
+    if (save.quality === 'high') gov.scale = 1; else if (state === 'play') governScale(gov, avg);
+    if (save.fps) fpsEl.textContent = `${Math.round(gov.fps)} fps · ${Math.round(gov.scale * 100)}% res` + (gov.cap ? ` · capped at ${Math.round(1000 / gov.cap)}` : '');
   }
   fpsEl.hidden = !save.fps;
   renderer.shadowMap.needsUpdate = !TOUCH || (shadowTick++ & 1) === 0;
@@ -11273,7 +11423,8 @@ updateStadium = dt => {
 };
 
 /* ---------- hunger ---------- */
-if (save.food === undefined) save.food = 80;
+/* a missing or broken value (older saves stored NaN as null) starts you fed, not starving */
+if (!Number.isFinite(save.food)) save.food = 80;
 let eating = 0, hungerSaid = 0, foodT = 0;
 function feed13(n, name) {
   save.food = clamp(save.food + n, 0, 100); eating = 2.6; hungerSaid = 0; persist(); SFX.munch();
@@ -11283,6 +11434,7 @@ SFX.munch = () => { for (let k = 0; k < 4; k++) setTimeout(() => Audio_.noise(.0
 const foodBar = $('food');
 function updateHunger(dt) {
   if (state !== 'play') { eating = 0; return; }
+  if (!Number.isFinite(save.food)) save.food = 80;
   save.food = clamp(save.food - dt * (move.tired ? .3 : .17), 0, 100);
   if ((foodT += dt) > 10) { foodT = 0; persist(); }
   if (foodBar) { foodBar.style.width = save.food + '%'; foodBar.style.background = save.food < 25 ? '#ff6a4a' : '#8ff0a4'; }
@@ -11362,6 +11514,71 @@ tick = dt => {
   updateRags(dt); updateParked(); updateCitizens(dt); updateOccupants(); updateCasino13(dt); updateStalls(); updateHunger(dt); updateLod(dt);
 };
 const hooks13 = ({ rags, citizens, parkedCars, stalls, casino13, occupants, feed: feed13, fixtureAt, hurtMe: n => hurt(n), killPed: (p, b) => killPed(p, b), stateNow: () => state, match13: () => match });
+/* ================================================================================
+   DIALOG: a question with buttons, answered by click, tap, Enter or Escape
+   ================================================================================ */
+const dialog = (() => {
+  const box = document.createElement('div'); box.id = 'ask'; box.hidden = true;
+  box.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="askT"><h3 id="askT"></h3><p></p><div class="row"></div></div>';
+  $('app').appendChild(box);
+  let done = null;
+  function close(v) { if (!done) return; box.hidden = true; const d = done; done = null; d(v); }
+  /* while it is open the game sees no keys; Escape cancels */
+  addEventListener('keydown', e => { if (!done) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); close(null); } }, true);
+  addEventListener('keyup', e => { if (done) e.stopImmediatePropagation(); }, true);
+  box.addEventListener('pointerdown', e => { if (e.target === box) close(null); });
+  return {
+    get open() { return !!done; },
+    /* buttons: [[label, value, style]], style is 'main' or 'danger'; resolves to the value, or null if dismissed */
+    ask(title, text, buttons) {
+      close(null); if (document.pointerLockElement) document.exitPointerLock();
+      box.querySelector('h3').textContent = title; box.querySelector('p').innerHTML = text;
+      const row = box.querySelector('.row'); row.innerHTML = '';
+      for (const [label, value, style] of buttons) { const b = document.createElement('button'); b.textContent = label; if (style) b.className = style; b.onclick = () => close(value); row.appendChild(b); }
+      box.hidden = false; (row.querySelector('.main,.danger') || row.lastChild).focus();
+      return new Promise(r => done = r);
+    },
+  };
+})();
+/* yes or no; true only when the player picks the yes button */
+const confirmBox = (title, text, yes, no = 'Cancel', style = 'main') => dialog.ask(title, text, [[no, false], [yes, true, style]]).then(v => v === true);
+/* ================================================================================
+   VEHICLE STEPS: a fast vehicle moves in pieces under a metre, so it hits thin props,
+   people and other cars instead of passing through them between two frames
+   ================================================================================ */
+const _driveWhole = driveCar;
+driveCar = (c, dt, throttle, steer, hb) => {
+  const n = c.def.air ? 1 : substeps(Math.hypot(c.vx, c.vz) * dt);
+  for (let i = 0; i < n; i++) _driveWhole(c, dt / n, throttle, steer, hb);
+};
+/* ================================================================================
+   GPU RECOVERY: phones can take the 3D graphics away under memory pressure. The game
+   pauses, says what happened, rebuilds what three.js cannot restore by itself, and
+   offers a reload if the browser never gives the graphics back
+   ================================================================================ */
+{
+  const canvas = renderer.domElement;
+  const box = document.createElement('div'); box.id = 'gpulost'; box.hidden = true;
+  box.innerHTML = '<div class="card"><h3>Graphics paused</h3><p>The browser took the 3D graphics away, usually to free memory. Waiting for them to come back. Your progress is saved.</p><div class="row"><button class="main" id="gpureload">Reload the game</button></div></div>';
+  $('app').appendChild(box);
+  $('gpureload').onclick = () => { persist(); location.reload(); };
+  let lostAt = 0;
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();                         // tells the browser we can rebuild, so it may restore the context
+    lostAt = performance.now();
+    if (state === 'play') setPause(true);
+    persist(); box.hidden = false; box.querySelector('p').textContent = 'The browser took the 3D graphics away, usually to free memory. Waiting for them to come back. Your progress is saved.';
+    setTimeout(() => { if (lostAt && !box.hidden) box.querySelector('p').textContent = 'The graphics have not come back. Reloading the game usually fixes it, and your progress is saved.'; }, 6000);
+  }, false);
+  canvas.addEventListener('webglcontextrestored', () => {
+    lostAt = 0; box.hidden = true;
+    /* three.js re-uploads geometry and textures by itself; render targets drawn at runtime must be drawn again */
+    if (fxRT) { fxRT.dispose(); fxRT = null; }
+    sun.shadow.map?.dispose(); sun.shadow.map = null; renderer.shadowMap.needsUpdate = true;
+    envKey = ''; refreshEnv();
+    banner('', 'Graphics restored. Press Resume to carry on', '#3fe0c5', 3);
+  }, false);
+}
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);
 for (let i = 0; i < 34; i++) spawnPed(true);
@@ -11373,7 +11590,7 @@ window.GAME = { ...hooks11, ...hooks12, ...hooks13, colliders, flowCars, trains,
 requestAnimationFrame(frame);
 
 })();
+});
 </script>
-
-
-</body></html>
+</body>
+</html>

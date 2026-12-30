@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Build the game: python3 src/build.py (from anywhere).
+
+The game is one script made of plain files that share a single scope:
+  save.js, timing.js, surf.js   small helpers, loaded first
+  game.js                       the core: city, people, cars, missions, HUD
+  MODULES below                 feature modules, inserted into the core in this order
+
+A module can replace a core function by wrapping it, for example
+  const _tick5 = tick; tick = dt => { _tick5(dt); ... };
+so a module may only rely on modules listed before it.
+
+page.html is the page around the script. Its placeholders are filled with
+the CSS files, three.js (vendor/three.min.js) and the script.
+
+Writes src/game.out.js (the script) and src/saltline.html (the page body).
+"""
+import os
+import sys
+
+SRC = os.path.dirname(os.path.abspath(__file__))
+HELPERS = ['save.js', 'timing.js', 'surf.js']
+CORE = 'game.js'
+MODULES = [
+    'engine.js',      # reflections, sparks, vehicle damage, motorcycle and helicopter
+    'engine3.js',     # sky, facades, car detail, weather audio, movement, guns, stores, partner
+    'engine4.js',     # glass HUD and touch controls
+    'engine5.js',     # ballistics and glass, armed citizens, gangs and crews, big venues
+    'engine6.js',     # map kernel and venue crews
+    'art.js',         # pictures cut from the supplied art
+    'engine7.js',     # one world from the art, denser streets
+    'engine8.js',     # richer light, walk-in places, daily life, the beach
+    'engine9.js',     # towers, casino, posters, crowd, music, camera, finishing pass, frame budget
+    'engine10.js',    # home, the hills, the west side, the long beach
+    'engine11.js',    # indoors, radio, solid people, street fights, quality settings
+    'engine12.js',    # solid traffic, carjacking, tills, more guns
+    'engine13.js',    # falls, residents, gardens, casino tables, fixtures, hunger
+    'modules/dialog.js',
+    'modules/vehicle-steps.js',
+    'modules/gpu-recovery.js',
+]
+CSS = ['glass.css', 'theme.css', 'ui.css']
+MODULE_MARK = '/* feature modules (MODULES in build.py) are inserted here */\n'
+
+
+def read(name):
+    with open(os.path.join(SRC, name), encoding='utf-8') as f:
+        return f.read()
+
+
+def fill(text, mark, value, where):
+    n = text.count(mark)
+    if n != 1:
+        sys.exit(f'build.py: {where} should hold {mark!r} once, but holds it {n} times')
+    return text.replace(mark, value)
+
+
+def script():
+    core = read(CORE)
+    modules = ''.join(read(m).rstrip('\n') + '\n' for m in MODULES)
+    return '(()=>{\n"use strict";\n' + ''.join(read(h) for h in HELPERS) + fill(core, MODULE_MARK, modules, CORE)
+
+
+def page(js):
+    html = read('page.html')
+    html = fill(html, '/*@CSS@*/', ''.join(read(c) for c in CSS), 'page.html')
+    html = fill(html, '/*@THREE@*/', read('vendor/three.min.js'), 'page.html')
+    return fill(html, '/*@GAME@*/', js, 'page.html')
+
+
+def main():
+    js = script()
+    with open(os.path.join(SRC, 'game.out.js'), 'w', encoding='utf-8') as f:
+        f.write(js)
+    with open(os.path.join(SRC, 'saltline.html'), 'w', encoding='utf-8') as f:
+        f.write(page(js))
+
+
+if __name__ == '__main__':
+    main()

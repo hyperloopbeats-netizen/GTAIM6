@@ -12,15 +12,17 @@ Open `index.html` in a modern browser. It is one self-contained file.
 The source is in `src/`. It needs Python 3 and Node.
 
 ```sh
-cd src
-python3 patch.py      # writes saltline.html (the page body) and game.out.js
-node dup.js           # checks for duplicate names; run from inside src/
+python3 src/build.py   # writes src/saltline.html (the page body) and src/game.out.js
+cd src && node dup.js  # checks for duplicate names
 ```
 
 `index.html` at the root is `saltline.html` wrapped in a normal HTML document.
 
-- `orig.html` – base page and the bundled three.js
+- `build.py` – the build, and the list of modules in the order they are joined
+- `page.html` – the page: markup and base styles, with placeholders the build fills
+- `vendor/three.min.js` – the bundled three.js (r180)
+- `save.js`, `timing.js` – small helpers with tests in `tests/`
 - `game.js` – core game
-- `engine*.js` – feature modules, appended in order
+- `engine*.js`, `modules/*.js` – feature modules, joined in the order `build.py` lists
 - `surf.js` – brick, stone, pavement and puddle shaders
-- `art.js`, `sprites_new.js` – pictures and sprites
+- `art.js` – pictures

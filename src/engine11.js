@@ -44,10 +44,10 @@ function buildRadio() {
   const filt = (type, f, q = .7, g = 0) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = g; return n; };
   const hp = filt('highpass', 240), peak = filt('peaking', 1800, .9, 5), lp = music.lp = filt('lowpass', 4800), comp = ac.createDynamicsCompressor();
   comp.threshold.value = -24; comp.ratio.value = 5; wet.gain.value = 0;
-  bus.connect(dry).connect(ac.destination); bus.connect(hp).connect(peak).connect(lp).connect(comp).connect(wet).connect(ac.destination);
+  bus.connect(dry).connect(music.master); bus.connect(hp).connect(peak).connect(lp).connect(comp).connect(wet).connect(music.master);
   const buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), data = buf.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (Math.random() < .002 ? 1 : .12);
-  const hiss = ac.createBufferSource(); hiss.buffer = buf; hiss.loop = true; music.hiss = ac.createGain(); music.hiss.gain.value = 0; hiss.connect(filt('bandpass', 3200, .5)).connect(music.hiss).connect(ac.destination); hiss.start();
+  const hiss = ac.createBufferSource(); hiss.buffer = buf; hiss.loop = true; music.hiss = ac.createGain(); music.hiss.gain.value = 0; hiss.connect(filt('bandpass', 3200, .5)).connect(music.hiss).connect(music.master); hiss.start();
   for (const d of music.decks) if (!d.raw) { d.g.disconnect(); d.g.connect(bus); }
   music.synthG.disconnect(); music.synthG.connect(bus);
 }

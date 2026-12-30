@@ -298,7 +298,7 @@ const Sprites = (() => {
 
 /* ---------- audio: all synthesised ---------- */
 const Audio_ = (() => {
-  let ac, out, noiseBuf, eng, engG, sirG, sir, musicG, on = true, step = 0, next = 0, station = 1;
+  let ac, out, mout, noiseBuf, eng, engG, sirG, sir, musicG, on = true, step = 0, next = 0, station = 1;
   const STATIONS = [null,
     { name: 'Tidewave 88', bpm: 96, root: 45, prog: [0, -4, 3, -2], wave: 'sawtooth', lead: [12, 0, 19, 0, 15, 0, 22, 19] },
     { name: 'Dockside Bass', bpm: 122, root: 38, prog: [0, 0, 5, 3], wave: 'square', lead: [0, 12, 0, 7, 10, 0, 12, 0] },
@@ -312,7 +312,9 @@ const Audio_ = (() => {
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const loop = (type, f, lp) => { const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = type; o.frequency.value = f; fl.frequency.value = lp; g.gain.value = 0; o.connect(fl).connect(g).connect(out); o.start(); return [o, g]; };
     [eng, engG] = loop('sawtooth', 50, 420); [sir, sirG] = loop('triangle', 700, 2000);
-    musicG = ac.createGain(); musicG.gain.value = .16; musicG.connect(out); next = ac.currentTime;
+    /* the built-in stations have their own output, so music and effects can be mixed apart (modules/mixer.js) */
+    mout = ac.createGain(); mout.gain.value = on ? .6 : 0; mout.connect(ac.destination);
+    musicG = ac.createGain(); musicG.gain.value = .16; musicG.connect(mout); next = ac.currentTime;
   }
   function tone(f, dur, vol, type, t, dest) {
     if (!ac) return; t = t || ac.currentTime;
@@ -325,8 +327,8 @@ const Audio_ = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f).connect(g).connect(dest || out); s.start(t, Math.random() * .5); s.stop(t + dur);
   }
   return {
-    init, tone, noise, nodes: () => [ac, out, noiseBuf], get ctx() { return ac; }, get out() { return out; },
-    toggle() { on = !on; if (out) out.gain.value = on ? .6 : 0; return on; },
+    init, tone, noise, nodes: () => [ac, out, noiseBuf], get ctx() { return ac; }, get out() { return out; }, get musicOut() { return mout; }, get on() { return on; },
+    toggle() { on = !on; if (out) out.gain.value = on ? .6 : 0; if (mout) mout.gain.value = on ? .6 : 0; return on; },
     radio() { station = (station + 1) % STATIONS.length; return STATIONS[station] ? STATIONS[station].name : 'Radio off'; },
     pause(p) { if (ac) p ? ac.suspend() : ac.resume(); },
     update(inCar, speed, siren) {

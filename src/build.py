@@ -49,6 +49,7 @@ MODULES = [
     ('modules/controls.js', ''),
     ('modules/key-hints.js', ''),
     ('modules/shop-stats.js', ''),
+    ('modules/mixer.js', ''),
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
 # The pictures (about 670 KB) are served as their own file, so the page is a third smaller and the browser keeps

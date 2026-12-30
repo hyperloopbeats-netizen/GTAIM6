@@ -294,10 +294,12 @@ function unlockMusic() {
   if (music.ac) { if (music.ac.state !== 'running' && state !== 'paused') music.ac.resume(); return; }
   try {
     const ac = music.ac = new (window.AudioContext || window.webkitAudioContext)();
-    music.synthG = ac.createGain(); music.synthG.gain.value = 0; music.synthG.connect(ac.destination); music.next = ac.currentTime;
+    /* everything this context plays goes through one gain, for the mixer and for lowering music under dialogue */
+    music.master = ac.createGain(); music.master.connect(ac.destination);
+    music.synthG = ac.createGain(); music.synthG.gain.value = 0; music.synthG.connect(music.master); music.next = ac.currentTime;
     music.decks = [0, 1].map(() => {
       const el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); const d = { el, g: ac.createGain(), mood: null, url: '' };
-      d.g.gain.value = 0; try { ac.createMediaElementSource(el).connect(d.g).connect(ac.destination); } catch (e) { d.raw = true; }
+      d.g.gain.value = 0; try { ac.createMediaElementSource(el).connect(d.g).connect(music.master); } catch (e) { d.raw = true; }
       el.src = SILENT; el.play().catch(() => {});
       el.onended = () => { if (d.mood) { nextTrack(d.mood); } };
       return d;

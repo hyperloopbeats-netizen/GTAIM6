@@ -1078,9 +1078,10 @@ function tick(dt) {
   let siren = 0; if (wanted && state === 'play') for (const c of cars) if (c.type === 'police' && c.ai) siren = Math.max(siren, .07 * clamp(1 - dist(c, P) / 120, 0, 1));
   Audio_.update(!!P.car && state === 'play', P.car ? speedOf(P.car) : 0, siren);
 }
+/* the world moves in steps of at most 1/30 s: a slow frame runs up to four steps, so the game only slows down below 7.5 fps */
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-  if (state !== 'paused' && state !== 'shop' && state !== 'phone' && !$('lab').classList.contains('on')) tick(dt);
+  const [steps, dt] = splitFrame((now - last) / 1000 || .016); last = now;
+  if (state !== 'paused' && state !== 'shop' && state !== 'phone' && !$('lab').classList.contains('on')) for (let i = 0; i < steps; i++) tick(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

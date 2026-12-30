@@ -2,7 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./load');
 
-const { makeSaveStore, memoryStorage, safeStorage, cleanSave } = load('save.js', ['makeSaveStore', 'memoryStorage', 'safeStorage', 'cleanSave']);
+const { makeSaveStore, memoryStorage, safeStorage, cleanSave, splitSave } = load('save.js', ['makeSaveStore', 'memoryStorage', 'safeStorage', 'cleanSave', 'splitSave']);
+const plain = x => JSON.parse(JSON.stringify(x));
 
 test('writes and loads the main copy', () => {
   const s = makeSaveStore(memoryStorage(), 'k');
@@ -52,4 +53,15 @@ test('blocked storage falls back to memory', () => {
   assert.equal(makeSaveStore(st, 'k').memory, true);
   const real = memoryStorage(); delete real.memory;
   assert.equal(safeStorage(() => real), real);
+});
+
+test('settings are kept apart from progress', () => {
+  const st = memoryStorage(), s = makeSaveStore(st, 'k');
+  const { progress, settings } = splitSave({ money: 9, gfx: 'low', noir: false }, ['gfx', 'noir']);
+  assert.deepEqual(plain(progress), { money: 9 });
+  assert.deepEqual(plain(settings), { gfx: 'low', noir: false });
+  s.write(progress); s.writeSettings(settings);
+  st.setItem('k', 'broken');                     // a damaged save...
+  assert.deepEqual(plain(s.loadSettings()), { gfx: 'low', noir: false });   // ...leaves the settings alone
+  assert.equal(makeSaveStore(memoryStorage(), 'k').loadSettings(), null);
 });

@@ -17,6 +17,12 @@ function cleanSave(v) {
   if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) { if (typeof x === 'number' && !Number.isFinite(x)) continue; o[k] = cleanSave(x); } return o; }
   return v;
 }
+/* splits a save into progress and the settings named in keys, so each can be stored on its own */
+function splitSave(obj, keys) {
+  const progress = {}, settings = {};
+  for (const [k, v] of Object.entries(obj || {})) (keys.includes(k) ? settings : progress)[k] = v;
+  return { progress, settings };
+}
 function makeSaveStore(storage, key, now = () => Date.now()) {
   const BACKUP = key + '-backup';
   const read = k => { let t; try { t = storage.getItem(k); } catch (e) { return undefined; } if (!t) return null; try { return JSON.parse(t); } catch (e) { return undefined; } };
@@ -32,6 +38,9 @@ function makeSaveStore(storage, key, now = () => Date.now()) {
       return { data: null, from: main === undefined ? 'damaged' : 'none' };
     },
     write: obj => put(key, cleanSave(obj)),
+    /* settings live under their own key, so a new game, a damaged save or an import leaves them alone */
+    writeSettings: obj => put(key + '-settings', cleanSave(obj)),
+    loadSettings: () => { const v = read(key + '-settings'); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; },
     backup: obj => put(BACKUP, { at: now(), data: cleanSave(obj) }),
     readBackup: () => read(BACKUP),
   };

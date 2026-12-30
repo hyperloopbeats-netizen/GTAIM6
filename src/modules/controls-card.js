@@ -16,9 +16,11 @@ const TOUCH_GROUPS = [
   ['Fighting', [['FIRE', 'shoot'], ['AIM', 'aim'], ['GUN', 'next weapon'], ['LOAD', 'reload'], ['FOCUS', 'focus']]],
   ['Getting around', [['CAR', 'get in or out'], ['MAP', 'map'], ['RADIO', 'next station'], ['II', 'pause']]],
 ];
+/* set by modules/gamepad.js once a controller has been used; the card then lists its buttons */
+let padSeen = false;
 function controlsCard() {
   const cap = k => `<kbd>${k}</kbd>`;
-  const groups = TOUCH ? TOUCH_GROUPS : CONTROL_GROUPS;
+  const groups = TOUCH ? TOUCH_GROUPS : CONTROL_GROUPS.filter(g => g[0] !== 'Controller' || padSeen);
   return '<div class="ctrlcard">' + groups.map(([title, rows]) => `<section><h4>${title}</h4>` + rows.map(([keys_, what]) =>
     `<div>${Array.isArray(keys_) ? keys_.map(c => cap(keyName(c))).join('') : cap(keys_)}<span>${what}</span></div>`).join('') + '</section>').join('') + '</div>';
 }

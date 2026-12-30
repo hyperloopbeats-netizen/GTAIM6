@@ -484,8 +484,8 @@ function present() {
   if (ms > 0 && ms < 250) { gov.t += ms; gov.n++; }
   if (gov.t > 1500) {
     const avg = gov.t / gov.n; gov.fps = 1000 / avg; gov.t = gov.n = 0;
-    if (save.quality === 'high') gov.scale = 1; else if (state === 'play') { if (avg > 19.5) gov.scale = Math.max(.65, gov.scale - .08); else if (avg < 17.5) gov.scale = Math.min(1, gov.scale + .04); }
-    if (save.fps) fpsEl.textContent = `${Math.round(gov.fps)} fps · ${Math.round(gov.scale * 100)}% res`;
+    if (save.quality === 'high') gov.scale = 1; else if (state === 'play') governScale(gov, avg);
+    if (save.fps) fpsEl.textContent = `${Math.round(gov.fps)} fps · ${Math.round(gov.scale * 100)}% res` + (gov.cap ? ` · capped at ${Math.round(1000 / gov.cap)}` : '');
   }
   fpsEl.hidden = !save.fps;
   renderer.shadowMap.needsUpdate = !TOUCH || (shadowTick++ & 1) === 0;

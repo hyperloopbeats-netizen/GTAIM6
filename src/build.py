@@ -8,6 +8,7 @@ The game is one script made of plain files that share a single scope:
   surf.js                       brick, stone, pavement and puddle shaders
   game.js                       the core: city, people, cars, missions, HUD
   MODULES below                 feature modules, inserted into the core in this order
+  loading.js                    the loading screen; build.py puts a step between modules so it can be drawn
 
 A module can replace a core function by wrapping it, for example
   const _tick5 = tick; tick = dt => { _tick5(dt); ... };
@@ -26,26 +27,27 @@ SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
 HELPERS = ['save.js', 'timing.js', 'keys.js', 'surf.js']
 CORE = 'game.js'
+# (file, what the loading screen says while it runs)
 MODULES = [
-    'engine.js',      # reflections, sparks, vehicle damage, motorcycle and helicopter
-    'engine3.js',     # sky, facades, car detail, weather audio, movement, guns, stores, partner
-    'engine4.js',     # glass HUD and touch controls
-    'engine5.js',     # ballistics and glass, armed citizens, gangs and crews, big venues
-    'engine6.js',     # map kernel and venue crews
-    'art.js',         # pictures cut from the supplied art
-    'engine7.js',     # one world from the art, denser streets
-    'engine8.js',     # richer light, walk-in places, daily life, the beach
-    'engine9.js',     # towers, casino, posters, crowd, music, camera, finishing pass, frame budget
-    'engine10.js',    # home, the hills, the west side, the long beach
-    'engine11.js',    # indoors, radio, solid people, street fights, quality settings
-    'modules/dialog.js',  # dialogs and settingBtn(); after engine11, which builds the Settings tab
-    'engine12.js',    # solid traffic, carjacking, tills, more guns
-    'engine13.js',    # falls, residents, gardens, casino tables, fixtures, hunger
-    'modules/vehicle-steps.js',
-    'modules/gpu-recovery.js',
-    'modules/controls.js',
-    'modules/key-hints.js',
-    'modules/shop-stats.js',
+    ('engine.js', 'Reflections and vehicles'),            # reflections, sparks, vehicle damage, motorcycle and helicopter
+    ('engine3.js', 'Sky, facades and weapons'),           # sky, facades, car detail, weather audio, movement, guns, stores, partner
+    ('engine4.js', 'Controls'),                           # glass HUD and touch controls
+    ('engine5.js', 'Crews and venues'),                   # ballistics and glass, armed citizens, gangs and crews, big venues
+    ('engine6.js', 'The map'),                            # map kernel and venue crews
+    ('art.js', 'Pictures'),                               # pictures cut from the supplied art
+    ('engine7.js', 'Streets'),                            # one world from the art, denser streets
+    ('engine8.js', 'Light and the beach'),                # richer light, walk-in places, daily life, the beach
+    ('engine9.js', 'Towers, crowds and music'),           # towers, casino, posters, crowd, music, camera, finishing pass, frame budget
+    ('engine10.js', 'Your home and the hills'),           # home, the hills, the west side, the long beach
+    ('engine11.js', 'Indoors and radio'),                 # indoors, radio, solid people, street fights, quality settings
+    ('modules/dialog.js', ''),                            # dialogs and settingBtn(); after engine11, which builds the Settings tab
+    ('engine12.js', 'Traffic'),                           # solid traffic, carjacking, tills, more guns
+    ('engine13.js', 'Residents and gardens'),             # falls, residents, gardens, casino tables, fixtures, hunger
+    ('modules/vehicle-steps.js', ''),
+    ('modules/gpu-recovery.js', ''),
+    ('modules/controls.js', ''),
+    ('modules/key-hints.js', ''),
+    ('modules/shop-stats.js', ''),
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
 MODULE_MARK = '/* feature modules (MODULES in build.py) are inserted here */\n'
@@ -75,8 +77,18 @@ FONT_GATE = (
 
 def script():
     core = read(CORE)
-    modules = ''.join(read(m).rstrip('\n') + '\n' for m in MODULES)
-    return FONT_GATE + '(()=>{\n"use strict";\n' + ''.join(read(h) for h in HELPERS) + fill(core, MODULE_MARK, modules, CORE) + '});\n'
+    total = 1 + sum(1 for _, label in MODULES if label)
+    parts, done = [], 1
+    for name, label in MODULES:
+        if label:
+            parts.append(f'await loadStep({done}, {total}, {label!r});\n'); done += 1
+        parts.append(read(name).rstrip('\n') + '\n')
+    body = fill(core, MODULE_MARK, ''.join(parts), CORE).rstrip('\n')
+    if not body.endswith('})();'):
+        sys.exit(f'build.py: {CORE} should end with the closing "}})();" of the game\'s scope')
+    body = body[:-len('})();')] + 'loadDone();\n})().catch(loadFailed);\n'
+    return (FONT_GATE + read('loading.js') + '(async()=>{\n"use strict";\n' + ''.join(read(h) for h in HELPERS)
+            + "await loadStep(0, %d, 'Building the city');\n" % total + body + '});\n')
 
 
 def page(js):

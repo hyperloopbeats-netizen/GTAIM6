@@ -46,44 +46,57 @@ function house(x, z, face, n) {                                  /* face: which 
   trees10.push({ x: x + 13, z: z + side * 8.2 });
 } }
 
-/* ---------- your house: two floors, a garage, and room for your things ---------- */
-const HM = { cx: EW0 + 44, cz: 6, w: 18, d: 14, H1: 4, H2: 8 };
-HM.x0 = HM.cx - HM.w / 2; HM.x1 = HM.cx + HM.w / 2; HM.z0 = HM.cz - HM.d / 2; HM.z1 = HM.cz + HM.d / 2; HM.g1 = HM.x1 + 10;
+/* ---------- your house: a square modern home, black stucco, timber, glass and gold ---------- */
+const HM = { cx: EW0 + 44, cz: 6, w: 18, d: 18, H1: 4, H2: 8 };
+HM.x0 = HM.cx - HM.w / 2; HM.x1 = HM.cx + HM.w / 2; HM.z0 = HM.cz - HM.d / 2; HM.z1 = HM.cz + HM.d / 2; HM.g1 = HM.x1 + 12;
+HM.lot = { x0: HM.x0 - 15, x1: HM.g1 + 16, z0: -17.4, z1: 41 };
 road10(EW0, -28, EW0 + 92, -18);
-flat(HM.w + 28, 36, lawnM, HM.cx + 5, .03, HM.cz - 2); flat(7, 17, pave, HM.x1 + 5, .055, HM.z0 - 8); flat(3, 17, pave, HM.cx, .055, HM.z0 - 8);
-flat(HM.w, HM.d, mat(0xb98a5a, { roughness: .35 }), HM.cx, .07, HM.cz); flat(10, HM.d, cm(0x6f747e), HM.x1 + 5, .07, HM.cz);
-const hwall = brickW(0xd9c2a4), trim10 = cm(0x2f3a48), homeTop = new T.Group(), upper = new T.Group(); scene.add(homeTop, upper);
-const hbox = (x0, x1, z0, z1, y0, y1, m = hwall, parent = scene) => box(x1 - x0, y1 - y0, z1 - z0, m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, parent);
-const hsolid = (x0, x1, z0, z1, y1 = 8, m = hwall) => { hbox(x0, x1, z0, z1, 0, y1, m); solid10(x0, x1, z0, z1, y1); };
-/* shell: back and sides with wide windows, a front with an open doorway */
-hsolid(HM.x0, HM.x1, HM.z1 - .15, HM.z1 + .15); hsolid(HM.x0 - .15, HM.x0 + .15, HM.z0, HM.z1); hsolid(HM.x1 - .15, HM.x1 + .15, HM.z0, HM.z1);
-hsolid(HM.x0, HM.cx - 1.4, HM.z0 - .15, HM.z0 + .15); hsolid(HM.cx + 1.4, HM.x1, HM.z0 - .15, HM.z0 + .15);
-hbox(HM.cx - 1.4, HM.cx + 1.4, HM.z0 - .15, HM.z0 + .15, 3, HM.H2);
-for (const y of [1.9, 5.9]) { for (const x of [HM.cx - 5.4, HM.cx + 5.4]) for (const dz of [-.18, .18]) hbox(x - 1.8, x + 1.8, HM.z0 + dz - .02, HM.z0 + dz + .02, y - .8, y + .9, winM); for (const x of [HM.cx - 4, HM.cx + 4]) hbox(x - 1.8, x + 1.8, HM.z1 - .19, HM.z1 - .16, y - .8, y + .9, winM); }
-for (const e of [-1.5, 1.5]) hbox(HM.cx + e - .1, HM.cx + e + .1, HM.z0 - .25, HM.z0 + .25, 0, 3.1, trim10); hbox(HM.cx - 2.4, HM.cx + 2.4, HM.z0 - 1.8, HM.z0, 3.1, 3.3, trim10);
-hbox(HM.x0 - .2, HM.x1 + .2, HM.z0 - .2, HM.z0 + .2, 3.85, 4.1, trim10);
+const stucco = worldShader(mat(0x1a1a1e, { roughness: .95 }), 'stucco', `{ vec2 u = vec2(vSW.x + vSW.z, vSW.y); diffuseColor.rgb *= .7 + .6 * sn_(u * 23.) + .25 * sn_(u * 4.); }`);
+const timber = worldShader(mat(0x9a6434, { roughness: .45 }), 'timber', `{ vec2 u = vec2(vSW.x + vSW.z, vSW.y); float k = floor(u.x * 4.2), f = fract(u.x * 4.2); diffuseColor.rgb *= (.72 + .5 * sh_(vec2(k, 3.))) * (.85 + .3 * sn_(vec2(u.x * 46., u.y * 2.3))) * smoothstep(.0, .09, f); }`);
+const gold = mat(0xd9b25a, { metalness: 1, roughness: .24 });
+const homeGlass = paneM.clone(); homeGlass.opacity = .2; homeGlass.color.setHex(0x9fd6ee); homeGlass.depthWrite = false;
+const trim10 = gold, homeTop = new T.Group(), upper = new T.Group(); scene.add(homeTop, upper);
+const hbox = (x0, x1, z0, z1, y0, y1, m = stucco, parent = scene) => box(x1 - x0, y1 - y0, z1 - z0, m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, parent);
+const hsolid = (x0, x1, z0, z1, y1 = 8, m = stucco) => { hbox(x0, x1, z0, z1, 0, y1, m); solid10(x0, x1, z0, z1, y1); };
+/* a full-height window wall with slim gold frames; along x when flatZ, else along z */
+function glassWall(a, b, at, flatZ, y1 = 8) {
+  const piece = (u0, u1, y0, yy, m, t) => flatZ ? hbox(u0, u1, at - t, at + t, y0, yy, m) : hbox(at - t, at + t, u0, u1, y0, yy, m);
+  const g = piece(a, b, .12, y1 - .12, homeGlass, .03); g.castShadow = false;
+  const n = Math.max(1, Math.round((b - a) / 2.2));
+  for (let i = 0; i <= n; i++) { const u = lerp(a, b, i / n); piece(u - .05, u + .05, 0, y1, gold, .09); }
+  for (const y of [0, 3.86, y1 - .14]) piece(a, b, y, y + .14, gold, .11);
+  if (flatZ) solid10(a, b, at - .15, at + .15, y1); else solid10(at - .15, at + .15, a, b, y1);
+}
+const wz = (x0, x1, z, m, y1 = 8) => hsolid(x0, x1, z - .15, z + .15, y1, m), wx = (x, z0, z1, m, y1 = 8) => hsolid(x - .15, x + .15, z0, z1, y1, m);
+/* front */
+wz(HM.x0, HM.x0 + 2.2, HM.z0, stucco); glassWall(HM.x0 + 2.2, HM.cx - 2.8, HM.z0, true); wz(HM.cx - 2.8, HM.cx - 1.4, HM.z0, timber);
+wz(HM.cx + 1.4, HM.cx + 2.8, HM.z0, timber); glassWall(HM.cx + 2.8, HM.x1 - 2.2, HM.z0, true); wz(HM.x1 - 2.2, HM.x1, HM.z0, stucco);
+hbox(HM.cx - 1.4, HM.cx + 1.4, HM.z0 - .15, HM.z0 + .15, 3, HM.H2, timber);
+/* back, left and the wall shared with the garage */
+wz(HM.x0, HM.x0 + 2, HM.z1, stucco); glassWall(HM.x0 + 2, HM.x1 - 2, HM.z1, true); wz(HM.x1 - 2, HM.x1, HM.z1, stucco);
+wx(HM.x0, HM.z0, HM.z0 + 4, stucco); glassWall(HM.z0 + 4, HM.z1 - 4, HM.x0, false); wx(HM.x0, HM.z1 - 4, HM.z1, timber);
+wx(HM.x1, HM.z0, HM.z1, stucco);
+for (const e of [-1.52, 1.52]) hbox(HM.cx + e - .07, HM.cx + e + .07, HM.z0 - .24, HM.z0 + .24, 0, 3.1, gold);
+hbox(HM.cx - 3, HM.cx + 3, HM.z0 - 2.2, HM.z0, 3.1, 3.34, stucco); hbox(HM.cx - 3, HM.cx + 3, HM.z0 - 2.26, HM.z0 - 2.2, 3.1, 3.34, gold);
+for (const e of [-2.9, 2.9]) hbox(HM.cx + e - .06, HM.cx + e + .06, HM.z0 - 2.14, HM.z0 - 2.02, 0, 3.1, gold);
 /* stairs along the left wall, with a rail wall that works on both floors */
 const SX0 = HM.x0 + .2, SX1 = HM.x0 + 2.7, SZ0 = HM.cz - 4, SZ1 = HM.cz + 3.6;
-for (let k = 0; k < 16; k++) hbox(SX0, SX1, SZ0 + k * (SZ1 - SZ0) / 16, SZ0 + (k + 1) * (SZ1 - SZ0) / 16, 0, (k + 1) * .25, cm(0x8a5f3c));
-solid10(SX1, SX1 + .1, SZ0, SZ1, 8); for (let k = 0; k <= 8; k++) { const z = SZ0 + k * (SZ1 - SZ0) / 8, y = k * .5; hbox(SX1 - .06, SX1 + .06, z - .06, z + .06, y, y + 1, dark10); }
+for (let k = 0; k < 16; k++) hbox(SX0, SX1, SZ0 + k * (SZ1 - SZ0) / 16, SZ0 + (k + 1) * (SZ1 - SZ0) / 16, k * .25, (k + 1) * .25, timber);
+solid10(SX1, SX1 + .1, SZ0, SZ1, 8); for (let k = 0; k <= 8; k++) { const z = SZ0 + k * (SZ1 - SZ0) / 8, y = k * .5; hbox(SX1 - .04, SX1 + .04, z - .04, z + .04, y, y + 1, gold); }
 const landing = { x0: SX0, x1: SX1, z0: SZ0 - .1, z1: SZ0, h: 8 }; solid10(landing.x0, landing.x1, landing.z0, landing.z1, 8);
 const landBlock = colliders[colliders.length - 1];
-const floorM = mat(0xcaa070, { roughness: .4 });
+const floorM = mat(0xd8c3a0, { roughness: .3 });
 hbox(SX1, HM.x1, HM.z0, HM.z1, 3.82, 4, floorM, upper); hbox(HM.x0, SX1, HM.z0, SZ0, 3.82, 4, floorM, upper); hbox(HM.x0, SX1, SZ1, HM.z1, 3.82, 4, floorM, upper);
-hbox(HM.x0 - .4, HM.x1 + .4, HM.z0 - .4, HM.z1 + .4, HM.H2, HM.H2 + .25, cm(0x3a3f4c), homeTop);
-{ const r = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), cm(0x6b2a26)); r.scale.set(HM.w + 1.2, 2.6, HM.d / 1.7); r.position.set(HM.cx, HM.H2 + 1.55, HM.cz); homeTop.add(r); }
-/* built-in kitchen and lamps so it never feels empty */
-hsolid(HM.x1 - 6, HM.x1 - .3, HM.z1 - 1.3, HM.z1 - .2, 1.1, dark10); hbox(HM.x1 - 6.1, HM.x1 - .25, HM.z1 - 1.4, HM.z1 - .2, 1.1, 1.2, white10); hbox(HM.x1 - 1.6, HM.x1 - .3, HM.z1 - 3, HM.z1 - 1.5, 0, 2.6, cm(0xc4ccd4));
-const homeLights = [2.6, 6.6].map(y => { const l = new T.PointLight(0xffdcab, 0, 24, 1.2); l.position.set(HM.cx, y, HM.cz); scene.add(l); return l; });
+/* flat roof with a gold edge */
+const roofSlab = (x0, x1, z0, z1, y) => { hbox(x0, x1, z0, z1, y, y + .34, stucco, homeTop); for (const [a, b, c, d] of [[x0 - .06, x1 + .06, z0 - .06, z0], [x0 - .06, x1 + .06, z1, z1 + .06], [x0 - .06, x0, z0, z1], [x1, x1 + .06, z0, z1]]) hbox(a, b, c, d, y + .12, y + .24, gold, homeTop); };
+roofSlab(HM.x0 - .7, HM.x1 + .3, HM.z0 - .7, HM.z1 + .7, HM.H2); roofSlab(HM.x1 + .3, HM.g1 + .5, HM.z0 - .5, HM.z1 + .5, 4.2);
+const homeLights = [2.6, 6.6].map(y => { const l = new T.PointLight(0xffdcab, 0, 26, 1.2); l.position.set(HM.cx, y, HM.cz); scene.add(l); return l; });
 /* garage with a door that lifts for you */
-hsolid(HM.g1 - .15, HM.g1 + .15, HM.z0, HM.z1, 4.2); hsolid(HM.x1, HM.g1, HM.z1 - .15, HM.z1 + .15, 4.2); hsolid(HM.x1, HM.x1 + 1.4, HM.z0 - .15, HM.z0 + .15, 4.2); hsolid(HM.g1 - 1.4, HM.g1, HM.z0 - .15, HM.z0 + .15, 4.2);
-hbox(HM.x1, HM.g1, HM.z0 - .2, HM.z0 + .2, 3.3, 4.2); hbox(HM.x1, HM.g1 + .3, HM.z0 - .3, HM.z1 + .3, 4.2, 4.45, cm(0x3a3f4c), homeTop);
-hbox(HM.g1 - 1, HM.g1 - .3, HM.z1 - 4, HM.z1 - .5, 0, 1.1, cm(0x8a2c2c)); for (let k = 0; k < 3; k++) hbox(HM.g1 - .4, HM.g1 - .2, HM.z0 + 3 + k * 2, HM.z0 + 4.4 + k * 2, 1.6, 2.6, dark10);
-const gdoor = dyn(box(7.4, 3.2, .16, cm(0xc9ced6), HM.x1 + 5, 1.65, HM.z0, scene));
-for (let k = 0; k < 4; k++) { const s = dyn(box(7.2, .08, .04, dark10, 0, -1.1 + k * .75, -.1, scene)); gdoor.add(s); s.scale.set(7.2 / 7.4 * 7.4, .08, .04); s.scale.set(.97, .025, .25); }
-sign('YOUR HOME', '#3fe0c5', HM.cx, 4.6, HM.z0 - .4, Math.PI, 5);
-for (let k = 0; k < 5; k++) planters.push({ x: HM.x0 - 2, z: HM.z0 + k * 3.4 });
-trees10.push({ x: HM.x0 - 6, z: HM.z0 - 4, s: 1.2 }, { x: HM.g1 + 5, z: HM.z1 + 3 }, { x: HM.cx, z: HM.z1 + 8 });
+wx(HM.g1, HM.z0, HM.z1, stucco, 4.2); wz(HM.x1, HM.g1, HM.z1, stucco, 4.2); wz(HM.x1, HM.x1 + 1.4, HM.z0, timber, 4.2); wz(HM.g1 - 1.4, HM.g1, HM.z0, timber, 4.2);
+hbox(HM.x1, HM.g1, HM.z0 - .2, HM.z0 + .2, 3.3, 4.2, stucco); hbox(HM.x1 + 1.3, HM.g1 - 1.3, HM.z0 - .24, HM.z0 - .2, 3.28, 3.36, gold);
+const gdoor = dyn(box(9.2, 3.2, .16, timber, HM.x1 + 6, 1.65, HM.z0, scene));
+for (let k = 0; k < 4; k++) { const sl = dyn(box(.97, .02, .25, gold, 0, -.33 + k * .22, -.55, gdoor)); sl.castShadow = false; }
+sign('THE RESIDENCE', '#d9b25a', HM.cx, 3.75, HM.z0 - 2.3, Math.PI, 4);
 
 /* furniture: bought once, placed wherever you like */
 const FB = (g, w, h, d, c, x = 0, y = 0, z = 0) => box(w, h, d, typeof c === 'number' ? cm(c) : c, x, y + h / 2, z, g);
@@ -134,17 +147,17 @@ function closeHome() { hp9.hidden = true; state = 'play'; }
 function placePiece(id) {
   if (!inHouse() && !inGarage(P)) return banner('', 'Stand inside your house to place things', '#ffb347', 2);
   if (!(save.home.inv[id] > 0)) return;
-  const half = Math.round(P.yaw / (Math.PI / 2)) * (Math.PI / 2), x = clamp(P.x + Math.sin(P.yaw) * 2, HM.x0 + 1, HM.g1 - 1), z = clamp(P.z + Math.cos(P.yaw) * 2, HM.z0 + 1, HM.z1 - 1);
+  const half = Math.round(P.yaw / (Math.PI / 2)) * (Math.PI / 2), x = clamp(P.x + Math.sin(P.yaw) * 2, HM.lot.x0 + 1, HM.lot.x1 - 1), z = clamp(P.z + Math.cos(P.yaw) * 2, HM.lot.z0 + 1, HM.lot.z1 - 1);
   const p = { id, x: Math.round(x * 2) / 2, z: Math.round(z * 2) / 2, y: floorNo * 4, r: half }; save.home.inv[id]--; save.home.placed.push(p); spawnPiece(p); persist(); closeHome(); banner(FURN[id][0], 'Placed', '#3fe0c5', 1.2);
 }
 decoBtn.onclick = openHome; $('hclose').onclick = closeHome;
 $('hturn').onclick = () => { const q = nearestPiece(); if (!q) return banner('', 'Stand next to the item first', '#ffb347', 1.4); q.p.r += Math.PI / 2; q.g.rotation.y = q.p.r; persist(); closeHome(); };
 $('hpick').onclick = () => { const q = nearestPiece(); if (!q) return banner('', 'Stand next to the item first', '#ffb347', 1.4); scene.remove(q.g); placedG.splice(placedG.indexOf(q), 1); save.home.placed.splice(save.home.placed.indexOf(q.p), 1); save.home.inv[q.p.id] = (save.home.inv[q.p.id] || 0) + 1; persist(); drawHome(); };
-if (save.home.car && TYPES[save.home.car.type]) { const c = makeCar(save.home.car.type, HM.x1 + 5, HM.cz + 1, 0, save.home.car.color); c.keep = true; c.driver = null; c.homeCar = true; }
+if (save.home.car && TYPES[save.home.car.type]) { const c = makeCar(save.home.car.type, HM.x1 + 6, HM.cz + 1, 0, save.home.car.color); c.keep = true; c.driver = null; c.homeCar = true; }
 let keepT = 0, fitsSeen = save.fits || 0;
 function updateHome(dt) {
   const near = Math.hypot(P.x - HM.cx, P.z - HM.cz) < 70;
-  const who = P.car || P, atDoor = Math.abs(who.x - (HM.x1 + 5)) < 7 && who.z > HM.z0 - 12 && who.z < HM.z0 + 5;
+  const who = P.car || P, atDoor = Math.abs(who.x - (HM.x1 + 6)) < 7 && who.z > HM.z0 - 12 && who.z < HM.z0 + 5;
   gdoor.position.y = lerp(gdoor.position.y, atDoor ? 5.2 : 1.65, Math.min(1, dt * 4)); gdoor.visible = gdoor.position.y < 4.3;
   const inside = !P.car && (inHouse() || inGarage(P));
   homeTop.visible = !inside; upper.visible = !inside || floorNo > .6 || camera.position.y < 3.6;
@@ -337,7 +350,7 @@ for (const z of STREETS) { lane_('x', z + 2.8, 1, EW0, X1); lane_('x', z - 2.8, 
 for (const z of [-236, -88, 88, 236]) { lane_('x', z + 3, 1, -X1, -(EDGE + 246)); lane_('x', z - 3, -1, -X1, -(EDGE + 246)); }
 for (const x of [-X1 + 4, WX - 118, WX + 118, -(EDGE + 253), EW0, X1 - 34]) { lane_('z', x - 3, 1, -236, 236); lane_('z', x + 3, -1, -236, 236); }
 for (const z of CONNECT_E) { lane_('x', z + 2.8, 1, HALF + 8, EW0 - 6); lane_('x', z - 2.8, -1, HALF + 8, EW0 - 6); }
-for (const z of CONNECT_W) { lane_('x', z + 2.8, 1, -(EDGE + 246), -HALF - 8); lane_('x', z - 2.8, -1, -(EDGE + 246), -HALF - 8); }
+for (const z of CONNECT_W) for (const [a, b] of z === 0 ? [[-(EDGE + 246), -(EDGE + 200)], [-(EDGE + 58), -HALF - 8]] : [[-(EDGE + 246), -HALF - 8]]) { lane_('x', z + 2.8, 1, a, b); lane_('x', z - 2.8, -1, a, b); }
 const FLOW = TOUCH ? 230 : 320, flowCars = [];
 { const total = lanes.reduce((a, l) => a + (l.b - l.a), 0);
   for (const l of lanes) { const n = Math.max(1, Math.round(FLOW * (l.b - l.a) / total)); for (let k = 0; k < n; k++) { const q = { lane: l, s: l.a + (k + rand(.1, .7)) * (l.b - l.a) / n, v: 9, max: rand(8, 13), color: pick([0xd6453d, 0x2e7dd1, 0xf2c14e, 0xf4f6f8, 0x17181d, 0x3fa06a, 0x8e5bd0, 0xc4ccd4, 0xc2622a]), type: pick(['sedan', 'sedan', 'hatch', 'sport', 'muscle', 'coupe', 'suv', 'wagon', 'citybus', 'coach', 'shuttle', 'boxtruck', 'tanker', 'tipper']), real: null }; q.kind = BIG[q.type] || 0; l.list.push(q); flowCars.push(q); } } }
@@ -346,10 +359,10 @@ const prof = (pts, w, bevel) => { const sh = new T.Shape(); pts.forEach(([x, y],
 const mergeG = list => { const pos = [], nor = []; for (const g of list) { const n = g.index ? g.toNonIndexed() : g; pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array); } const out = new T.BufferGeometry(); out.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); return out; };
 const flowGeo = [
   [prof([[-2, .42], [1.85, .42], [2.05, .65], [1.9, .95], [.9, 1.1], [-1.7, 1.12], [-2.05, .9]], 1.9, .14), mat(0xffffff, { roughness: .22, metalness: .55 }), true],
-  [prof([[-1.35, 1.08], [.85, 1.06], [.25, 1.62], [-.85, 1.64]], 1.66, .1), mat(0x13202e, { roughness: .05, metalness: .9 })],
-  [mergeG([[-.93, 1.3], [.93, 1.3], [-.93, -1.3], [.93, -1.3]].map(([x, z]) => new T.CylinderGeometry(.38, .38, .28, 12).rotateZ(Math.PI / 2).translate(x, .4, z))), mat(0x111216, { roughness: .9 })],
-  [mergeG([-.62, .62].map(x => new T.BoxGeometry(.4, .16, .08).translate(x, .78, 2.17))), lit(0xfff1c8)],
-  [mergeG([-.66, .66].map(x => new T.BoxGeometry(.4, .14, .08).translate(x, .86, -2.17))), lit(0xff2a30)]];
+  [prof([[-1.35, 1.08], [.85, 1.06], [.25, 1.62], [-.85, 1.64]], 1.66, .1), mat(0x13202e, { roughness: .05, metalness: .9, transparent: true, opacity: .46, depthWrite: false })],
+  [mergeG([[-.93, 1.3], [.93, 1.3], [-.93, -1.3], [.93, -1.3]].map(([x, z]) => new T.CylinderGeometry(.38, .38, .28, 12).rotateZ(Math.PI / 2).translate(x, .4, z)).concat([[.4, 1.34, -.35], [-.4, 1.34, -.35]].map(([x, y, z]) => new T.BoxGeometry(.42, .42, .14).translate(x, y, z)), [new T.TorusGeometry(.17, .028, 5, 12).translate(.4, 1.3, .36), new T.BoxGeometry(1.4, .08, .2).translate(0, 1.16, .5)])), mat(0x111216, { roughness: .9 })],
+  [mergeG([-.62, .62].map(x => new T.BoxGeometry(.4, .16, .08).translate(x, .78, 2.17)).concat([-.62, .62].map(x => new T.BoxGeometry(.46, .035, .09).translate(x, .9, 2.17)), [-.99, .99].flatMap(x => [-.35, .55].map(z => new T.BoxGeometry(.04, .05, .24).translate(x, .98, z))))), lit(0xfff1c8)],
+  [mergeG([-.66, .66].map(x => new T.BoxGeometry(.4, .14, .08).translate(x, .86, -2.17)).concat([new T.BoxGeometry(1.7, .045, .07).translate(0, .98, -2.16)])), lit(0xff2a30)]];
 const flowMesh = flowGeo.map(([g, m, tint]) => { const im = new T.InstancedMesh(g, m, FLOW + 40); im.frustumCulled = false; if (tint) for (let i = 0; i < FLOW + 40; i++) im.setColorAt(i, new T.Color(0xffffff)); scene.add(im); return im; });
 const fO = new T.Object3D(), fC = new T.Color(); let lightT = 0, shown = 0;
 function promote(q, p) {

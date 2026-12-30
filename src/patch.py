@@ -1,5 +1,5 @@
-import re
 import os
+import re
 base=os.path.dirname(os.path.abspath(__file__))+'/'
 src='(()=>{\n"use strict";\n'+open(base+'surf.js').read()+open(base+'game.js').read(); eng=open(base+'engine.js').read(); spr=open(base+'sprites_new.js').read()
 def sub(old,new,count=1):
@@ -76,8 +76,8 @@ sub("P.z = clamp(P.z, -EDGE - 58, EDGE + 130);", "if (!INNER.on) P.z = clamp(P.z
 sub("if (P.z < -EDGE) P.x = clamp", "if (!INNER.on && P.z < -EDGE) P.x = clamp")
 sub("if (d > 130 || (!initial && d < 45)) continue;", "if (d > 92 || (!initial && d < 32)) continue;")
 sub("if (d > 150 || d < (initial ? 25 : 65)", "if (d > 125 || d < (initial ? 22 : 48)")
-sub("if (save.mission > 0 || save.money !== 40) $('go')", eng+open(base+'engine3.js').read()+open(base+'engine4.js').read()+open(base+'engine5.js').read()+open(base+'engine6.js').read()+open(base+'art.js').read()+open(base+'engine7.js').read()+open(base+'engine8.js').read()+open(base+'engine9.js').read()+open(base+'engine10.js').read()+open(base+'engine11.js').read()+open(base+'engine12.js').read()+open(base+'engine13.js').read()+"if (save.mission > 0 || save.money !== 40) $('go')")
-sub("window.GAME = { Daemons,", "window.GAME = { ...hooks11, ...hooks12, ...hooks13, colliders, flowCars, trains, stations, HM, FURN, placePiece, openHome, board, slides, get level() { return floorNo; }, get shown() { return shown; }, scene, halls, crowd, music, batched, gov, rig, clockSet: v => clock = v, offerSide, openMusic, addSongs, moodNow, units, swim, visit, beachfolk, travel, openWeapons, density: () => density, info: () => renderer.info.render, aim: (x, z, pitch = .06) => { camYaw = Math.atan2(x - P.x, z - P.z); camPitch = pitch; lookIdle = 0; }, hold: v => { firing = v; fired = false; }, crews, win, kernel, scars, scar, mapOpen: () => mapOpen, groups, spots, match, venues, panes, carsOf: () => cars, cast, bullet, places: PLACES, fire: () => attack(), look, get mate() { return mate; }, makeCar: (...a) => makeCar(...a), damageAt, repair, explode: c => explode(c), sparks, Daemons,")
+sub("if (save.mission > 0 || save.money !== 40) $('go')", eng+open(base+'engine3.js').read()+open(base+'engine4.js').read()+open(base+'engine5.js').read()+open(base+'engine6.js').read()+open(base+'art.js').read()+open(base+'engine7.js').read()+open(base+'engine8.js').read()+open(base+'engine9.js').read()+open(base+'engine10.js').read()+open(base+'engine11.js').read()+open(base+'engine12.js').read()+open(base+'engine13.js').read()+open(base+'engine14.js').read()+"if (save.mission > 0 || save.money !== 40) $('go')")
+sub("window.GAME = { Daemons,", "window.GAME = { ...hooks11, ...hooks12, ...hooks13, ...hooks14, colliders, flowCars, trains, stations, HM, FURN, placePiece, openHome, board, slides, get level() { return floorNo; }, get shown() { return shown; }, scene, halls, crowd, music, batched, gov, rig, clockSet: v => clock = v, offerSide, openMusic, addSongs, moodNow, units, swim, visit, beachfolk, travel, openWeapons, density: () => density, info: () => renderer.info.render, aim: (x, z, pitch = .06) => { camYaw = Math.atan2(x - P.x, z - P.z); camPitch = pitch; lookIdle = 0; }, hold: v => { firing = v; fired = false; }, crews, win, kernel, scars, scar, mapOpen: () => mapOpen, groups, spots, match, venues, panes, carsOf: () => cars, cast, bullet, places: PLACES, fire: () => attack(), look, get mate() { return mate; }, makeCar: (...a) => makeCar(...a), damageAt, repair, explode: c => explode(c), sparks, Daemons,")
 open(base+'game.out.js','w').write(src)
 
 html=open(base+'orig.html').read()

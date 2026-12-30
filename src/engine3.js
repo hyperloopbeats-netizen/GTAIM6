@@ -461,7 +461,7 @@ function updatePartner(dt) {
     /* aboard: visible on a bike, inside everything else */
     if (!mate.ride) { mate.ride = c.mesh; c.mesh.add(m); }
     else if (mate.ride !== c.mesh) { mate.ride.remove(m); mate.ride = c.mesh; c.mesh.add(m); }
-    m.visible = !!c.def.bike; m.position.set(0, .12, -.82); m.rotation.set(0, 0, 0); m.legs[0].rotation.x = m.legs[1].rotation.x = -1.25; m.arms[0].rotation.x = -1; m.arms[1].rotation.x = -1;
+    m.visible = !!c.def.bike && c.type !== 'bicycle'; m.position.set(0, .12, -.82); m.rotation.set(0, 0, 0); m.legs[0].rotation.x = m.legs[1].rotation.x = -1.25; m.arms[0].rotation.x = -1; m.arms[1].rotation.x = -1;
     mate.x = c.x; mate.z = c.z;
     mateShoot(dt, c.x, (c.y || 0) + 1.6, c.z, 45);
     if (mate.id === 'lucia' && !c.dead) { c.hp = Math.min(c.def.hp, c.hp + dt * (1 + lv)); if (c.dm && Math.abs(speedOf(c)) < 1) { mate.stuck += dt; if (mate.stuck > 6 - lv) { repair(c); mate.stuck = 0; bond(8); say(d.name, 'Good as new. Try not to do that again.'); } } else mate.stuck = 0; if (Math.abs(speedOf(c)) > 5) bond(dt * .3); }

@@ -511,12 +511,6 @@ function shopper(path, k) {
   const leg = k % path.length, a = path[leg];
   shoppers.push(member({ x: a[0] + rand(-.4, .4), z: a[1] + rand(-.4, .4), path, leg: (leg + 1) % path.length, v: rand(.9, 1.4) }));
 }
-for (const u of units) {
-  if (u.kind === 'station' || u.kind === 'casino') continue;
-  const at = (ux, v) => [u.cx + ux, u.f + u.s * v], deep = Math.min(u.D - 7, 12);
-  const n = u.kind === 'outlet' ? 3 : u.W > 30 ? 6 : 3;
-  for (let k = 0; k < n; k++) { const e = k % 2 ? 1.6 : -1.6, out = 3 + k; shopper([at(e * 3, -out), at(e * .6, -1.2), at(e * .6, 2), at(e, deep), at(-e, deep - 1), at(-e * .6, 2), at(-e * .6, -1.2), at(-e * 3, -out)], k * 3); }
-}
 for (let k = 0; k < 14; k++) { const e = k % 2 ? 1.5 : -1.5, at = (ux, v) => cas.at(ux, v); shopper([at(e * 2, -10), at(e, -1), at(e, 8), at((k % 4) * 5 - 9, 11 + (k % 3) * 9), at((k % 3) * 7 - 7, 29), at(-e, 8), at(-e, -1), at(-e * 2, -10)], k); }
 { const x0 = EDGE + 36, mx = x0 + 85;                                  /* the mall */
   for (let k = 0; k < 24; k++) { const door = mx + [-23, 0, 23][k % 3], side = k % 2 ? 1 : -1; shopper([[door, -66], [door, -79], [door, -96], [door + side * 30, -112 - (k % 3) * 4], [door + side * 14, -146], [door, -100], [door, -79]], k); }
@@ -559,13 +553,6 @@ makeCar = (type, x, z, yaw, color) => {
   if (type === 'boxtruck') box(2.55, 2.1, 4.2, white10, 0, top + 1.05, -1.05, g);
   if (type === 'tanker') { const t = new T.Mesh(new T.CylinderGeometry(1.15, 1.15, 4.9, 16).rotateX(Math.PI / 2), chromeM); t.position.set(0, top + 1.1, -1); t.castShadow = true; g.add(t); for (const k of [-2.6, -1, .6]) box(2.34, 2.34, .1, cm(0xd6453d), 0, top + 1.1, k, g); }
   if (type === 'tipper') { const m = cm(0xf2a134); box(2.6, .2, 3.9, m, 0, top + .1, -1, g); for (const s of [-1.22, 1.22]) box(.16, 1, 3.9, m, s, top + .7, -1, g); for (const k of [-2.9, .9]) box(2.6, 1, .16, m, 0, top + .7, k, g); box(2.2, .5, 3.4, cm(0x6b5a44), 0, top + .45, -1, g); }
-  if (type === 'bicycle') {
-    for (const o of g.children) o.visible = false; if (c.beam) c.beam.visible = false;
-    const tube = (x0, y0, z0, x1, y1, z1, m = c.body, t = .07) => { const len = Math.hypot(x1 - x0, y1 - y0, z1 - z0), b = box(t, t, len, m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, g); b.rotation.x = -Math.atan2(y1 - y0, z1 - z0); };
-    for (const k of [-.66, .66]) { const w = new T.Mesh(new T.TorusGeometry(.4, .045, 6, 20).rotateY(Math.PI / 2), tyreM); w.position.set(0, .44, k); w.castShadow = true; g.add(w); }
-    tube(0, .44, -.66, 0, .92, -.3); tube(0, .92, -.3, 0, .9, .45); tube(0, .9, .45, 0, .44, .66); tube(0, .44, -.66, 0, .45, 0); tube(0, .45, 0, 0, .9, .45); tube(0, .45, 0, 0, .92, -.3);
-    box(.16, .08, .34, tyreM, 0, 1, -.34, g); box(.62, .06, .06, tyreM, 0, 1.1, .46, g); tube(0, .9, .45, 0, 1.1, .46, chromeM, .05);
-  }
   return c;
 };
 const _updateCars11 = updateCars;

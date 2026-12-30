@@ -529,7 +529,7 @@ const match = { players: [], ball: null, score: [0, 0], vx: 0, vz: 0, lap: null,
   sign('SALTLINE STADIUM', '#ff5d8f', cx + 62.4, 17, cz, Math.PI / 2, 50); sign('SALTLINE STADIUM', '#ff5d8f', cx - 62.4, 17, cz, -Math.PI / 2, 50);
   match.ball = new T.Mesh(new T.SphereGeometry(.45, 14, 10), mat(0xffffff, { roughness: .4 })); match.ball.position.set(cx, .5, cz); match.ball.castShadow = true; scene.add(match.ball);
   for (let i = 0; i < 10; i++) { const m = person(i < 5 ? 0x2e7dd1 : 0x2fa37b, 0xffffff, 0x20140c); m.visible = false; match.players.push({ m, x: cx + (i % 5 - 2) * 11, z: cz + (i < 5 ? -1 : 1) * (8 + (i % 3) * 9), team: i < 5 ? 0 : 1, hx: (i % 5 - 2) * 11, hz: (i < 5 ? -1 : 1) * (8 + (i % 3) * 9), yaw: 0, phase: rand(7) }); }
-  activity(cx + 36, cz, 'Lap challenge: beat 40 seconds', 50, () => { match.lap = { i: 0, t: 40 }; banner('Lap challenge', 'Run or drive the four markers on the track', '#ff5d8f', 3); }, 3);
+  activity(cx + 36, cz, 'Lap challenge: beat 40 seconds', 50, () => { match.lap = { i: 0, t: 40 }; banner('Lap challenge', 'Run the four markers on the track', '#ff5d8f', 3); }, 3);
   match.marks = [[cx + 34, -56], [cx - 34, -56], [cx - 34, 56], [cx + 34, 56]];
   match.flag = new T.Mesh(new T.CylinderGeometry(3, 3, 14, 20, 1, true), new T.MeshBasicMaterial({ color: 0xff5d8f, transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false })); match.flag.visible = false; scene.add(match.flag);
   venues.push({ name: 'Saltline Stadium', x: cx, z: cz, x0: cx - 64, x1: cx + 64, z0: cz - 90, z1: cz + 90, c: '#ff5d8f', icon: 'S' });

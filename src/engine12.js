@@ -477,40 +477,14 @@ updateCamera = dt => {
 
 /* ---------- your house: furnished, and only you have a key ---------- */
 const homeSet = new T.Group(); scene.add(homeSet);
-function furnishHome(id, x, z, r = 0, level = 0) {
-  const g = new T.Group(); FURN[id][2](g); g.position.set(HM.cx + x, level * 4, HM.cz + z); g.rotation.y = r; (level ? upper : homeSet).add(g);
-  g.traverse(o => { o.userData.dyn = true; o.castShadow = false; });
-  if (id === 'rug' || id === 'art') return;
-  g.position.x -= 0; g.updateMatrixWorld(true); const b = new T.Box3().setFromObject(g);
-  addCollider(b.min.x, b.max.x, b.min.z, b.max.z, level * 4 + 2.4); colliders[colliders.length - 1].y0 = level * 4;
-}
-for (const [id, x, z, r, level] of [['rug', 3.4, -.5], ['sofa', 5.8, -.5, Math.PI / 2], ['table', 3.6, -.5], ['tv', 1.2, -.5, -Math.PI / 2], ['table', 1.6, 3.6], ['chair', .1, 3.6, -Math.PI / 2], ['chair', 3.1, 3.6, Math.PI / 2], ['shelf', -3.6, 6.4], ['plant', -4.2, -6.2], ['plant', 8.2, -6.2], ['lamp', 8.2, -3.4], ['piano', -4.4, 1.6, Math.PI / 2], ['aquarium', 8.4, 2.4, Math.PI / 2], ['art', -1.4, 6.8],
-  ['rug', 5, 3, 0, 1], ['bed', 5.6, 4.6, 0, 1], ['lamp', 8.2, 6.2, 0, 1], ['shelf', 8.4, -1, Math.PI / 2, 1], ['desk', -1.8, 6.2, 0, 1], ['chair', -1.8, 4.9, Math.PI, 1], ['rug', 2.5, -3.8, 0, 1], ['sofa', 2.5, -2.4, 0, 1], ['tv', 2.5, -6.2, Math.PI, 1], ['arcade', -3.4, -6.2, Math.PI, 1], ['gym', 7.8, -5.4, 0, 1], ['plant', -5.4, 6.2, 0, 1], ['art', -3, 6.8, 0, 1]]) furnishHome(id, x, z, r || 0, level || 0);
-/* wardrobes, a bathroom, stools, curtains and pictures */
-function homePiece(x, z, w, h, d, c, level = 0, y = 0, solid = h >= .4 && y < .5) {
-  const m = box(w, h, d, typeof c === 'number' ? cm(c) : c, HM.cx + x, level * 4 + y + h / 2 + .08, HM.cz + z, level ? upper : homeSet); m.userData.dyn = true; m.castShadow = false;
-  if (solid) { addCollider(HM.cx + x - w / 2, HM.cx + x + w / 2, HM.cz + z - d / 2, HM.cz + z + d / 2, level * 4 + y + h + .3); colliders[colliders.length - 1].y0 = level * 4; }
-}
-/* wardrobe and dresser with mirror */
-homePiece(8.4, 2.4, .9, 2.6, 2.6, 0x6b4a30, 1); for (const e of [-.65, .65]) homePiece(7.92, 2.4 + e, .04, 2.3, 1.2, 0x8a6a48, 1, .15); 
-homePiece(2.2, 6.3, 2, .9, .7, 0x6b4a30, 1); homePiece(2.2, 6.7, 1.4, 1.3, .06, lit(0xbfe6ff), 1, 1.05);
-for (const x of [3.6, 7.8]) { homePiece(x, 6, .6, .6, .6, 0x4a2c18, 1); homePiece(x, 6, .3, .35, .3, lit(0xffe2a8), 1, .6); }
-/* bathtub and basin behind a screen */
-homePiece(-4.4, 3.4, 2.8, .7, 1.4, 0xf4f6f8, 1); homePiece(-4.4, 3.4, 2.4, .06, 1, lit(0x6fc8e8), 1, .68); homePiece(-2.7, 3.4, .12, 2.2, 2, 0xbfd8e0, 1); homePiece(-5.6, 1.2, .8, .9, .8, 0xf4f6f8, 1); homePiece(-6.1, 1.2, .08, .9, .8, lit(0xbfe6ff), 1, 1.2);
-/* kitchen stools, fruit, cupboards; coffee table things; armchair */
-for (const x of [3.6, 4.8, 6]) { homePiece(x, 4.9, .6, .7, .6, 0x2f3a48); }
-for (let k = 0; k < 4; k++) homePiece(3.6 + k * 1.3, 6.6, 1.2, .8, .5, 0x2f6f9a, 0, 2.2); for (let k = 0; k < 3; k++) homePiece(3.6 + k * .4, 6.3, .25, .25, .25, [0xd6453d, 0xf2c14e, 0x57a44e][k], 0, 1.2);
-homePiece(3.6, -3.4, 1.3, .55, 1.2, 0xc2622a); homePiece(3.6, -3.9, 1.3, .8, .3, 0xc2622a, 0, .5);
-/* curtains, pictures and a coat rack by the door */
-for (const level of [0, 1]) { for (const x of [-6, -2, 2, 6]) homePiece(x, 6.7, .35, 2.2, .2, 0x8a2f55, level, .9); for (const [x, c] of [[-4, 0x2f8a5a], [4, 0xd9901f]]) { homePiece(x, 6.82, 1.5, 1.1, .06, 0xd8b25a, level, 1.7); homePiece(x, 6.78, 1.3, .9, .03, c, level, 1.8); } }
-homePiece(-2.6, -6.4, .12, 2, .12, 0x4a2c18); homePiece(-2.6, -6.4, .6, .9, .3, 0x2f4a6f, 0, 1);
-const frontDoor = dyn(box(2.8, 3, .14, mat(0x1f4a44, { metalness: .5, roughness: .25 }), HM.cx, 1.5, HM.z0, scene));
+let doorPet = false;
+const frontDoor = dyn(box(2.8, 3, .14, mat(0x3a2414, { metalness: .4, roughness: .3 }), HM.cx, 1.5, HM.z0, scene));
 const knob = box(.14, .14, .1, cm(0xd8b25a), .34, -.05, -.6, frontDoor); knob.scale.set(.05, .05, .8);
 let doorBlock = null, doorOpen = 0;
 const lockDoor = on => { if (on && !doorBlock) { addCollider(HM.cx - 1.4, HM.cx + 1.4, HM.z0 - .15, HM.z0 + .15, 3); doorBlock = colliders[colliders.length - 1]; } else if (!on && doorBlock) { removeCollider(doorBlock); doorBlock = null; } };
 lockDoor(true);
 function updateDoor(dt) {
-  const near = !P.car && P.y < 2 && Math.abs(P.x - HM.cx) < 2.6 && Math.abs(P.z - HM.z0) < 2.4;
+  const near = doorPet || (!P.car && P.y < 2 && Math.abs(P.x - HM.cx) < 2.6 && Math.abs(P.z - HM.z0) < 2.4);
   if (near && doorBlock) { lockDoor(false); SFX.door(); } else if (!near && !doorBlock) { lockDoor(true); SFX.door(); }
   doorOpen += ((near ? 1 : 0) - doorOpen) * Math.min(1, dt * 8);
   frontDoor.position.x = HM.cx + doorOpen * 2.75; frontDoor.position.z = HM.z0 + doorOpen * .28;

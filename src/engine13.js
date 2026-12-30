@@ -402,7 +402,7 @@ updateContext = () => {
     const th = floor12 > .9 ? inner.themes[1] : floor12 < .1 ? inner.themes[0] : null;
     const spot = th === 'living' ? [-1, -7.4] : th === 'lounge' ? [-1, -4.4] : th === 'stock' ? [7, 1.5] : null;
     if (spot && Math.hypot(P.x - IX - spot[0], P.z - IZ - spot[1]) < 2.4) c = { label: 'Eat something', run: () => feed13(35, 'Home cooking') };
-  } else if (inHouse() && P.y < 1 && Math.hypot(P.x - HM.cx - 4.8, P.z - HM.cz - 5) < 2.6) c = { label: 'Eat from your fridge', run: () => feed13(45, 'Home cooking') };
+  } else if (placedG.some(q => q.p.id === 'fridge' && Math.abs(q.p.y - P.y) < 1.5 && Math.hypot(P.x - q.p.x, P.z - q.p.z) < 2.2)) c = { label: 'Eat from your fridge', run: () => feed13(45, 'Home cooking') };
   else { const s = stalls.find(s => Math.hypot(s.x - P.x, s.z - P.z) < 1.9); if (s) c = { label: `Eat ${s.name.toLowerCase()} $${s.price}`, run: () => buyFood(s) }; }
   if (c) { ctxNow = c; ctxBtn.hidden = false; if (ctxBtn.textContent !== c.label) ctxBtn.textContent = c.label; }
 };

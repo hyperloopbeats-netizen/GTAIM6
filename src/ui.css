@@ -43,3 +43,11 @@
 #tut kbd{display:inline-block;min-width:22px;margin:0 1px;padding:0 6px;border:1px solid #ffffff55;border-bottom-width:2px;border-radius:5px;font:700 14px var(--fl);text-align:center}
 #tut button{flex:none;min-height:34px;padding:0 12px;border-radius:9px;font-size:13px;letter-spacing:.06em}
 .istouch #tut{top:auto;bottom:calc(50% + 10px);font-size:15px}
+/* ===== photo mode ===== */
+.photo .hud,.photo #touch,.photo #tut,.photo #fps{display:none!important}
+#photo{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transition:background .15s}
+#photo[hidden]{display:none}
+#photo.flash{background:#fff3}
+#photo p{margin:0;padding:4px 12px;border-radius:8px;background:#0009;font-size:15px;color:#d6dbe4}
+#photo .row{margin:0;justify-content:center;pointer-events:auto}
+#photo button{border-radius:10px;min-height:40px;padding:0 14px;font-size:14px;letter-spacing:.06em}

@@ -61,7 +61,7 @@ const numTex = new Map(), nums = [], rings = [];
 function damageNumber(x, y, z, n, head) {
   if (nums.length > 14) { const o = nums.shift(); scene.remove(o.s); o.s.material.dispose(); }
   const key = n + (head ? 'h' : '');
-  if (!numTex.has(key)) numTex.set(key, (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '900 46px "Big Shoulders Display", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = '#000'; g.strokeText(n, 64, 33); g.fillStyle = head ? '#ff4d6d' : '#ffe9a8'; g.fillText(n, 64, 33); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })());
+  if (!numTex.has(key)) numTex.set(key, (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '800 46px ' + SIGN_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = '#000'; g.strokeText(n, 64, 33); g.fillStyle = head ? '#ff4d6d' : '#ffe9a8'; g.fillText(n, 64, 33); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })());
   const s = new T.Sprite(new T.SpriteMaterial({ map: numTex.get(key), depthTest: false, transparent: true })); s.position.set(x + rand(-.3, .3), y, z); s.scale.set(1.3, .65, 1); scene.add(s); nums.push({ s, t: .8 });
 }
 const ringG = new T.RingGeometry(.82, 1, 48).rotateX(-Math.PI / 2);

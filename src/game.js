@@ -6,6 +6,8 @@ const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random
 const pick = a => a[Math.random() * a.length | 0];
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+/* signs and labels drawn on canvas use the condensed font the page loads */
+const SIGN_FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
 /* ---------- city layout: N x N blocks on a grid of roads ---------- */
 const N = 8, CELL = 72, ROAD = 16, WALK = 4, HALF = N * CELL / 2, EDGE = HALF + ROAD / 2 + WALK, XW = EDGE + 600;
@@ -129,7 +131,7 @@ const neon = [];
 function sign(text, color, x, y, z, ry, w = 9) {
   const tex = canvasTex(512, 128, g => {
     g.fillStyle = '#10121a'; g.fillRect(0, 0, 512, 128); g.strokeStyle = color; g.lineWidth = 8; g.strokeRect(8, 8, 496, 112);
-    g.fillStyle = color; g.font = '900 68px "Big Shoulders Display", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 68, 460);
+    g.fillStyle = color; g.font = '800 68px ' + SIGN_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 68, 460);
   });
   const m = new T.Mesh(new T.PlaneGeometry(w, w / 4), new T.MeshBasicMaterial({ map: tex }));
   m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); neon.push(m); return m;
@@ -209,7 +211,7 @@ const Sprites = (() => {
   const rr = (g, x, y, w, h, c, rad = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, rad); g.fill(); };
   const circ = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const poly = (g, pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); };
-  const text = (g, t, x, y, size, c, max) => { g.fillStyle = c; g.font = `900 ${size}px "Big Shoulders Display", Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y, max); };
+  const text = (g, t, x, y, size, c, max) => { g.fillStyle = c; g.font = `800 ${size}px ${SIGN_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y, max); };
   const SYL = ['Mar', 'Sol', 'Tide', 'Lux', 'Pal', 'Cor', 'Vel', 'Bri', 'Nova', 'Kel', 'Dri', 'Azu'], END = ['a', 'o', 'ine', 'ex', 'ora', 'wave', 'co', 'ly'];
   const word = r => of(r, SYL) + of(r, END);
   const KINDS = {

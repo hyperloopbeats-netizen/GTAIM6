@@ -213,7 +213,6 @@ action = code => {
   el7('div', 'titleart', '', t); t.prepend($('titleart'));
   $('lab1').innerHTML = I7.image + 'Art gallery'; $('new').innerHTML = I7.flag + 'New game';
   const go = $('go'), label = () => { go.innerHTML = I7.play + go.textContent.trim(); }; setTimeout(label, 0);
-  const _new = $('new').onclick; $('new').onclick = () => { _new(); density = 1; };
 }
 
 /* ---- pause menu, as in the interface sheet ---- */

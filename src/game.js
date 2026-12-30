@@ -427,6 +427,13 @@ const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true,
 let save = fresh();
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) {}
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+/* settings the player chose; a new game keeps them */
+const SETTING_KEYS = ['gfx', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music'];
+/* a new game reloads the page, so every module starts again from its own defaults and nothing from the old world is left behind */
+function newGame() {
+  const keep = {}; for (const k of SETTING_KEYS) if (save[k] !== undefined) keep[k] = save[k];
+  save = Object.assign(fresh(), keep); persist(); location.reload();
+}
 
 const P = { x: PLACES.garage.x + 3, z: PLACES.garage.z, y: 0, vy: 0, yaw: Math.PI, hp: 100, armor: 0, car: null, weapon: 0, cool: 0, aim: 0, mesh: person(0xff5d8f, 0x222a3a, 0x14151a) };
 let state = 'title', wanted = 0, heat = 0, unseen = 0, copTimer = 0, clock = 9 * 60, hurtFx = 0, shake = 0, downT = 0, bustT = 0;
@@ -956,7 +963,7 @@ if (TOUCH) {
   btn('II', 92, 202, () => setPause(true));
 }
 $('go').onclick = () => { Audio_.init(); state = 'play'; show(null); lock(); if (save.mission === 0 && !M) say('Juno', "You made it. Walk over to the light and we'll talk."); };
-$('new').onclick = () => { save = fresh(); persist(); $('go').click(); };
+$('new').onclick = () => newGame();
 $('resume').onclick = () => setPause(false);
 $('sound').onclick = () => $('sound').textContent = 'Sound: ' + (Audio_.toggle() ? 'on' : 'off');
 $('abort').onclick = () => { failMission('', true); setPause(false); };

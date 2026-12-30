@@ -340,7 +340,8 @@ updateStadium = dt => {
 };
 
 /* ---------- hunger ---------- */
-if (save.food === undefined) save.food = 80;
+/* a missing or broken value (older saves stored NaN as null) starts you fed, not starving */
+if (!Number.isFinite(save.food)) save.food = 80;
 let eating = 0, hungerSaid = 0, foodT = 0;
 function feed13(n, name) {
   save.food = clamp(save.food + n, 0, 100); eating = 2.6; hungerSaid = 0; persist(); SFX.munch();
@@ -350,6 +351,7 @@ SFX.munch = () => { for (let k = 0; k < 4; k++) setTimeout(() => Audio_.noise(.0
 const foodBar = $('food');
 function updateHunger(dt) {
   if (state !== 'play') { eating = 0; return; }
+  if (!Number.isFinite(save.food)) save.food = 80;
   save.food = clamp(save.food - dt * (move.tired ? .3 : .17), 0, 100);
   if ((foodT += dt) > 10) { foodT = 0; persist(); }
   if (foodBar) { foodBar.style.width = save.food + '%'; foodBar.style.background = save.food < 25 ? '#ff6a4a' : '#8ff0a4'; }

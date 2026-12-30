@@ -270,7 +270,6 @@ function normalise() {
   while (save.owned.length < WEAPONS.length) save.owned.push(false);
 }
 normalise();
-$('new').onclick = () => { save = fresh(); normalise(); P.weapon = 0; clip.forEach((_, i) => clip[i] = MAG[i]); persist(); $('go').click(); };
 for (const [label, cost, i, n] of [['Magnum (36 rounds)', 900, 5, 36], ['Sniper rifle (25 rounds)', 2400, 6, 25], ['Auto shotgun (60 shells)', 2100, 7, 60], ['LMG (300 rounds)', 3200, 8, 300], ['Rocket launcher (6 rockets)', 4500, 9, 6], ['Grenades x6', 400, 10, 6]])
   SHOPS.guns.splice(SHOPS.guns.length - 1, 0, [label, cost, () => { save.owned[i] = true; save.ammo[i] += n; }, i]);
 SHOPS.guns.forEach(s => { if (s[3] === undefined) s[3] = /SMG/.test(s[0]) ? 2 : /Shotgun/.test(s[0]) ? 3 : /Carbine/.test(s[0]) ? 4 : /Pistol/.test(s[0]) ? 1 : undefined; });

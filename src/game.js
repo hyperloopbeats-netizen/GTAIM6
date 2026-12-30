@@ -807,7 +807,7 @@ const MISSIONS = [
   } },
   { title: 'Collections', who: 'Crane', pay: 1200, build() {
     say('Crane', 'Three men at Flamingo Park think they can keep my money. Correct them. Buy something loud first if you like.');
-    save.ammo[1] = Math.max(save.ammo[1], 36);
+    lend({ ammo: { 1: 36 } });
     const cx = blockC(2), cz = blockC(3);
     return [goTo({ x: cx, z: cz + 34 }, 'Go to the park', { r: 14 }), { text: "Take out Crane's three debtors", at: { x: cx, z: cz },
       enter: () => { for (let i = 0; i < 3; i++) { const p = { x: cx - 10 + i * 10, z: cz - 6 + (i % 2) * 10, bi: 2, bj: 3, k: i, hp: 90, flee: 0, dead: 0, yaw: 0, cool: 2 + i * .4, speed: 1, target: true, armed: true, mesh: person(0x8c1c2c, 0x18181c, 0xff5d8f) }; peds.push(p); M.enemies.push(p); } },
@@ -821,7 +821,7 @@ const MISSIONS = [
   } },
   { title: 'The Last Instalment', who: 'Crane', pay: 8000, build() {
     say('Juno', "The crate was his ledgers. Every cop he pays. He knows. End it at the pier before he sails.");
-    save.ammo[2] = Math.max(save.ammo[2], 150); save.owned[2] = true; P.armor = 100;
+    lend({ ammo: { 2: 150 }, own: [2], armor: 100 });
     const x = roadAt(4), z = -EDGE - 40; let boss;
     return [goTo({ x, z: roadAt(0) }, 'Get to the north pier', { r: 14 }), { text: 'Take down Crane and his crew', at: { x, z },
       enter: () => { say('Crane', 'Eight thousand dollars, Rook. You could have just paid it.'); for (let i = 0; i < 5; i++) { const p = { x: x - 5 + (i % 3) * 5, z: z + 12 - i * 6, bi: 4, bj: 0, k: 0, hp: i === 4 ? 320 : 90, flee: 0, dead: 0, yaw: 0, cool: 1.5 + i * .3, speed: 0, target: true, armed: true, anchor: true, mesh: person(i === 4 ? 0xf4f1e8 : 0x8c1c2c, 0x18181c, i === 4 ? 0xf4f1e8 : 0x111111) }; if (i === 4) { p.mesh.scale.setScalar(1.18); boss = p; } peds.push(p); M.enemies.push(p); } },
@@ -829,6 +829,22 @@ const MISSIONS = [
   } },
 ];
 
+/* gear a job hands out is a loan: keep it if the job is done, hand back whatever is left of it if the job fails */
+function lend({ ammo = {}, own = [], armor }) {
+  M.loan = { ammo: save.ammo.slice(), owned: save.owned.slice(), armor: P.armor, given: [] };
+  for (const [i, n] of Object.entries(ammo)) { M.loan.given[i] = Math.max(0, n - save.ammo[i]); save.ammo[i] += M.loan.given[i]; }
+  for (const i of own) save.owned[i] = true;
+  if (armor !== undefined) P.armor = Math.max(P.armor, armor);
+  persist();
+}
+function returnLoan() {
+  const l = M && M.loan; if (!l) return; M.loan = null;
+  /* the loan is used up first; ammo bought during the job stays */
+  l.given.forEach((g, i) => { if (g) save.ammo[i] = Math.max(Math.min(save.ammo[i], l.ammo[i]), save.ammo[i] - g); });
+  l.owned.forEach((had, i) => { if (!had) save.owned[i] = false; });
+  if (!save.owned[P.weapon]) P.weapon = 0;
+  P.armor = Math.min(P.armor, l.armor); persist();
+}
 function startMission() {
   const def = MISSIONS[save.mission]; M = { def, step: -1, props: [], enemies: [], timer: null, stageT: 0 };
   M.steps = def.build(); nextStep(); banner(def.title, 'Job ' + (save.mission + 1) + ' of ' + MISSIONS.length, '#3fe0c5');
@@ -849,7 +865,7 @@ function endMission() {
   for (const p of M.enemies) { p.target = false; p.armed = false; if (!p.dead) p.flee = 10; }
   M = null; beam.visible = false;
 }
-function failMission(why, quiet) { if (!M) return; if (!quiet) banner('Job failed', why, '#ff5a5a'); endMission(); }
+function failMission(why, quiet) { if (!M) return; if (!quiet) banner('Job failed', why, '#ff5a5a'); returnLoan(); endMission(); }
 function updateMission(dt) {
   if (!M) {
     if (save.mission < MISSIONS.length && !P.car && dist(P, PLACES.garage) < 4 && !wanted) startMission();

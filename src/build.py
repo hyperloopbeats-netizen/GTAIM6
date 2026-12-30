@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build the game: python3 src/build.py (from anywhere).
 
+python3 src/build.py --check only checks that the committed index.html matches the source.
+
 The game is one script made of plain files that share a single scope:
   save.js, timing.js, keys.js   small helpers with tests in tests/, loaded first
   surf.js                       brick, stone, pavement and puddle shaders
@@ -85,10 +87,20 @@ def page(js):
 
 def main():
     js = script()
+    html = page(js)
+    index = os.path.join(ROOT, 'index.html')
+    if '--check' in sys.argv:
+        # index.html is committed so the game can be opened straight from the repository (and GitHub Pages);
+        # this fails when it no longer matches the source
+        with open(index, encoding='utf-8') as f:
+            if f.read() != html:
+                sys.exit('build.py: index.html is out of date. Run python3 src/build.py and commit the result.')
+        print('index.html is up to date')
+        return
     with open(os.path.join(SRC, 'game.out.js'), 'w', encoding='utf-8') as f:
         f.write(js)
-    with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8') as f:
-        f.write(page(js))
+    with open(index, 'w', encoding='utf-8') as f:
+        f.write(html)
 
 
 if __name__ == '__main__':

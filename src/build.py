@@ -20,6 +20,7 @@ the CSS files, three.js (vendor/three.min.js) and the script.
 Writes index.html at the root of the repository (the game, one self-contained page)
 and src/game.out.js (the script alone, for the checks).
 """
+import hashlib
 import os
 import sys
 
@@ -34,7 +35,7 @@ MODULES = [
     ('engine4.js', 'Controls'),                           # glass HUD and touch controls
     ('engine5.js', 'Crews and venues'),                   # ballistics and glass, armed citizens, gangs and crews, big venues
     ('engine6.js', 'The map'),                            # map kernel and venue crews
-    ('art.js', 'Pictures'),                               # pictures cut from the supplied art
+    ('art.js', 'Pictures'),                               # pictures cut from the supplied art (written to assets/art.js, see ART_FILE)
     ('engine7.js', 'Streets'),                            # one world from the art, denser streets
     ('engine8.js', 'Light and the beach'),                # richer light, walk-in places, daily life, the beach
     ('engine9.js', 'Towers, crowds and music'),           # towers, casino, posters, crowd, music, camera, finishing pass, frame budget
@@ -50,6 +51,9 @@ MODULES = [
     ('modules/shop-stats.js', ''),
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
+# The pictures (about 670 KB) are served as their own file, so the page is a third smaller and the browser keeps
+# them between updates. They stay data URLs inside a script, so the game also works opened from disk.
+ART_FILE = 'assets/art.js'
 MODULE_MARK = '/* feature modules (MODULES in build.py) are inserted here */\n'
 
 
@@ -82,7 +86,10 @@ def script():
     for name, label in MODULES:
         if label:
             parts.append(f'await loadStep({done}, {total}, {label!r});\n'); done += 1
-        parts.append(read(name).rstrip('\n') + '\n')
+        code = read(name)
+        if name == 'art.js':
+            code = '/* the pictures are in ' + ART_FILE + ', loaded by the page before this script */\nconst ART = window.SALTLINE_ART || {};\n'
+        parts.append(code.rstrip('\n') + '\n')
     body = fill(core, MODULE_MARK, ''.join(parts), CORE).rstrip('\n')
     if not body.endswith('})();'):
         sys.exit(f'build.py: {CORE} should end with the closing "}})();" of the game\'s scope')
@@ -91,29 +98,40 @@ def script():
             + "await loadStep(0, %d, 'Building the city');\n" % total + body + '});\n')
 
 
-def page(js):
+def art():
+    code = read('art.js').strip()
+    if not code.startswith('/* art cut from your images */\nconst ART = {') or not code.endswith('};'):
+        sys.exit('build.py: art.js should hold one "const ART = {...};"')
+    return '/* pictures for GTAIM6, made by src/build.py from src/art.js */\nwindow.SALTLINE_ART = ' + code[code.index('{'):] + '\n'
+
+
+def page(js, art_js):
     html = read('page.html')
+    version = hashlib.sha256(art_js.encode()).hexdigest()[:10]
+    html = fill(html, '<!--@ART@-->', f'<script src="{ART_FILE}?v={version}"></script>', 'page.html')
     html = fill(html, '/*@CSS@*/', ''.join(read(c) for c in CSS), 'page.html')
     html = fill(html, '/*@THREE@*/', read('vendor/three.min.js'), 'page.html')
     return fill(html, '/*@GAME@*/', js, 'page.html')
 
 
 def main():
-    js = script()
-    html = page(js)
-    index = os.path.join(ROOT, 'index.html')
+    js, art_js = script(), art()
+    out = {os.path.join(ROOT, 'index.html'): page(js, art_js), os.path.join(ROOT, ART_FILE): art_js}
     if '--check' in sys.argv:
-        # index.html is committed so the game can be opened straight from the repository (and GitHub Pages);
-        # this fails when it no longer matches the source
-        with open(index, encoding='utf-8') as f:
-            if f.read() != html:
-                sys.exit('build.py: index.html is out of date. Run python3 src/build.py and commit the result.')
-        print('index.html is up to date')
+        # index.html and the assets are committed so the game can be opened straight from the repository
+        # (and GitHub Pages); this fails when they no longer match the source
+        for path, text in out.items():
+            ok = os.path.exists(path) and open(path, encoding='utf-8').read() == text
+            if not ok:
+                sys.exit(f'build.py: {os.path.relpath(path, ROOT)} is out of date. Run python3 src/build.py and commit the result.')
+        print('index.html and assets are up to date')
         return
+    os.makedirs(os.path.join(ROOT, 'assets'), exist_ok=True)
     with open(os.path.join(SRC, 'game.out.js'), 'w', encoding='utf-8') as f:
         f.write(js)
-    with open(index, 'w', encoding='utf-8') as f:
-        f.write(html)
+    for path, text in out.items():
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text)
 
 
 if __name__ == '__main__':

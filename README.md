@@ -4,7 +4,7 @@ An open-city 3D action game that runs in the browser (three.js).
 
 ## Play
 
-Open `index.html` in a modern browser. It is one self-contained file.
+Open `index.html` in a modern browser. It loads the pictures from `assets/art.js`, so keep the `assets` folder next to it.
 (With GitHub Pages turned on for this repository it can also be played on a phone.)
 
 ## Build from source
@@ -16,14 +16,14 @@ python3 src/build.py   # writes index.html (the game) and src/game.out.js (the s
 sh tools/check.sh      # every check, as CI runs it
 ```
 
-`index.html` is build output: change the files in `src/`, run the build and commit both.
-CI fails when the committed `index.html` doesn't match the source.
+`index.html` and `assets/` are build output: change the files in `src/`, run the build and commit the result.
+CI fails when they don't match the source.
 
 ### Checks
 
 `tools/check.sh` runs, in order:
 
-1. `python3 src/build.py --check`: the committed `index.html` matches the source
+1. `python3 src/build.py --check`: the committed `index.html` and `assets/` match the source
 2. a parse of the built script
 3. `node dup.js` (from `src/`): no name is declared twice
 4. `node --test tests/*.test.js`: unit tests for the save layer, frame timing, the resolution governor and key names

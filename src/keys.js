@@ -29,3 +29,19 @@ function localKeyList(text, name) {
     .replace(/(^|· )WASD\b/g, (_, pre) => pre + ['W', 'A', 'S', 'D'].map(L).join(''))
     .replace(/(^|· )([A-Z]) (?=[a-z])/g, (_, pre, ch) => pre + L(ch) + ' ');
 }
+/* binds: game key -> the physical key the player chose. Returns physical key -> the game key it stands for,
+   with '' for a key whose own job moved elsewhere (it then does nothing) */
+function physicalMap(binds) {
+  const m = {};
+  for (const [game, phys] of Object.entries(binds)) { m[phys] = game; if (!(game in m)) m[game] = ''; }
+  return m;
+}
+/* gives `action` the physical key `code`; an action that already had that key gets action's old key */
+function rebindKey(binds, action, code, actions) {
+  const out = { ...binds }, cur = c => out[c] || c;
+  const other = actions.find(c => c !== action && cur(c) === code);
+  if (other) out[other] = cur(action);
+  out[action] = code;
+  for (const c of Object.keys(out)) if (out[c] === c) delete out[c];
+  return out;
+}

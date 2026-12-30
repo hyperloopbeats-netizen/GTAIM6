@@ -437,6 +437,7 @@ updateCamera = dt => {
   const dir = new T.Vector3(-Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), -Math.cos(camYaw) * Math.cos(camPitch));
   const d = Math.max(1, rayWorld(rig.f, dir, rig.d) - .35);
   camPos.copy(rig.f).addScaledVector(dir, d); camPos.y = Math.max(.4, camPos.y); camera.position.copy(camPos);
+  if (save.shake === false) shake = 0;
   if (shake > 0) { camera.position.x += rand(-shake, shake) * .4; camera.position.y += rand(-shake, shake) * .4; shake = Math.max(0, shake - dt * 2.5); }
   camera.lookAt(rig.f.clone().addScaledVector(dir, -20));
 };

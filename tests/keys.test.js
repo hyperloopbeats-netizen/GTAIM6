@@ -35,3 +35,26 @@ test('a rebound key shows its new key', () => {
   const name = code => keyLabel(code === 'KeyE' ? 'KeyF' : code, null);
   assert.equal(localKeys('E: take the car', name), 'F: take the car');
 });
+
+const { physicalMap, rebindKey } = load('keys.js', ['physicalMap', 'rebindKey']);
+const plain = x => JSON.parse(JSON.stringify(x));
+const ACTIONS = ['KeyW', 'KeyE', 'KeyQ', 'KeyR'];
+
+test('a key moved to a free key leaves its old key doing nothing', () => {
+  const binds = rebindKey({}, 'KeyE', 'KeyF', ACTIONS);
+  assert.deepEqual(plain(binds), { KeyE: 'KeyF' });
+  assert.deepEqual(plain(physicalMap(binds)), { KeyF: 'KeyE', KeyE: '' });
+});
+
+test('taking a key another action uses swaps the two', () => {
+  const binds = rebindKey({}, 'KeyE', 'KeyQ', ACTIONS);
+  assert.deepEqual(plain(binds), { KeyQ: 'KeyE', KeyE: 'KeyQ' });
+  assert.deepEqual(plain(physicalMap(binds)), { KeyE: 'KeyQ', KeyQ: 'KeyE' });
+});
+
+test('moving a key back to itself clears the binding', () => {
+  let binds = rebindKey({}, 'KeyE', 'KeyF', ACTIONS);
+  binds = rebindKey(binds, 'KeyE', 'KeyE', ACTIONS);
+  assert.deepEqual(plain(binds), {});
+  assert.deepEqual(plain(physicalMap(binds)), {});
+});

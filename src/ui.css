@@ -32,3 +32,7 @@
 #pm .ctrlcard{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 /* ===== mute button on the touch HUD ===== */
 #touch #mutebtn{right:calc(14px + env(safe-area-inset-right));top:calc(150px + env(safe-area-inset-top));width:64px;height:30px;border-radius:10px;font-size:11px;letter-spacing:.06em}
+/* ===== bigger subtitles ===== */
+.subs-large #say{font-size:26px}.subs-larger #say{font-size:32px}
+.subs-large .istouch #say{font-size:18px}.subs-larger .istouch #say{font-size:22px}
+.subs-large #say b,.subs-larger #say b{display:block}

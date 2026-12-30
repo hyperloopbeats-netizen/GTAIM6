@@ -5,14 +5,20 @@ const dialog = (() => {
   const box = document.createElement('div'); box.id = 'ask'; box.hidden = true;
   box.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="askT"><h3 id="askT"></h3><p></p><div class="row"></div></div>';
   $('app').appendChild(box);
-  let done = null;
+  let done = null, keyHook = null;
   function close(v) { if (!done) return; box.hidden = true; const d = done; done = null; d(v); }
   /* while it is open the game sees no keys; Escape cancels */
-  addEventListener('keydown', e => { if (!done) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); close(null); } }, true);
+  addEventListener('keydown', e => {
+    if (!done) return; e.stopImmediatePropagation();
+    if (e.code === 'Escape') { e.preventDefault(); keyHook = null; close(null); return; }
+    if (keyHook) { e.preventDefault(); const f = keyHook; keyHook = null; close(f(e.code)); }
+  }, true);
   addEventListener('keyup', e => { if (done) e.stopImmediatePropagation(); }, true);
   box.addEventListener('pointerdown', e => { if (e.target === box) close(null); });
   return {
     get open() { return !!done; },
+    /* shows the question and resolves with the code of the next key pressed (null for Escape) */
+    askKey(title, text) { const p = this.ask(title, text, [['Cancel', null]]); keyHook = code => code; return p; },
     /* buttons: [[label, value, style]], style is 'main' or 'danger'; resolves to the value, or null if dismissed */
     ask(title, text, buttons) {
       close(null); if (document.pointerLockElement) document.exitPointerLock();

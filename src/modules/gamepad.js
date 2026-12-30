@@ -55,7 +55,7 @@ const PAD_NAMES = ['A / Cross', 'B / Circle', 'X / Square', 'Y / Triangle', 'LB 
       if (rt > .5 && !fireHeld) { fireHeld = true; firing = true; fired = false; } else if (rt < .3 && fireHeld) { fireHeld = false; firing = false; }
       if (lt > .5 && !aimHeld) { aimHeld = true; aimByPad = true; } else if (lt < .3 && aimByPad) { aimHeld = false; aimByPad = false; }
     }
-    if (rx || ry) look(rx * 900 * dt, ry * 650 * dt * (save.invertY ? -1 : 1));
+    if (rx || ry) look(rx * 900 * dt, ry * 650 * dt);
     for (const [i, , how] of PAD_BUTTONS) {
       if (how.hold) { if (down(i)) keys[how.hold] = true; if (up(i)) keys[how.hold] = false; }
       if (down(i)) { const code = how.footTap && !P.car ? how.footTap : how.tap; if (code) action(code); }

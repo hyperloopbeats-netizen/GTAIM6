@@ -463,7 +463,7 @@ const WEAPONS = [
 const SAVE_KEY = 'saltline-city-v1';
 /* settings the player chose: stored apart from progress (key saltline-city-v1-settings), so a new game,
    a damaged save or an imported one leaves them alone. Older saves hold them inside; they move out on the next save */
-const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate', 'vol'];
+const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate', 'vol', 'keys', 'lookSens', 'invertY', 'subs', 'shake'];
 const settingsOf = obj => splitSave(obj, SETTING_KEYS).settings, progressOf = obj => splitSave(obj, SETTING_KEYS).progress;
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
 const STORE = safeStorage(() => window.localStorage);
@@ -1092,6 +1092,7 @@ function updateCamera(dt) {
   const d = Math.max(1, rayWorld(focus, dir, want) - .35);
   camPos.copy(focus).addScaledVector(dir, d); camPos.y = Math.max(.4, camPos.y);
   camera.position.copy(camPos);
+  if (save.shake === false) shake = 0;
   if (shake > 0) { camera.position.x += rand(-shake, shake) * .4; camera.position.y += rand(-shake, shake) * .4; shake = Math.max(0, shake - dt * 2.5); }
   camera.lookAt(focus.addScaledVector(dir, -20));
 }

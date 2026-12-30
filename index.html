@@ -395,6 +395,10 @@ body.win #ctx{display:none}
 #pm .ctrlcard{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 /* ===== mute button on the touch HUD ===== */
 #touch #mutebtn{right:calc(14px + env(safe-area-inset-right));top:calc(150px + env(safe-area-inset-top));width:64px;height:30px;border-radius:10px;font-size:11px;letter-spacing:.06em}
+/* ===== bigger subtitles ===== */
+.subs-large #say{font-size:26px}.subs-larger #say{font-size:32px}
+.subs-large .istouch #say{font-size:18px}.subs-larger .istouch #say{font-size:22px}
+.subs-large #say b,.subs-larger #say b{display:block}
 </style>
 </head>
 <body>
@@ -4429,6 +4433,22 @@ function localKeyList(text, name) {
     .replace(/(^|· )WASD\b/g, (_, pre) => pre + ['W', 'A', 'S', 'D'].map(L).join(''))
     .replace(/(^|· )([A-Z]) (?=[a-z])/g, (_, pre, ch) => pre + L(ch) + ' ');
 }
+/* binds: game key -> the physical key the player chose. Returns physical key -> the game key it stands for,
+   with '' for a key whose own job moved elsewhere (it then does nothing) */
+function physicalMap(binds) {
+  const m = {};
+  for (const [game, phys] of Object.entries(binds)) { m[phys] = game; if (!(game in m)) m[game] = ''; }
+  return m;
+}
+/* gives `action` the physical key `code`; an action that already had that key gets action's old key */
+function rebindKey(binds, action, code, actions) {
+  const out = { ...binds }, cur = c => out[c] || c;
+  const other = actions.find(c => c !== action && cur(c) === code);
+  if (other) out[other] = cur(action);
+  out[action] = code;
+  for (const c of Object.keys(out)) if (out[c] === c) delete out[c];
+  return out;
+}
 /* =================================================================
    SURFACES: brick, stone, cracked paving and puddles, drawn in the
    shader from world position, so any wall or road can wear them
@@ -4951,7 +4971,7 @@ const WEAPONS = [
 const SAVE_KEY = 'saltline-city-v1';
 /* settings the player chose: stored apart from progress (key saltline-city-v1-settings), so a new game,
    a damaged save or an imported one leaves them alone. Older saves hold them inside; they move out on the next save */
-const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate', 'vol'];
+const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate', 'vol', 'keys', 'lookSens', 'invertY', 'subs', 'shake'];
 const settingsOf = obj => splitSave(obj, SETTING_KEYS).settings, progressOf = obj => splitSave(obj, SETTING_KEYS).progress;
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
 const STORE = safeStorage(() => window.localStorage);
@@ -5580,6 +5600,7 @@ function updateCamera(dt) {
   const d = Math.max(1, rayWorld(focus, dir, want) - .35);
   camPos.copy(focus).addScaledVector(dir, d); camPos.y = Math.max(.4, camPos.y);
   camera.position.copy(camPos);
+  if (save.shake === false) shake = 0;
   if (shake > 0) { camera.position.x += rand(-shake, shake) * .4; camera.position.y += rand(-shake, shake) * .4; shake = Math.max(0, shake - dt * 2.5); }
   camera.lookAt(focus.addScaledVector(dir, -20));
 }
@@ -9299,6 +9320,7 @@ updateCamera = dt => {
   const dir = new T.Vector3(-Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), -Math.cos(camYaw) * Math.cos(camPitch));
   const d = Math.max(1, rayWorld(rig.f, dir, rig.d) - .35);
   camPos.copy(rig.f).addScaledVector(dir, d); camPos.y = Math.max(.4, camPos.y); camera.position.copy(camPos);
+  if (save.shake === false) shake = 0;
   if (shake > 0) { camera.position.x += rand(-shake, shake) * .4; camera.position.y += rand(-shake, shake) * .4; shake = Math.max(0, shake - dt * 2.5); }
   camera.lookAt(rig.f.clone().addScaledVector(dir, -20));
 };
@@ -10615,14 +10637,20 @@ const dialog = (() => {
   const box = document.createElement('div'); box.id = 'ask'; box.hidden = true;
   box.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="askT"><h3 id="askT"></h3><p></p><div class="row"></div></div>';
   $('app').appendChild(box);
-  let done = null;
+  let done = null, keyHook = null;
   function close(v) { if (!done) return; box.hidden = true; const d = done; done = null; d(v); }
   /* while it is open the game sees no keys; Escape cancels */
-  addEventListener('keydown', e => { if (!done) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); close(null); } }, true);
+  addEventListener('keydown', e => {
+    if (!done) return; e.stopImmediatePropagation();
+    if (e.code === 'Escape') { e.preventDefault(); keyHook = null; close(null); return; }
+    if (keyHook) { e.preventDefault(); const f = keyHook; keyHook = null; close(f(e.code)); }
+  }, true);
   addEventListener('keyup', e => { if (done) e.stopImmediatePropagation(); }, true);
   box.addEventListener('pointerdown', e => { if (e.target === box) close(null); });
   return {
     get open() { return !!done; },
+    /* shows the question and resolves with the code of the next key pressed (null for Escape) */
+    askKey(title, text) { const p = this.ask(title, text, [['Cancel', null]]); keyHook = code => code; return p; },
     /* buttons: [[label, value, style]], style is 'main' or 'danger'; resolves to the value, or null if dismissed */
     ask(title, text, buttons) {
       close(null); if (document.pointerLockElement) document.exitPointerLock();
@@ -11985,7 +12013,7 @@ const PAD_NAMES = ['A / Cross', 'B / Circle', 'X / Square', 'Y / Triangle', 'LB 
       if (rt > .5 && !fireHeld) { fireHeld = true; firing = true; fired = false; } else if (rt < .3 && fireHeld) { fireHeld = false; firing = false; }
       if (lt > .5 && !aimHeld) { aimHeld = true; aimByPad = true; } else if (lt < .3 && aimByPad) { aimHeld = false; aimByPad = false; }
     }
-    if (rx || ry) look(rx * 900 * dt, ry * 650 * dt * (save.invertY ? -1 : 1));
+    if (rx || ry) look(rx * 900 * dt, ry * 650 * dt);
     for (const [i, , how] of PAD_BUTTONS) {
       if (how.hold) { if (down(i)) keys[how.hold] = true; if (up(i)) keys[how.hold] = false; }
       if (down(i)) { const code = how.footTap && !P.car ? how.footTap : how.tap; if (code) action(code); }
@@ -12162,6 +12190,62 @@ const ACT_ONE_JOBS = MISSIONS.length;
       if (go === true && !M && state === 'play') retry(job);
     });
   };
+}
+/* ================================================================================
+   CONTROLS AND ACCESSIBILITY: rebind keys, look sensitivity for mouse, touch and
+   controller, invert Y, bigger subtitles, and camera shake off (Settings tab)
+   ================================================================================ */
+{
+  /* every key the game uses, by what it does; rebinding swaps if the new key already does something */
+  const ACTIONS = [['KeyW', 'Move forward'], ['KeyA', 'Move left'], ['KeyS', 'Move back'], ['KeyD', 'Move right'], ['Space', 'Jump, climb, handbrake'], ['ShiftLeft', 'Sprint'],
+    ['KeyE', 'Get in or out'], ['KeyC', 'Roll, descend'], ['KeyR', 'Reload, radio'], ['KeyQ', 'Next weapon'], ['KeyN', 'Fire mode'], ['KeyX', 'Focus'], ['Tab', 'Switch character'],
+    ['KeyH', 'Horn'], ['KeyG', 'Cab fares'], ['KeyT', 'Phone'], ['KeyM', 'Map'], ['KeyB', 'Partners'], ['KeyV', 'Partner orders'], ['KeyP', 'Pause']];
+  const FIXED = new Set(['Escape', 'Enter', 'Backspace', 'MetaLeft', 'MetaRight', 'ContextMenu', ...[...'1234567890'].map(d => 'Digit' + d)]);
+  Object.assign(keyBinds, save.keys && typeof save.keys === 'object' ? save.keys : {});
+  /* physical key -> the game key it stands for (or '' when its own job moved to another key) */
+  let byPhysical = {};
+  function remap() {
+    byPhysical = physicalMap(keyBinds);
+    save.keys = { ...keyBinds }; keyHints.refresh();
+  }
+  remap();
+  /* keyboard events for rebound keys reach the game under the key they stand for */
+  let relaying = false;
+  for (const type of ['keydown', 'keyup']) addEventListener(type, e => {
+    if (relaying || !(e.code in byPhysical)) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const as = byPhysical[e.code]; if (!as) return;
+    relaying = true; try { window.dispatchEvent(new KeyboardEvent(type, { code: as, key: e.key, repeat: e.repeat, shiftKey: e.shiftKey, bubbles: true, cancelable: true })); } finally { relaying = false; }
+  }, true);
+  async function rebind() {
+    for (;;) {
+      const pick = await dialog.ask('Keys', 'Pick an action, then press the key you want for it.', [
+        ...ACTIONS.map(([code, what]) => [`${what}: ${keyName(code)}`, code]), ['Reset all keys', 'reset'], ['Done', null, 'main']]);
+      if (!pick) return;
+      if (pick === 'reset') { for (const k of Object.keys(keyBinds)) delete keyBinds[k]; remap(); persist(); continue; }
+      const what = ACTIONS.find(a => a[0] === pick)[1];
+      const code = await dialog.askKey(what, `Press the key for <b>${what.toLowerCase()}</b>, or Escape to cancel.`);
+      if (!code) continue;
+      if (FIXED.has(code)) { await dialog.ask('That key is taken', `${keyLabel(code, keyLayout)} is used for menus and weapons, so it can't be moved.`, [['OK', true, 'main']]); continue; }
+      /* whoever had that key gets this action's old key */
+      const next = rebindKey(keyBinds, pick, code, ACTIONS.map(a => a[0]));
+      for (const k of Object.keys(keyBinds)) delete keyBinds[k];
+      Object.assign(keyBinds, next); remap(); persist();
+    }
+  }
+  /* look sensitivity and invert Y apply to the mouse, touch dragging and the controller alike */
+  const SENS = [.5, .75, 1, 1.25, 1.5, 2];
+  const sens = () => SENS.includes(save.lookSens) ? save.lookSens : 1;
+  const _lookA11y = look;
+  look = (dx, dy) => _lookA11y(dx * sens(), dy * sens() * (save.invertY ? -1 : 1));
+  const SUBS = { normal: 'Normal', large: 'Large', larger: 'Larger' };
+  const subs = () => { document.body.classList.toggle('subs-large', save.subs === 'large'); document.body.classList.toggle('subs-larger', save.subs === 'larger'); };
+  subs();
+  if (!TOUCH) settingBtn(() => 'Keys: change', rebind);
+  settingBtn(() => `Look sensitivity: ${Math.round(sens() * 100)}%`, () => { save.lookSens = SENS[(SENS.indexOf(sens()) + 1) % SENS.length]; });
+  settingBtn(() => 'Invert Y: ' + (save.invertY ? 'on' : 'off'), () => { save.invertY = !save.invertY; });
+  settingBtn(() => 'Subtitles: ' + SUBS[save.subs in SUBS ? save.subs : 'normal'], () => { save.subs = { normal: 'large', large: 'larger', larger: 'normal' }[save.subs in SUBS ? save.subs : 'normal']; subs(); });
+  settingBtn(() => 'Camera shake: ' + (save.shake === false ? 'off' : 'on'), () => { save.shake = save.shake === false; });
 }
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);

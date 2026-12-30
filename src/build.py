@@ -55,10 +55,20 @@ def fill(text, mark, value, where):
     return text.replace(mark, value)
 
 
+# Signs, billboards and labels are drawn into canvas textures once, while the script starts. The game waits
+# (at most 2.5 s) for its two web fonts so those textures are not baked with a fallback font.
+FONT_GATE = (
+    "(document.fonts && document.fonts.load ? Promise.race([\n"
+    "  Promise.all(['800 40px \"Barlow Condensed\"', '600 20px \"Barlow Condensed\"', '700 40px \"Pixelify Sans\"'].map(f => document.fonts.load(f))),\n"
+    "  new Promise(r => setTimeout(r, 2500)),\n"
+    "]).catch(() => {}) : Promise.resolve()).then(() => {\n"
+)
+
+
 def script():
     core = read(CORE)
     modules = ''.join(read(m).rstrip('\n') + '\n' for m in MODULES)
-    return '(()=>{\n"use strict";\n' + ''.join(read(h) for h in HELPERS) + fill(core, MODULE_MARK, modules, CORE)
+    return FONT_GATE + '(()=>{\n"use strict";\n' + ''.join(read(h) for h in HELPERS) + fill(core, MODULE_MARK, modules, CORE) + '});\n'
 
 
 def page(js):

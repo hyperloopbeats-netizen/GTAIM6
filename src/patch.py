@@ -78,7 +78,7 @@ sub("if (d > 130 || (!initial && d < 45)) continue;", "if (d > 92 || (!initial &
 sub("if (d > 150 || d < (initial ? 25 : 65)", "if (d > 125 || d < (initial ? 22 : 48)")
 # feature modules, appended to the core in this order (later ones may wrap functions from earlier ones)
 MODULES = ['engine.js', 'engine3.js', 'engine4.js', 'engine5.js', 'engine6.js', 'art.js', 'engine7.js', 'engine8.js', 'engine9.js', 'engine10.js', 'engine11.js', 'engine12.js', 'engine13.js',
-           'modules/dialog.js', 'modules/vehicle-steps.js']
+           'modules/dialog.js', 'modules/vehicle-steps.js', 'modules/gpu-recovery.js']
 sub("if (save.mission > 0 || save.money !== 40) $('go')", ''.join(open(base + m).read().rstrip('\n') + '\n' for m in MODULES) + "if (save.mission > 0 || save.money !== 40) $('go')")
 sub("window.GAME = { Daemons,", "window.GAME = { ...hooks11, ...hooks12, ...hooks13, colliders, flowCars, trains, stations, HM, FURN, placePiece, openHome, board, slides, get level() { return floorNo; }, get shown() { return shown; }, scene, halls, crowd, music, batched, gov, rig, clockSet: v => clock = v, offerSide, openMusic, addSongs, moodNow, units, swim, visit, beachfolk, travel, openWeapons, density: () => density, info: () => renderer.info.render, aim: (x, z, pitch = .06) => { camYaw = Math.atan2(x - P.x, z - P.z); camPitch = pitch; lookIdle = 0; }, hold: v => { firing = v; fired = false; }, crews, win, kernel, scars, scar, mapOpen: () => mapOpen, groups, spots, match, venues, panes, carsOf: () => cars, cast, bullet, places: PLACES, fire: () => attack(), look, get mate() { return mate; }, makeCar: (...a) => makeCar(...a), damageAt, repair, explode: c => explode(c), sparks, Daemons,")
 open(base+'game.out.js','w').write(src)

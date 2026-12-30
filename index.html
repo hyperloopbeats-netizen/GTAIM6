@@ -6,8 +6,19 @@
 <meta name="theme-color" content="#0d0f16">
 <title>GTAIM6: Saltline Open City</title>
 <meta name="description" content="An open-city 3D action game in the browser, in the style of GTA. You walk, drive, ride and fly around a coastal city, take on jobs, eat, watch matches, visit shops, a casino and your own house, and play your own music on the radio. It has blocky characters, a day and night cycle and a touch-screen HUD.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Pixelify+Sans:wght@700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
+/* the two fonts ship with the game (assets/fonts, SIL Open Font License), so it looks the same offline */
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url(assets/fonts/barlow-condensed-500.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(assets/fonts/barlow-condensed-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(assets/fonts/barlow-condensed-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(assets/fonts/barlow-condensed-800.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:700;font-display:swap;src:url(assets/fonts/pixelify-sans-700.woff2) format('woff2')}
 :root{color-scheme:dark;--ink:#0d0f16;--bone:#f1ece2;--sig:#ffb347;--pink:#ff5d8f;--teal:#3fe0c5;--fd:'Barlow Condensed','Arial Narrow',sans-serif;--fl:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font-family:var(--fl)}
 #app{position:fixed;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -12010,6 +12021,17 @@ const PAD_NAMES = ['A / Cross', 'B / Circle', 'X / Square', 'Y / Triangle', 'LB 
   }
   const b = document.createElement('button'); b.id = 'saves'; b.textContent = 'Saves'; b.onclick = openSaves; $('new').after(b);
   settingBtn(() => `Saves: slot ${SLOT}, export, import`, openSaves);
+}
+/* ================================================================================
+   INSTALL: the service worker keeps the game on the device (sw.js), so it opens from
+   the home screen without a connection. Only on a real web address: a page opened
+   from disk can't have one. A new version says so once it is ready
+   ================================================================================ */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('GTAIM6: offline play is off:', e && e.message));
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'updated') banner('', 'A new version of the game is ready. Reload to play it.', '#3fe0c5', 6);
+  });
 }
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);

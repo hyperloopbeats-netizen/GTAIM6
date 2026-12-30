@@ -21,6 +21,7 @@ Writes index.html at the root of the repository (the game, one self-contained pa
 and src/game.out.js (the script alone, for the checks).
 """
 import hashlib
+import json
 import os
 import sys
 
@@ -54,6 +55,7 @@ MODULES = [
     ('modules/haptics.js', ''),
     ('modules/gamepad.js', ''),
     ('modules/save-slots.js', ''),
+    ('modules/install.js', ''),
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
 # The pictures (about 670 KB) are served as their own file, so the page is a third smaller and the browser keeps
@@ -110,18 +112,36 @@ def art():
     return '/* pictures for GTAIM6, made by src/build.py from src/art.js */\nwindow.SALTLINE_ART = ' + code[code.index('{'):] + '\n'
 
 
+def art_src(art_js):
+    return f'{ART_FILE}?v={hashlib.sha256(art_js.encode()).hexdigest()[:10]}'
+
+
 def page(js, art_js):
     html = read('page.html')
-    version = hashlib.sha256(art_js.encode()).hexdigest()[:10]
-    html = fill(html, '<!--@ART@-->', f'<script src="{ART_FILE}?v={version}"></script>', 'page.html')
+    html = fill(html, '<!--@ART@-->', f'<script src="{art_src(art_js)}"></script>', 'page.html')
     html = fill(html, '/*@CSS@*/', ''.join(read(c) for c in CSS), 'page.html')
     html = fill(html, '/*@THREE@*/', read('vendor/three.min.js'), 'page.html')
     return fill(html, '/*@GAME@*/', js, 'page.html')
 
 
+def service_worker(html, art_js):
+    # every file the game needs, so it can run offline; the version changes whenever any of them does
+    files = ['./', 'index.html', 'manifest.webmanifest', art_src(art_js)]
+    for folder in ('assets/fonts', 'assets/icons'):
+        files += sorted(f'{folder}/{n}' for n in os.listdir(os.path.join(ROOT, folder)) if n.endswith(('.woff2', '.png')))
+    h = hashlib.sha256(html.encode())
+    h.update(art_js.encode())
+    for f in files[2:]:
+        if not f.startswith(ART_FILE):
+            h.update(open(os.path.join(ROOT, f), 'rb').read())
+    sw = fill(read('sw.js'), '/*@VERSION@*/', h.hexdigest()[:12], 'sw.js')
+    return fill(sw, '/*@FILES@*/', json.dumps(files), 'sw.js')
+
+
 def main():
     js, art_js = script(), art()
-    out = {os.path.join(ROOT, 'index.html'): page(js, art_js), os.path.join(ROOT, ART_FILE): art_js}
+    html = page(js, art_js)
+    out = {os.path.join(ROOT, 'index.html'): html, os.path.join(ROOT, ART_FILE): art_js, os.path.join(ROOT, 'sw.js'): service_worker(html, art_js)}
     if '--check' in sys.argv:
         # index.html and the assets are committed so the game can be opened straight from the repository
         # (and GitHub Pages); this fails when they no longer match the source

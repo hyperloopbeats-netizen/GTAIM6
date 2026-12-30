@@ -430,9 +430,25 @@ const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save
 /* settings the player chose; a new game keeps them */
 const SETTING_KEYS = ['gfx', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music'];
 /* a new game reloads the page, so every module starts again from its own defaults and nothing from the old world is left behind */
+const BACKUP_KEY = SAVE_KEY + '-before-new';
 function newGame() {
   const keep = {}; for (const k of SETTING_KEYS) if (save[k] !== undefined) keep[k] = save[k];
+  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(save)); } catch (e) {}
   save = Object.assign(fresh(), keep); persist(); location.reload();
+}
+/* a game with any progress asks first; the old one is kept and can be brought back from the title screen */
+async function askNewGame() {
+  const started = save.mission > 0 || save.money !== 40;
+  if (started && !await confirmBox('Start a new game?', `Your current game (job ${Math.min(save.mission + 1, MISSIONS.length)} of ${MISSIONS.length}, $${save.money.toLocaleString()}) will be replaced. You can bring it back with <b>Restore last game</b> on this screen.`, 'Start new game', 'Keep my game', 'danger')) return;
+  newGame();
+}
+async function restoreLastGame() {
+  let old; try { old = JSON.parse(localStorage.getItem(BACKUP_KEY)); } catch (e) {}
+  if (!old) return;
+  if (!await confirmBox('Restore your last game?', `This brings back the game you had before you started a new one (job ${Math.min((old.mission | 0) + 1, MISSIONS.length)}, $${(old.money | 0).toLocaleString()}). The game you have now is kept in its place, so you can swap back.`, 'Restore', 'Cancel')) return;
+  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(save)); } catch (e) {}
+  for (const k of SETTING_KEYS) if (save[k] !== undefined) old[k] = save[k];
+  save = old; persist(); location.reload();
 }
 
 const P = { x: PLACES.garage.x + 3, z: PLACES.garage.z, y: 0, vy: 0, yaw: Math.PI, hp: 100, armor: 0, car: null, weapon: 0, cool: 0, aim: 0, mesh: person(0xff5d8f, 0x222a3a, 0x14151a) };
@@ -963,7 +979,8 @@ if (TOUCH) {
   btn('II', 92, 202, () => setPause(true));
 }
 $('go').onclick = () => { Audio_.init(); state = 'play'; show(null); lock(); if (save.mission === 0 && !M) say('Juno', "You made it. Walk over to the light and we'll talk."); };
-$('new').onclick = () => newGame();
+$('new').onclick = () => askNewGame();
+if ((() => { try { return localStorage.getItem(BACKUP_KEY); } catch (e) { return null; } })()) { const b = document.createElement('button'); b.id = 'restore'; b.textContent = 'Restore last game'; b.onclick = restoreLastGame; $('new').after(b); }
 $('resume').onclick = () => setPause(false);
 $('sound').onclick = () => $('sound').textContent = 'Sound: ' + (Audio_.toggle() ? 'on' : 'off');
 $('abort').onclick = () => { failMission('', true); setPause(false); };

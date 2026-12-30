@@ -56,6 +56,7 @@ MODULES = [
     ('modules/gamepad.js', ''),
     ('modules/save-slots.js', ''),
     ('modules/install.js', ''),
+    ('modules/act2.js', ''),
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
 # The pictures (about 670 KB) are served as their own file, so the page is a third smaller and the browser keeps

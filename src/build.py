@@ -2,7 +2,8 @@
 """Build the game: python3 src/build.py (from anywhere).
 
 The game is one script made of plain files that share a single scope:
-  save.js, timing.js, surf.js   small helpers, loaded first
+  save.js, timing.js, keys.js   small helpers with tests in tests/, loaded first
+  surf.js                       brick, stone, pavement and puddle shaders
   game.js                       the core: city, people, cars, missions, HUD
   MODULES below                 feature modules, inserted into the core in this order
 
@@ -21,7 +22,7 @@ import sys
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
-HELPERS = ['save.js', 'timing.js', 'surf.js']
+HELPERS = ['save.js', 'timing.js', 'keys.js', 'surf.js']
 CORE = 'game.js'
 MODULES = [
     'engine.js',      # reflections, sparks, vehicle damage, motorcycle and helicopter
@@ -41,6 +42,7 @@ MODULES = [
     'modules/vehicle-steps.js',
     'modules/gpu-recovery.js',
     'modules/controls.js',
+    'modules/key-hints.js',
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
 MODULE_MARK = '/* feature modules (MODULES in build.py) are inserted here */\n'

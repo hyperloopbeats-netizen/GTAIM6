@@ -4298,6 +4298,37 @@ function governScale(g, avg, min = .65) {
   return g.scale;
 }
 /* =================================================================
+   KEYS: what to call a key on the player's own keyboard.
+   The game reads keys by position (e.code, so WASD stays WASD on any
+   layout) but its hints name QWERTY letters. These functions rename the
+   hints for the real layout and for keys the player has rebound.
+   Plain functions, tested in tests/keys.test.js.
+   ================================================================= */
+const KEY_WORDS = { Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', AltLeft: 'Alt', AltRight: 'Alt', Tab: 'Tab', Enter: 'Enter', Escape: 'Esc', Backspace: 'Backspace', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\' };
+/* layout: a Map of code -> printed character (navigator.keyboard.getLayoutMap()), or null for QWERTY names */
+function keyLabel(code, layout) {
+  const printed = layout && layout.get && layout.get(code);
+  if (printed && printed.trim()) return printed.length === 1 ? printed.toUpperCase() : printed;
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  if (/^Digit\d$/.test(code)) return code.slice(5);
+  if (/^Numpad\d$/.test(code)) return 'Num ' + code.slice(6);
+  return KEY_WORDS[code] || code;
+}
+/* rewrites the QWERTY letters in a hint. `name(code)` gives the label for a key code, already
+   following the layout and the player's bindings. Handles "(E)" and "E: take the car" */
+function localKeys(text, name) {
+  return text
+    .replace(/\(([A-Z])\)/g, (_, ch) => '(' + name('Key' + ch) + ')')
+    .replace(/(^|· |\n)([A-Z]): /g, (_, pre, ch) => pre + name('Key' + ch) + ': ');
+}
+/* the same for a list of controls such as "WASD move · E enter or leave car · Q next weapon" */
+function localKeyList(text, name) {
+  const L = ch => name('Key' + ch);
+  return text
+    .replace(/(^|· )WASD\b/g, (_, pre) => pre + ['W', 'A', 'S', 'D'].map(L).join(''))
+    .replace(/(^|· )([A-Z]) (?=[a-z])/g, (_, pre, ch) => pre + L(ch) + ' ');
+}
+/* =================================================================
    SURFACES: brick, stone, cracked paving and puddles, drawn in the
    shader from world position, so any wall or road can wear them
    ================================================================= */
@@ -11614,6 +11645,36 @@ driveCar = (c, dt, throttle, steer, hb) => {
     if (yes) switchTo(want); else choose(TOUCH ? 'touch' : 'mouse');
   }, true);
 }
+/* ================================================================================
+   KEY HINTS: hints name the keys printed on the player's own keyboard (AZERTY, QWERTZ
+   and others, where the browser can tell), and the keys the player has rebound
+   ================================================================================ */
+let keyLayout = null;
+/* default code -> the code the player chose (filled by the controls page) */
+const keyBinds = {};
+const boundCode = code => keyBinds[code] || code;
+const keyName = code => keyLabel(boundCode(code), keyLayout);
+const keyHints = (() => {
+  const written = new WeakMap();
+  const lists = [...document.querySelectorAll('.keys')].map(el => [el, el.textContent]);
+  let on = false;
+  function fixNode(n) {
+    if (written.get(n) === n.data) return;
+    const out = localKeys(n.data, keyName); written.set(n, out); if (out !== n.data) n.data = out;
+  }
+  function fix(root) {
+    if (root.nodeType === 3) return fixNode(root);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) fixNode(n);
+  }
+  const watch = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') fixNode(m.target); else for (const n of m.addedNodes) fix(n); } });
+  function refresh() {
+    const differs = Object.keys(keyBinds).length > 0 || (keyLayout && [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].some(ch => keyLabel('Key' + ch, keyLayout) !== ch));
+    for (const [el, text] of lists) el.textContent = differs ? localKeyList(text, keyName) : text;
+    if (differs && !on) { on = true; watch.observe($('app'), { subtree: true, childList: true, characterData: true }); fix($('app')); }
+  }
+  return { refresh };
+})();
+navigator.keyboard?.getLayoutMap?.().then(m => { keyLayout = m; keyHints.refresh(); }).catch(() => {});
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);
 for (let i = 0; i < 34; i++) spawnPed(true);

@@ -1,0 +1,56 @@
+/* =================================================================
+   SURFACES: brick, stone, cracked paving and puddles, drawn in the
+   shader from world position, so any wall or road can wear them
+   ================================================================= */
+const BLD = [], INNER = { on: false };
+const SURF_NOISE = 'float sh_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}vec2 sh2_(vec2 p){return vec2(sh_(p),sh_(p+17.3));}float sn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sh_(i),sh_(i+vec2(1,0)),f.x),mix(sh_(i+vec2(0,1)),sh_(i+1.),f.x),f.y);}\n';
+function worldShader(m, key, frag, after) {
+  m.userData.masonry = true; m.customProgramCacheKey = () => key;
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vSW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 w_ = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n w_ = instanceMatrix * w_;\n#endif\n vSW = (modelMatrix * w_).xyz; }');
+    sh.fragmentShader = 'varying vec3 vSW;\nfloat wet_ = 0.;\n' + SURF_NOISE + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + frag);
+    if (after) sh.fragmentShader = sh.fragmentShader.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + after);
+  };
+  return m;
+}
+/* windows of the downtown facade texture are left alone */
+const WALL_FRAG = (bw, bh, stone, windows) => `{
+ vec3 wn = abs(normalize(cross(dFdx(vSW), dFdy(vSW))));
+ float keep = 1.;
+ ${windows ? '#ifdef USE_MAP\n { vec2 c = fract(vMapUv * 4.); if (c.x > .15 && c.x < .85 && c.y > .18 && c.y < .82) keep = 0.; }\n#endif' : ''}
+ if (wn.y < .6 && keep > 0.) {
+  vec2 uv = vec2(wn.x > wn.z ? vSW.z : vSW.x, vSW.y);
+  float row = floor(uv.y / ${bh});
+  vec2 g = vec2(uv.x / ${bw} + ${stone ? 'sh_(vec2(row, 3.))' : 'mod(row, 2.) * .5'}, uv.y / ${bh});
+  vec2 id = floor(g), f = fract(g), fw = fwidth(g);
+  vec2 e = min(f, 1. - f) * vec2(${bw}, ${bh});
+  float fade = clamp(1.25 - max(fw.x, fw.y) * 2.2, 0., 1.);
+  float mortar = 1. - smoothstep(.016, .034, min(e.x, e.y) + ${stone ? '(sn_(uv * 7.) - .5) * .03' : '0.'});
+  float r = sh_(id);
+  vec3 face = diffuseColor.rgb * (.68 + .55 * r) * (${stone ? '.82 + .36 * sn_(uv * 5.5)' : '.92 + .16 * sn_(uv * 14.)'});
+  face *= 1. + .22 * smoothstep(.75, 1., f.y) - .3 * smoothstep(.25, 0., f.y);
+  vec3 c = mix(face, diffuseColor.rgb * .45 + vec3(.2, .19, .17), mortar);
+  diffuseColor.rgb = mix(diffuseColor.rgb, c, fade);
+ }
+}`;
+const brickify = (m, windows) => worldShader(m, 'brick' + (windows ? 'w' : ''), WALL_FRAG('.62', '.27', false, windows));
+const stonify = (m, windows) => worldShader(m, 'stone' + (windows ? 'w' : ''), WALL_FRAG('1.15', '.52', true, windows));
+/* paving: cracks (voronoi edges, only in worn patches), slab joints, puddles */
+const PAVE_FRAG = (slabs, puddle) => `{
+ vec2 p = vSW.xz;
+ float fw = max(fwidth(p.x), fwidth(p.y));
+ float fade = clamp(1.3 - fw * 9., 0., 1.);
+ diffuseColor.rgb *= .86 + .28 * sn_(p * .35) * (.6 + .8 * sn_(p * 3.1));
+ ${slabs ? 'vec2 s = abs(fract(p / 1.6) - .5) * 1.6; float joint = smoothstep(.77, .8, max(s.x, s.y)); diffuseColor.rgb *= 1. - .34 * joint * fade;' : ''}
+ if (fade > 0.) {
+  vec2 q = p * .62 + vec2(sn_(p * 2.3), sn_(p * 2.3 + 9.)) * .34, i = floor(q), f = fract(q);
+  float a = 8., b = 8.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)); float d = length(o + sh2_(i + o) - f); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+  float crack = (1. - smoothstep(.004, .024, b - a)) * smoothstep(.45, .72, sn_(p * .16 + 4.));
+  diffuseColor.rgb *= 1. - .62 * crack * fade;
+ }
+ ${puddle ? 'wet_ = smoothstep(.668, .695, sn_(p * .11) * .72 + sn_(p * .43) * .28); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .26, .34), wet_);' : ''}
+}`;
+const WET_AFTER = 'roughnessFactor = mix(roughnessFactor, .015, wet_); metalnessFactor = mix(metalnessFactor, .96, wet_);';
+const roadify = m => worldShader(m, 'road', PAVE_FRAG(false, true), WET_AFTER);
+const walkify = m => worldShader(m, 'walk', PAVE_FRAG(true, true), WET_AFTER);

@@ -8,3 +8,9 @@
 #ask button,#gpulost button{border-radius:10px;letter-spacing:.08em}
 #ask button.danger{background:#d0412b;border-color:#d0412b;color:#fff}
 #ask button:focus-visible,#gpulost button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* ===== gun stats in the shop ===== */
+#shop{width:min(500px,100%)}
+#shop button .gunstats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;margin-left:auto;min-width:150px;font:600 11px var(--fl);letter-spacing:.04em;text-transform:none;color:#aab3c4}
+#shop button .gunstats span{display:flex;flex-direction:column;gap:2px}
+#shop button .gunstats i{display:block;height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+#shop button .gunstats b{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--pink))}

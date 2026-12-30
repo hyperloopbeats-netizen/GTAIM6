@@ -45,6 +45,7 @@ MODULES = [
     'modules/gpu-recovery.js',
     'modules/controls.js',
     'modules/key-hints.js',
+    'modules/shop-stats.js',
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
 MODULE_MARK = '/* feature modules (MODULES in build.py) are inserted here */\n'

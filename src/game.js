@@ -424,16 +424,28 @@ const WEAPONS = [
 ];
 const SAVE_KEY = 'saltline-city-v1';
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
+const STORE = safeStorage(() => window.localStorage), saves = makeSaveStore(STORE, SAVE_KEY);
 let save = fresh();
-try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) {}
-const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const loaded = saves.load(); Object.assign(save, loaded.data || {});
+/* told to the player once the game starts */
+let saveNote = saves.memory ? 'This browser window blocks storage, so progress will be lost when you close it.'
+  : loaded.from === 'backup' ? 'Your save was damaged, so your last backup was loaded.' : loaded.from === 'damaged' ? 'Your save was damaged and no backup was found, so a new game started.' : '';
+/* every write is checked; a failure is shown once, and a backup copy is refreshed every two minutes */
+let saveFailed = false, lastBackup = 0;
+const persist = () => {
+  const ok = saves.write(save);
+  if (!ok) { if (!saveFailed) { saveFailed = true; banner('', 'Progress could not be saved: browser storage is full or blocked', '#ff6a4a', 4); } return false; }
+  if (saveFailed) { saveFailed = false; banner('', 'Saving works again', '#8ff0a4', 2); }
+  if (Date.now() - lastBackup > 120000) { lastBackup = Date.now(); saves.backup(save); }
+  return true;
+};
 /* settings the player chose; a new game keeps them */
 const SETTING_KEYS = ['gfx', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music'];
 /* a new game reloads the page, so every module starts again from its own defaults and nothing from the old world is left behind */
 const BACKUP_KEY = SAVE_KEY + '-before-new';
 function newGame() {
   const keep = {}; for (const k of SETTING_KEYS) if (save[k] !== undefined) keep[k] = save[k];
-  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(save)); } catch (e) {}
+  try { STORE.setItem(BACKUP_KEY, JSON.stringify(save)); } catch (e) {}
   save = Object.assign(fresh(), keep); persist(); location.reload();
 }
 /* a game with any progress asks first; the old one is kept and can be brought back from the title screen */
@@ -443,10 +455,10 @@ async function askNewGame() {
   newGame();
 }
 async function restoreLastGame() {
-  let old; try { old = JSON.parse(localStorage.getItem(BACKUP_KEY)); } catch (e) {}
+  let old; try { old = JSON.parse(STORE.getItem(BACKUP_KEY)); } catch (e) {}
   if (!old) return;
   if (!await confirmBox('Restore your last game?', `This brings back the game you had before you started a new one (job ${Math.min((old.mission | 0) + 1, MISSIONS.length)}, $${(old.money | 0).toLocaleString()}). The game you have now is kept in its place, so you can swap back.`, 'Restore', 'Cancel')) return;
-  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(save)); } catch (e) {}
+  try { STORE.setItem(BACKUP_KEY, JSON.stringify(save)); } catch (e) {}
   for (const k of SETTING_KEYS) if (save[k] !== undefined) old[k] = save[k];
   save = old; persist(); location.reload();
 }
@@ -978,9 +990,12 @@ if (TOUCH) {
   btn('MAP', 16, 242, () => action('KeyM'));
   btn('II', 92, 202, () => setPause(true));
 }
-$('go').onclick = () => { Audio_.init(); state = 'play'; show(null); lock(); if (save.mission === 0 && !M) say('Juno', "You made it. Walk over to the light and we'll talk."); };
+$('go').onclick = () => { Audio_.init(); state = 'play'; show(null); lock();
+  /* ask the browser not to clear this site's storage on its own (Safari deletes it after 7 days without a visit) */
+  if (!$('go').asked) { $('go').asked = true; navigator.storage?.persist?.().catch(() => {}); }
+  if (saveNote) { banner('', saveNote, '#ffb347', 5); saveNote = ''; } if (save.mission === 0 && !M) say('Juno', "You made it. Walk over to the light and we'll talk."); };
 $('new').onclick = () => askNewGame();
-if ((() => { try { return localStorage.getItem(BACKUP_KEY); } catch (e) { return null; } })()) { const b = document.createElement('button'); b.id = 'restore'; b.textContent = 'Restore last game'; b.onclick = restoreLastGame; $('new').after(b); }
+if (STORE.getItem(BACKUP_KEY)) { const b = document.createElement('button'); b.id = 'restore'; b.textContent = 'Restore last game'; b.onclick = restoreLastGame; $('new').after(b); }
 $('resume').onclick = () => setPause(false);
 $('sound').onclick = () => $('sound').textContent = 'Sound: ' + (Audio_.toggle() ? 'on' : 'off');
 $('abort').onclick = () => { failMission('', true); setPause(false); };

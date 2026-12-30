@@ -1,7 +1,7 @@
 import re
 import os
 base=os.path.dirname(os.path.abspath(__file__))+'/'
-src='(()=>{\n"use strict";\n'+open(base+'surf.js').read()+open(base+'game.js').read(); spr=open(base+'sprites_new.js').read()
+src='(()=>{\n"use strict";\n'+open(base+'save.js').read()+open(base+'surf.js').read()+open(base+'game.js').read(); spr=open(base+'sprites_new.js').read()
 def sub(old,new,count=1):
     global src
     n=src.count(old); assert n==count,(old,n); src=src.replace(old,new)

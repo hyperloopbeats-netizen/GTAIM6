@@ -59,6 +59,7 @@ MODULES = [
     ('modules/act2.js', ''),
     ('modules/retry.js', ''),
     ('modules/accessibility.js', ''),
+    ('modules/tutorial.js', ''),
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
 # The pictures (about 670 KB) are served as their own file, so the page is a third smaller and the browser keeps

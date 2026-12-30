@@ -399,6 +399,13 @@ body.win #ctx{display:none}
 .subs-large #say{font-size:26px}.subs-larger #say{font-size:32px}
 .subs-large .istouch #say{font-size:18px}.subs-larger .istouch #say{font-size:22px}
 .subs-large #say b,.subs-larger #say b{display:block}
+/* ===== tutorial hint ===== */
+#tut{position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;max-width:min(640px,92vw);padding:10px 12px 10px 16px;border-radius:14px;background:#121724ee;border:1px solid var(--teal);box-shadow:0 8px 30px #0008;font-size:18px;line-height:1.3;pointer-events:auto}
+#tut[hidden]{display:none}
+#tut b{display:block;font:700 12px var(--fl);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+#tut kbd{display:inline-block;min-width:22px;margin:0 1px;padding:0 6px;border:1px solid #ffffff55;border-bottom-width:2px;border-radius:5px;font:700 14px var(--fl);text-align:center}
+#tut button{flex:none;min-height:34px;padding:0 12px;border-radius:9px;font-size:13px;letter-spacing:.06em}
+.istouch #tut{top:auto;bottom:calc(50% + 10px);font-size:15px}
 </style>
 </head>
 <body>
@@ -12246,6 +12253,59 @@ const ACT_ONE_JOBS = MISSIONS.length;
   settingBtn(() => 'Invert Y: ' + (save.invertY ? 'on' : 'off'), () => { save.invertY = !save.invertY; });
   settingBtn(() => 'Subtitles: ' + SUBS[save.subs in SUBS ? save.subs : 'normal'], () => { save.subs = { normal: 'large', large: 'larger', larger: 'normal' }[save.subs in SUBS ? save.subs : 'normal']; subs(); });
   settingBtn(() => 'Camera shake: ' + (save.shake === false ? 'off' : 'on'), () => { save.shake = save.shake === false; });
+}
+/* ================================================================================
+   TUTORIAL: the first few minutes of a new game show one thing at a time (walking,
+   sprinting, looking, driving, aiming, the phone) and then point to the first job.
+   It can be skipped, and it never comes back once done or skipped
+   ================================================================================ */
+{
+  const K = c => `<kbd>${keyName(c)}</kbd>`;
+  const STEPS = [
+    { text: () => TOUCH ? 'Drag on the left side of the screen to walk.' : `Walk with ${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(K).join('')}.`,
+      start: () => ({ x: P.x, z: P.z }), done: s => Math.hypot(P.x - s.x, P.z - s.z) > 8 },
+    { text: () => TOUCH ? 'Push the stick all the way to run.' : `Hold ${K('ShiftLeft')} while you walk to run.`, done: s => (s.t = move.sprinting ? (s.t || 0) + tutDt : 0) > 1 },
+    { text: () => TOUCH ? 'Drag on the right side of the screen to look around.' : 'Move the mouse to look around. Click the game first if the mouse is free.',
+      start: () => ({ yaw: camYaw }), done: s => Math.abs(angDiff(camYaw, s.yaw)) > 1.2 },
+    { text: () => `A car is parked by the garage. Walk up to one and ${TOUCH ? 'tap CAR' : 'press ' + K('KeyE')} to get in.`, done: () => !!P.car },
+    { text: () => TOUCH ? 'Steer with the stick. JUMP is the handbrake. Tap CAR again to get out.' : `Drive with ${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(K).join('')}. ${K('Space')} is the handbrake. ${K('KeyE')} gets you out.`,
+      start: () => ({ x: P.x, z: P.z, far: 0 }), done: s => { if (P.car) s.far = Math.max(s.far, Math.hypot(P.x - s.x, P.z - s.z)); return !P.car && s.far > 40; } },
+    { text: () => TOUCH ? 'Tap AIM to aim and hold FIRE to shoot.' : 'Hold the right mouse button to aim and click to shoot.', done: () => firing },
+    { text: () => TOUCH ? 'Your phone has your map, music and jobs. Tap the phone icon, then close it.' : `${K('KeyT')} opens your phone: map, music and jobs. Open it, then close it.`,
+      done: () => phoneSeen && state === 'play' },
+    { text: () => 'That\u2019s the basics. Walk into the teal light at the garage for your first job.', done: () => !!M || briefReady === false },
+  ];
+  const done = () => save.tutorial === 'done';
+  let phoneSeen = false;
+  const _openPhoneTut = openPhone; openPhone = (...a) => { _openPhoneTut(...a); phoneSeen = true; };
+  let i = 0, st = {}, tutDt = 0, box = null;
+  function show() {
+    if (!box) {
+      box = document.createElement('div'); box.id = 'tut';
+      box.innerHTML = '<span></span><button>Skip tutorial</button>';
+      box.querySelector('button').addEventListener('pointerdown', e => { e.stopPropagation(); finish(); });
+      $('app').appendChild(box);
+    }
+    box.querySelector('span').innerHTML = `<b>${i + 1} of ${STEPS.length}</b>${STEPS[i].text()}`;
+    box.hidden = false;
+  }
+  function finish() { save.tutorial = 'done'; persist(); if (box) box.hidden = true; }
+  /* only for a game that has just started */
+  if (!done() && save.mission > 0) save.tutorial = 'done';
+  const _tickTut = tick;
+  tick = dt => {
+    _tickTut(dt);
+    if (done() || !box && state !== 'play') return;
+    tutDt = dt;
+    if (!box) { st = STEPS[0].start ? STEPS[0].start() : {}; show(); }
+    box.hidden = state !== 'play' && state !== 'phone';
+    if (i === 6 && !st.armed) { st.armed = true; phoneSeen = false; }
+    if (STEPS[i].done(st)) {
+      Audio_.tone(880, .08, .1, 'sine');
+      if (++i >= STEPS.length) return finish();
+      st = STEPS[i].start ? STEPS[i].start() : {}; show();
+    }
+  };
 }
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);

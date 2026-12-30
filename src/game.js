@@ -463,7 +463,7 @@ const WEAPONS = [
 const SAVE_KEY = 'saltline-city-v1';
 /* settings the player chose: stored apart from progress (key saltline-city-v1-settings), so a new game,
    a damaged save or an imported one leaves them alone. Older saves hold them inside; they move out on the next save */
-const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger'];
+const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate'];
 const settingsOf = obj => splitSave(obj, SETTING_KEYS).settings, progressOf = obj => splitSave(obj, SETTING_KEYS).progress;
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
 const STORE = safeStorage(() => window.localStorage), saves = makeSaveStore(STORE, SAVE_KEY);
@@ -1107,7 +1107,7 @@ function tick(dt) {
       if (k.life && (k.life -= dt) <= 0) { scene.remove(k.m); pickups.splice(i, 1); continue; }
       if (P.y < 2 && Math.hypot(k.x - P.x, k.z - P.z) < (P.car ? 2.4 : 1.2)) {
         if (k.kind === 'cash') cash(k.val); else if (k.kind === 'health') P.hp = 100; else if (k.kind === 'armor') P.armor = 100; else { save.ammo[1] += 24; if (save.owned[2]) save.ammo[2] += 60; if (save.owned[3]) save.ammo[3] += 8; persist(); }
-        Audio_.tone(1040, .12, .18, 'sine'); puff('cash', k.x, 1, k.z, 4, 2, .1, .3);
+        Audio_.tone(1040, .12, .18, 'sine'); buzz(12); puff('cash', k.x, 1, k.z, 4, 2, .1, .3);
         if (k.life) { scene.remove(k.m); pickups.splice(i, 1); } else { k.cool = 45; k.m.visible = false; }
       }
     }

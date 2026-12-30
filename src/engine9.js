@@ -477,6 +477,7 @@ void main(){
 fxQuad.frustumCulled = false; fxScene.add(fxQuad);
 const gov = { scale: 1, t: 0, n: 0, last: 0, fps: 60, calls: 0 };
 let fxRT = null; const fxSize = new T.Vector2();
+const FX_TARGET = { type: TARGET_TYPE, samples: renderer.capabilities.isWebGL2 ? (TOUCH ? 2 : 4) : 0 };
 const fpsEl = document.createElement('div'); fpsEl.id = 'fps'; document.body.appendChild(fpsEl);
 renderer.shadowMap.autoUpdate = false; let shadowTick = 0;
 function present() {
@@ -491,7 +492,7 @@ function present() {
   renderer.shadowMap.needsUpdate = !TOUCH || (shadowTick++ & 1) === 0;
   renderer.getDrawingBufferSize(fxSize);
   const w = Math.max(2, Math.round(fxSize.x * gov.scale)), h = Math.max(2, Math.round(fxSize.y * gov.scale));
-  if (!fxRT) { fxRT = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: TOUCH ? 2 : 4 }); fxU.map.value = fxRT.texture; fxRT.depthTexture = new T.DepthTexture(w, h); fxU.depth.value = fxRT.depthTexture; }
+  if (!fxRT) { fxRT = new T.WebGLRenderTarget(w, h, FX_TARGET); fxU.map.value = fxRT.texture; fxRT.depthTexture = new T.DepthTexture(w, h); fxU.depth.value = fxRT.depthTexture; }
   else if (fxRT.width !== w || fxRT.height !== h) fxRT.setSize(w, h);
   fxU.texel.value.set(1 / w * Math.max(1, renderer.getPixelRatio()), 1 / h * Math.max(1, renderer.getPixelRatio())); fxU.near.value = camera.near; fxU.far.value = camera.far; fxU.blur.value = save.blur === false ? 0 : 1;
   const want = 20 + Math.hypot(camera.position.x - P.x, camera.position.y - P.y, camera.position.z - P.z) + (P.aim ? 60 : 0) + Math.max(0, camera.position.y - 12) * 3; fxU.focus.value += (want - fxU.focus.value) * .1;

@@ -35,7 +35,7 @@ function refreshEnv() {
 daemon('environment', 0, () => { refreshEnv(); hemi.intensity *= .7; scene.environmentIntensity = .6; });
 
 /* ---------- reflections 2: a live cube probe on the car you are driving ---------- */
-const cubeRT = new T.WebGLCubeRenderTarget(TOUCH ? 64 : 128, { type: T.HalfFloatType });
+const cubeRT = new T.WebGLCubeRenderTarget(TOUCH ? 64 : 128, { type: TARGET_TYPE });
 const cubeCam = new T.CubeCamera(.6, 420, cubeRT); scene.add(cubeCam);
 const probeGlass = glassM.clone(); probeGlass.roughness = .03; probeGlass.metalness = .9;
 let probeCar = null, probeFace = 0, probeReady = false, probeTick = 0;

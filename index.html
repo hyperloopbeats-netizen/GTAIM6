@@ -4370,12 +4370,15 @@ const roadAt = i => -HALF + i * CELL;                       // i in 0..N
 const blockC = i => -HALF + i * CELL + CELL / 2;            // i in 0..N-1
 let seed = 7; const srnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
-const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
+/* no canvas anti-aliasing: every frame is drawn into a multisampled target first (present() in engine9.js) */
+const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: false, powerPreference: 'high-performance' });
 /* touch or mouse and keys: Auto follows the main pointer; modules/controls.js lets the player fix it */
 const CONTROLS_KEY = 'saltline-controls';
 const CONTROLS = (() => { try { return ['touch', 'mouse'].includes(localStorage.getItem(CONTROLS_KEY)) ? localStorage.getItem(CONTROLS_KEY) : 'auto'; } catch (e) { return 'auto'; } })();
 const TOUCH = CONTROLS === 'touch' || (CONTROLS === 'auto' && matchMedia('(pointer: coarse)').matches);
 renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.25 : 1.6));
+/* half-float render targets need a colour-buffer extension that some older phones lack; they get 8-bit colour instead */
+const TARGET_TYPE = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')) ? T.HalfFloatType : T.UnsignedByteType;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 const scene = new T.Scene();
@@ -5996,7 +5999,7 @@ function refreshEnv() {
 daemon('environment', 0, () => { refreshEnv(); hemi.intensity *= .7; scene.environmentIntensity = .6; });
 
 /* ---------- reflections 2: a live cube probe on the car you are driving ---------- */
-const cubeRT = new T.WebGLCubeRenderTarget(TOUCH ? 64 : 128, { type: T.HalfFloatType });
+const cubeRT = new T.WebGLCubeRenderTarget(TOUCH ? 64 : 128, { type: TARGET_TYPE });
 const cubeCam = new T.CubeCamera(.6, 420, cubeRT); scene.add(cubeCam);
 const probeGlass = glassM.clone(); probeGlass.roughness = .03; probeGlass.metalness = .9;
 let probeCar = null, probeFace = 0, probeReady = false, probeTick = 0;
@@ -9180,6 +9183,7 @@ void main(){
 fxQuad.frustumCulled = false; fxScene.add(fxQuad);
 const gov = { scale: 1, t: 0, n: 0, last: 0, fps: 60, calls: 0 };
 let fxRT = null; const fxSize = new T.Vector2();
+const FX_TARGET = { type: TARGET_TYPE, samples: renderer.capabilities.isWebGL2 ? (TOUCH ? 2 : 4) : 0 };
 const fpsEl = document.createElement('div'); fpsEl.id = 'fps'; document.body.appendChild(fpsEl);
 renderer.shadowMap.autoUpdate = false; let shadowTick = 0;
 function present() {
@@ -9194,7 +9198,7 @@ function present() {
   renderer.shadowMap.needsUpdate = !TOUCH || (shadowTick++ & 1) === 0;
   renderer.getDrawingBufferSize(fxSize);
   const w = Math.max(2, Math.round(fxSize.x * gov.scale)), h = Math.max(2, Math.round(fxSize.y * gov.scale));
-  if (!fxRT) { fxRT = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: TOUCH ? 2 : 4 }); fxU.map.value = fxRT.texture; fxRT.depthTexture = new T.DepthTexture(w, h); fxU.depth.value = fxRT.depthTexture; }
+  if (!fxRT) { fxRT = new T.WebGLRenderTarget(w, h, FX_TARGET); fxU.map.value = fxRT.texture; fxRT.depthTexture = new T.DepthTexture(w, h); fxU.depth.value = fxRT.depthTexture; }
   else if (fxRT.width !== w || fxRT.height !== h) fxRT.setSize(w, h);
   fxU.texel.value.set(1 / w * Math.max(1, renderer.getPixelRatio()), 1 / h * Math.max(1, renderer.getPixelRatio())); fxU.near.value = camera.near; fxU.far.value = camera.far; fxU.blur.value = save.blur === false ? 0 : 1;
   const want = 20 + Math.hypot(camera.position.x - P.x, camera.position.y - P.y, camera.position.z - P.z) + (P.aim ? 60 : 0) + Math.max(0, camera.position.y - 12) * 3; fxU.focus.value += (want - fxU.focus.value) * .1;

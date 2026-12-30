@@ -1,8 +1,12 @@
 /* ================================================================================
    ENGINE 2: reflections, sparks, vehicle damage, motorcycle + helicopter
    ================================================================================ */
+/* older versions wrote 'low' here by themselves after a few slow seconds; give those saves live reflections back once */
+if (save.gfxV !== 2) { save.gfx = 'high'; save.gfxV = 2; }
 if (save.gfx !== 'low') save.gfx = 'high';
-const high = () => save.gfx === 'high';
+/* the frame-rate watch can turn live reflections off for this session only; the saved choice stays the player's */
+let gfxAutoLow = false;
+const high = () => save.gfx === 'high' && !gfxAutoLow;
 
 /* ---------- reflections 1: image-based sky lighting that follows the clock ---------- */
 const pmrem = new T.PMREMGenerator(renderer);
@@ -448,16 +452,20 @@ if (TOUCH) {
   $('touch').appendChild(downBtn);
 }
 const menuBtn = (label, fn) => { const b = document.createElement('button'); b.textContent = label(); b.onclick = () => { fn(); b.textContent = label(); persist(); }; $('pause').querySelector('.row').appendChild(b); return b; };
-const gfxBtn = menuBtn(() => 'Reflections: ' + (high() ? 'live' : 'sky only'), () => save.gfx = high() ? 'low' : 'high');
+const gfxBtn = menuBtn(() => 'Reflections: ' + (save.gfx !== 'high' ? 'sky only' : gfxAutoLow ? 'live (paused for speed)' : 'live'), () => { if (gfxAutoLow) gfxAutoLow = false; else save.gfx = save.gfx === 'high' ? 'low' : 'high'; });
 menuBtn(() => 'Weather: ' + (weather.goal ? 'rain' : 'clear'), () => { weather.goal = weather.goal ? 0 : 1; weather.rain = weather.goal; weather.next = 90; for (const m of wetMats) { m.roughness = .9 - weather.rain * .8; m.metalness = weather.rain * .55; } });
 
 /* ---------- frame: drop to sky-only reflections if the device cannot keep up ---------- */
-let slow = 0, frames = 0, span = 0;
+/* it is the last of three steps: resolution drops first, then shadows and crowds, and only then reflections.
+   Loading hitches, the first seconds after a pause and hidden tabs are ignored, and a Quality setting of High turns every automatic drop off */
+let slow = 0, frames = 0, span = 0, settle = 0;
 function watchFps(raw) {
-  if (state !== 'play' || !high() || raw > .5) return;
+  if (state !== 'play' || document.hidden) { settle = 8; frames = span = slow = 0; return; }
+  if ((settle -= raw) > 0 || !high() || raw > .5 || save.quality === 'high') return;
   frames++; span += raw; if (span < 3) return;
-  slow = frames / span < 24 ? slow + 1 : 0; frames = span = 0;
-  if (slow >= 3) { save.gfx = 'low'; gfxBtn.textContent = 'Reflections: sky only'; banner('', 'Live reflections off to keep the frame rate up', '#3fe0c5', 2.5); slow = 0; }
+  const lastStep = gov.scale <= .66 && crowdCap < CROWD;
+  slow = frames / span < 24 && lastStep ? slow + 1 : 0; frames = span = 0;
+  if (slow >= 3) { gfxAutoLow = true; gfxBtn.textContent = 'Reflections: live (paused for speed)'; banner('', 'Live reflections paused to keep the frame rate up', '#3fe0c5', 2.5); slow = 0; }
 }
 const _tick2 = tick;
 tick = raw => {

@@ -440,7 +440,7 @@ const persist = () => {
   return true;
 };
 /* settings the player chose; a new game keeps them */
-const SETTING_KEYS = ['gfx', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music'];
+const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music'];
 /* a new game reloads the page, so every module starts again from its own defaults and nothing from the old world is left behind */
 const BACKUP_KEY = SAVE_KEY + '-before-new';
 function newGame() {

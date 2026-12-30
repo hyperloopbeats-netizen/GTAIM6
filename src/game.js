@@ -874,6 +874,16 @@ function returnLoan() {
   if (!save.owned[P.weapon]) P.weapon = 0;
   P.armor = Math.min(P.armor, l.armor); persist();
 }
+/* standing in the light shows the next job first; Not now lets the player shop, eat or explore, and it asks again
+   once they walk away and come back */
+let briefReady = true;
+async function briefJob() {
+  briefReady = false;
+  const def = MISSIONS[save.mission]; state = 'paused'; firing = false;
+  const go = await dialog.ask(def.title, `Job ${save.mission + 1} of ${MISSIONS.length} for ${def.who} · pays $${def.pay.toLocaleString()}`, [['Not now', false], ['Start job', true, 'main']]);
+  if (state === 'paused') { state = 'play'; lock(); }
+  if (go === true && !M && state === 'play') startMission();
+}
 function startMission() {
   const def = MISSIONS[save.mission]; M = { def, step: -1, props: [], enemies: [], timer: null, stageT: 0 };
   M.steps = def.build(); nextStep(); banner(def.title, 'Job ' + (save.mission + 1) + ' of ' + MISSIONS.length, '#3fe0c5');
@@ -897,7 +907,8 @@ function endMission() {
 function failMission(why, quiet) { if (!M) return; if (!quiet) banner('Job failed', why, '#ff5a5a'); returnLoan(); endMission(); }
 function updateMission(dt) {
   if (!M) {
-    if (save.mission < MISSIONS.length && !P.car && dist(P, PLACES.garage) < 4 && !wanted) startMission();
+    const near = save.mission < MISSIONS.length && !P.car && dist(P, PLACES.garage) < 4 && !wanted;
+    if (near && briefReady) briefJob(); else if (dist(P, PLACES.garage) > 8) briefReady = true;
     else { beam.visible = save.mission < MISSIONS.length; beam.material.color.setHex(0x3fe0c5); beam.position.set(PLACES.garage.x, 20, PLACES.garage.z); }
     return;
   }

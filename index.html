@@ -4371,7 +4371,10 @@ const blockC = i => -HALF + i * CELL + CELL / 2;            // i in 0..N-1
 let seed = 7; const srnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
-const TOUCH = matchMedia('(pointer: coarse)').matches;
+/* touch or mouse and keys: Auto follows the main pointer; modules/controls.js lets the player fix it */
+const CONTROLS_KEY = 'saltline-controls';
+const CONTROLS = (() => { try { return ['touch', 'mouse'].includes(localStorage.getItem(CONTROLS_KEY)) ? localStorage.getItem(CONTROLS_KEY) : 'auto'; } catch (e) { return 'auto'; } })();
+const TOUCH = CONTROLS === 'touch' || (CONTROLS === 'auto' && matchMedia('(pointer: coarse)').matches);
 renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.25 : 1.6));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -11542,6 +11545,8 @@ const dialog = (() => {
 })();
 /* yes or no; true only when the player picks the yes button */
 const confirmBox = (title, text, yes, no = 'Cancel', style = 'main') => dialog.ask(title, text, [[no, false], [yes, true, style]]).then(v => v === true);
+/* a button on the Settings tab of the pause screen: label() is shown, fn() runs on click, then the game saves */
+const settingBtn = (label, fn) => { const b = menuBtn(label, fn); parked.appendChild(b); return b; };
 /* ================================================================================
    VEHICLE STEPS: a fast vehicle moves in pieces under a metre, so it hits thin props,
    people and other cars instead of passing through them between two frames
@@ -11578,6 +11583,32 @@ driveCar = (c, dt, throttle, steer, hb) => {
     envKey = ''; refreshEnv();
     banner('', 'Graphics restored. Press Resume to carry on', '#3fe0c5', 3);
   }, false);
+}
+/* ================================================================================
+   CONTROLS: touch or mouse and keys. Auto picks from the main pointer when the page
+   loads; the Settings tab can fix it, and a tap on a mouse-mode screen (or a mouse on
+   a touch-mode screen) offers to switch once
+   ================================================================================ */
+{
+  const NAMES = { auto: 'Auto', touch: 'Touch', mouse: 'Mouse and keys' };
+  const choose = v => { try { STORE.setItem(CONTROLS_KEY, v); } catch (e) {} };
+  const switchTo = v => { choose(v); persist(); location.reload(); };
+  settingBtn(() => 'Controls: ' + NAMES[CONTROLS] + (CONTROLS === 'auto' ? ` (${TOUCH ? 'touch' : 'mouse'})` : ''), async () => {
+    const next = { auto: 'touch', touch: 'mouse', mouse: 'auto' }[CONTROLS] || 'auto';
+    if (await confirmBox('Change controls?', `The game reloads with <b>${NAMES[next]}</b> controls. Your progress is saved.`, 'Change and reload')) switchTo(next);
+  });
+  let offered = CONTROLS !== 'auto';
+  addEventListener('pointerdown', async e => {
+    if (offered || dialog.open) return;
+    const want = e.pointerType === 'touch' && !TOUCH ? 'touch' : e.pointerType === 'mouse' && TOUCH ? 'mouse' : null;
+    if (!want) return;
+    offered = true;
+    const yes = await confirmBox(want === 'touch' ? 'Use touch controls?' : 'Use mouse and keys?',
+      want === 'touch' ? 'You tapped the screen, but the game is set up for a mouse and keyboard. Switching reloads the game with on-screen buttons. Your progress is saved.'
+        : 'You used a mouse, but the game is set up for touch. Switching reloads the game with mouse aiming and keyboard controls. Your progress is saved.',
+      'Switch and reload', 'Keep these');
+    if (yes) switchTo(want); else choose(TOUCH ? 'touch' : 'mouse');
+  }, true);
 }
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);

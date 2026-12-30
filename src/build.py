@@ -40,6 +40,7 @@ MODULES = [
     'modules/dialog.js',
     'modules/vehicle-steps.js',
     'modules/gpu-recovery.js',
+    'modules/controls.js',
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css']
 MODULE_MARK = '/* feature modules (MODULES in build.py) are inserted here */\n'

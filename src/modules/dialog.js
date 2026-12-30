@@ -26,3 +26,5 @@ const dialog = (() => {
 })();
 /* yes or no; true only when the player picks the yes button */
 const confirmBox = (title, text, yes, no = 'Cancel', style = 'main') => dialog.ask(title, text, [[no, false], [yes, true, style]]).then(v => v === true);
+/* a button on the Settings tab of the pause screen: label() is shown, fn() runs on click, then the game saves */
+const settingBtn = (label, fn) => { const b = menuBtn(label, fn); parked.appendChild(b); return b; };

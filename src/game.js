@@ -16,7 +16,10 @@ const blockC = i => -HALF + i * CELL + CELL / 2;            // i in 0..N-1
 let seed = 7; const srnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
-const TOUCH = matchMedia('(pointer: coarse)').matches;
+/* touch or mouse and keys: Auto follows the main pointer; modules/controls.js lets the player fix it */
+const CONTROLS_KEY = 'saltline-controls';
+const CONTROLS = (() => { try { return ['touch', 'mouse'].includes(localStorage.getItem(CONTROLS_KEY)) ? localStorage.getItem(CONTROLS_KEY) : 'auto'; } catch (e) { return 'auto'; } })();
+const TOUCH = CONTROLS === 'touch' || (CONTROLS === 'auto' && matchMedia('(pointer: coarse)').matches);
 renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.25 : 1.6));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;

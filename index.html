@@ -4304,7 +4304,7 @@ function splitSave(obj, keys) {
   for (const [k, v] of Object.entries(obj || {})) (keys.includes(k) ? settings : progress)[k] = v;
   return { progress, settings };
 }
-function makeSaveStore(storage, key, now = () => Date.now()) {
+function makeSaveStore(storage, key, now = () => Date.now(), settingsKey = key + '-settings') {
   const BACKUP = key + '-backup';
   const read = k => { let t; try { t = storage.getItem(k); } catch (e) { return undefined; } if (!t) return null; try { return JSON.parse(t); } catch (e) { return undefined; } };
   const put = (k, v) => { try { storage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -4320,11 +4320,31 @@ function makeSaveStore(storage, key, now = () => Date.now()) {
     },
     write: obj => put(key, cleanSave(obj)),
     /* settings live under their own key, so a new game, a damaged save or an import leaves them alone */
-    writeSettings: obj => put(key + '-settings', cleanSave(obj)),
-    loadSettings: () => { const v = read(key + '-settings'); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; },
+    writeSettings: obj => put(settingsKey, cleanSave(obj)),
+    loadSettings: () => { const v = read(settingsKey); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; },
     backup: obj => put(BACKUP, { at: now(), data: cleanSave(obj) }),
     readBackup: () => read(BACKUP),
   };
+}
+/* a save as a code the player can keep or move to another device: "GTAIM6-SAVE:" and base64 JSON */
+const SAVE_CODE = 'GTAIM6-SAVE:';
+function encodeSave(progress, at = Date.now()) {
+  const json = JSON.stringify({ game: 'GTAIM6', v: 1, at, progress: cleanSave(progress) });
+  return SAVE_CODE + btoa(unescape(encodeURIComponent(json)));
+}
+/* accepts a code, the JSON a code holds, or a plain save object; returns { progress, at } or null */
+function decodeSave(text) {
+  let v; const t = String(text || '').trim();
+  try { v = JSON.parse(t.startsWith(SAVE_CODE) ? decodeURIComponent(escape(atob(t.slice(SAVE_CODE.length).replace(/\s+/g, '')))) : t); } catch (e) { return null; }
+  const progress = v && v.game === 'GTAIM6' ? v.progress : v;
+  if (!progress || typeof progress !== 'object' || Array.isArray(progress)) return null;
+  if (!Number.isFinite(progress.money) || !Number.isFinite(progress.mission) || !Array.isArray(progress.ammo) || !Array.isArray(progress.owned)) return null;
+  return { progress: cleanSave(progress), at: v && v.at };
+}
+/* a one-line description of a save for the slot list */
+function describeSave(p, jobs) {
+  if (!p) return 'Empty';
+  return `Job ${Math.min((p.mission | 0) + 1, jobs)} of ${jobs} · $${(p.money | 0).toLocaleString('en-US')}`;
 }
 /* =================================================================
    TIMING: how a frame's time is cut into simulation steps.
@@ -4921,7 +4941,12 @@ const SAVE_KEY = 'saltline-city-v1';
 const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate'];
 const settingsOf = obj => splitSave(obj, SETTING_KEYS).settings, progressOf = obj => splitSave(obj, SETTING_KEYS).progress;
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
-const STORE = safeStorage(() => window.localStorage), saves = makeSaveStore(STORE, SAVE_KEY);
+const STORE = safeStorage(() => window.localStorage);
+/* three save slots; slot 1 keeps the original key, so older saves are slot 1. Settings are shared by all slots */
+const SLOT_KEY = 'saltline-slot', SLOTS = 3;
+const slotKey = n => n === 1 ? SAVE_KEY : SAVE_KEY + '-slot' + n;
+const SLOT = (() => { const n = +STORE.getItem(SLOT_KEY); return n >= 1 && n <= SLOTS ? n : 1; })();
+const saves = makeSaveStore(STORE, slotKey(SLOT), undefined, SAVE_KEY + '-settings');
 let save = fresh();
 const loaded = saves.load(); Object.assign(save, loaded.data || {}, saves.loadSettings() || {});
 /* told to the player once the game starts */
@@ -4938,7 +4963,7 @@ const persist = () => {
   return true;
 };
 /* a new game reloads the page, so every module starts again from its own defaults and nothing from the old world is left behind */
-const BACKUP_KEY = SAVE_KEY + '-before-new';
+const BACKUP_KEY = slotKey(SLOT) + '-before-new';
 function newGame() {
   try { STORE.setItem(BACKUP_KEY, JSON.stringify(progressOf(save))); } catch (e) {}
   save = Object.assign(fresh(), settingsOf(save)); persist(); location.reload();
@@ -11938,6 +11963,53 @@ const PAD_NAMES = ['A / Cross', 'B / Circle', 'X / Square', 'Y / Triangle', 'LB 
   requestAnimationFrame(poll);
   CONTROL_GROUPS.push(['Controller', [['Left stick', 'move or steer'], ['Right stick', 'look'], ['RT / R2', 'shoot; accelerate in a car'], ['LT / L2', 'aim; brake in a car'],
     ...PAD_BUTTONS.map(([i, what]) => [PAD_NAMES[i], what])]]);
+}
+/* ================================================================================
+   SAVE SLOTS: three games side by side, and a game you can export as a file or a code
+   and bring back on any device (Saves on the title screen and on the Settings tab)
+   ================================================================================ */
+{
+  const JOBS = MISSIONS.length;
+  const slotSave = n => { try { return JSON.parse(STORE.getItem(slotKey(n))); } catch (e) { return null; } };
+  const stamp = () => new Date().toISOString().slice(0, 10);
+  function download(text, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  async function exportGame() {
+    persist();
+    const code = encodeSave(progressOf(save));
+    download(code, `gtaim6-save-slot${SLOT}-${stamp()}.txt`);
+    let copied = false; try { await navigator.clipboard.writeText(code); copied = true; } catch (e) {}
+    await dialog.ask('Game exported', `A save file for slot ${SLOT} (${describeSave(save, JOBS)}) was downloaded.${copied ? ' Its code is also copied, so you can paste it on another device.' : ''} Import it from Saves to carry on there.`, [['OK', true, 'main']]);
+  }
+  const pickFile = () => new Promise(r => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.txt,.json,text/plain,application/json'; i.onchange = () => { const f = i.files[0]; if (!f) return r(null); const fr = new FileReader(); fr.onload = () => r(String(fr.result)); fr.onerror = () => r(null); fr.readAsText(f); }; i.click(); });
+  async function importGame() {
+    const how = await dialog.ask('Import a game', 'Pick a save file you exported, or paste a save code.', [['Cancel', null], ['Paste a code', 'paste'], ['Pick a file', 'file', 'main']]);
+    if (!how) return;
+    const text = how === 'file' ? await pickFile() : prompt('Paste the save code');
+    if (!text) return;
+    const got = decodeSave(text);
+    if (!got) return dialog.ask('That isn\u2019t a GTAIM6 save', 'The file or code could not be read as a saved game. Nothing was changed.', [['OK', true, 'main']]);
+    const now = save.mission > 0 || save.money !== 40;
+    if (!await confirmBox('Replace this slot?', `Slot ${SLOT} gets the imported game (${describeSave(got.progress, JOBS)}).${now ? ` The game there now (${describeSave(save, JOBS)}) can be brought back with <b>Restore last game</b>.` : ''}`, 'Import', 'Cancel')) return;
+    try { STORE.setItem(BACKUP_KEY, JSON.stringify(progressOf(save))); } catch (e) {}
+    save = Object.assign(fresh(), got.progress, settingsOf(save)); persist(); location.reload();
+  }
+  async function openSaves() {
+    const buttons = [];
+    for (let n = 1; n <= SLOTS; n++) buttons.push([`Slot ${n}${n === SLOT ? ' (playing)' : ''}: ${describeSave(n === SLOT ? save : slotSave(n), JOBS)}`, 'slot' + n, n === SLOT ? 'main' : '']);
+    buttons.push(['Export this game', 'export'], ['Import a game', 'import'], ['Close', null]);
+    const pick = await dialog.ask('Saves', 'Each slot is its own game. Settings are shared. Export a game to keep a copy outside this browser or to move it to another device.', buttons);
+    if (pick === 'export') return exportGame();
+    if (pick === 'import') return importGame();
+    const n = pick && +pick.slice(4);
+    if (!n || n === SLOT) return;
+    if (!await confirmBox(`Play slot ${n}?`, `The game reloads with slot ${n} (${describeSave(slotSave(n), JOBS)}). Slot ${SLOT} is saved first.`, 'Switch and reload')) return;
+    persist(); try { STORE.setItem(SLOT_KEY, String(n)); } catch (e) {} location.reload();
+  }
+  const b = document.createElement('button'); b.id = 'saves'; b.textContent = 'Saves'; b.onclick = openSaves; $('new').after(b);
+  settingBtn(() => `Saves: slot ${SLOT}, export, import`, openSaves);
 }
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);

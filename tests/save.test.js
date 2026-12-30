@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./load');
 
-const { makeSaveStore, memoryStorage, safeStorage, cleanSave, splitSave } = load('save.js', ['makeSaveStore', 'memoryStorage', 'safeStorage', 'cleanSave', 'splitSave']);
+const { makeSaveStore, memoryStorage, safeStorage, cleanSave, splitSave, encodeSave, decodeSave, describeSave } = load('save.js', ['makeSaveStore', 'memoryStorage', 'safeStorage', 'cleanSave', 'splitSave', 'encodeSave', 'decodeSave', 'describeSave'], { btoa, atob, escape, unescape });
 const plain = x => JSON.parse(JSON.stringify(x));
 
 test('writes and loads the main copy', () => {
@@ -64,4 +64,31 @@ test('settings are kept apart from progress', () => {
   st.setItem('k', 'broken');                     // a damaged save...
   assert.deepEqual(plain(s.loadSettings()), { gfx: 'low', noir: false });   // ...leaves the settings alone
   assert.equal(makeSaveStore(memoryStorage(), 'k').loadSettings(), null);
+});
+
+test('a save survives export and import as a code', () => {
+  const game = { money: 1250, mission: 3, ammo: [0, 40, 150, 0], owned: [true, true, true, false], home: { placed: [{ id: 'piano' }] }, who: 'Rook É' };
+  const code = encodeSave(game, 42);
+  assert.ok(code.startsWith('GTAIM6-SAVE:'));
+  const back = decodeSave('  ' + code.slice(0, 30) + '\n' + code.slice(30) + '  ');   // pasted with a line break
+  assert.deepEqual(plain(back.progress), game);
+  assert.equal(back.at, 42);
+  assert.deepEqual(plain(decodeSave(JSON.stringify(game)).progress), game);   // the JSON alone also works
+});
+
+test('import rejects things that are not a save', () => {
+  for (const bad of ['', 'hello', 'GTAIM6-SAVE:!!!', '[1,2]', '{"money":"lots","mission":0,"ammo":[],"owned":[]}', '{"mission":1}']) assert.equal(decodeSave(bad), null, bad);
+});
+
+test('slots describe their save', () => {
+  assert.equal(describeSave(null, 6), 'Empty');
+  assert.equal(describeSave({ mission: 2, money: 12000 }, 6), 'Job 3 of 6 · $12,000');
+  assert.equal(describeSave({ mission: 9, money: 5 }, 6), 'Job 6 of 6 · $5');
+});
+
+test('slots can share one settings key', () => {
+  const st = memoryStorage();
+  const a = makeSaveStore(st, 'k', undefined, 'k-settings'), b = makeSaveStore(st, 'k-slot2', undefined, 'k-settings');
+  a.writeSettings({ gfx: 'low' });
+  assert.deepEqual(plain(b.loadSettings()), { gfx: 'low' });
 });

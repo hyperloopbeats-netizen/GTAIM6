@@ -466,7 +466,12 @@ const SAVE_KEY = 'saltline-city-v1';
 const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate'];
 const settingsOf = obj => splitSave(obj, SETTING_KEYS).settings, progressOf = obj => splitSave(obj, SETTING_KEYS).progress;
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
-const STORE = safeStorage(() => window.localStorage), saves = makeSaveStore(STORE, SAVE_KEY);
+const STORE = safeStorage(() => window.localStorage);
+/* three save slots; slot 1 keeps the original key, so older saves are slot 1. Settings are shared by all slots */
+const SLOT_KEY = 'saltline-slot', SLOTS = 3;
+const slotKey = n => n === 1 ? SAVE_KEY : SAVE_KEY + '-slot' + n;
+const SLOT = (() => { const n = +STORE.getItem(SLOT_KEY); return n >= 1 && n <= SLOTS ? n : 1; })();
+const saves = makeSaveStore(STORE, slotKey(SLOT), undefined, SAVE_KEY + '-settings');
 let save = fresh();
 const loaded = saves.load(); Object.assign(save, loaded.data || {}, saves.loadSettings() || {});
 /* told to the player once the game starts */
@@ -483,7 +488,7 @@ const persist = () => {
   return true;
 };
 /* a new game reloads the page, so every module starts again from its own defaults and nothing from the old world is left behind */
-const BACKUP_KEY = SAVE_KEY + '-before-new';
+const BACKUP_KEY = slotKey(SLOT) + '-before-new';
 function newGame() {
   try { STORE.setItem(BACKUP_KEY, JSON.stringify(progressOf(save))); } catch (e) {}
   save = Object.assign(fresh(), settingsOf(save)); persist(); location.reload();

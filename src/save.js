@@ -23,7 +23,7 @@ function splitSave(obj, keys) {
   for (const [k, v] of Object.entries(obj || {})) (keys.includes(k) ? settings : progress)[k] = v;
   return { progress, settings };
 }
-function makeSaveStore(storage, key, now = () => Date.now()) {
+function makeSaveStore(storage, key, now = () => Date.now(), settingsKey = key + '-settings') {
   const BACKUP = key + '-backup';
   const read = k => { let t; try { t = storage.getItem(k); } catch (e) { return undefined; } if (!t) return null; try { return JSON.parse(t); } catch (e) { return undefined; } };
   const put = (k, v) => { try { storage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -39,9 +39,29 @@ function makeSaveStore(storage, key, now = () => Date.now()) {
     },
     write: obj => put(key, cleanSave(obj)),
     /* settings live under their own key, so a new game, a damaged save or an import leaves them alone */
-    writeSettings: obj => put(key + '-settings', cleanSave(obj)),
-    loadSettings: () => { const v = read(key + '-settings'); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; },
+    writeSettings: obj => put(settingsKey, cleanSave(obj)),
+    loadSettings: () => { const v = read(settingsKey); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; },
     backup: obj => put(BACKUP, { at: now(), data: cleanSave(obj) }),
     readBackup: () => read(BACKUP),
   };
+}
+/* a save as a code the player can keep or move to another device: "GTAIM6-SAVE:" and base64 JSON */
+const SAVE_CODE = 'GTAIM6-SAVE:';
+function encodeSave(progress, at = Date.now()) {
+  const json = JSON.stringify({ game: 'GTAIM6', v: 1, at, progress: cleanSave(progress) });
+  return SAVE_CODE + btoa(unescape(encodeURIComponent(json)));
+}
+/* accepts a code, the JSON a code holds, or a plain save object; returns { progress, at } or null */
+function decodeSave(text) {
+  let v; const t = String(text || '').trim();
+  try { v = JSON.parse(t.startsWith(SAVE_CODE) ? decodeURIComponent(escape(atob(t.slice(SAVE_CODE.length).replace(/\s+/g, '')))) : t); } catch (e) { return null; }
+  const progress = v && v.game === 'GTAIM6' ? v.progress : v;
+  if (!progress || typeof progress !== 'object' || Array.isArray(progress)) return null;
+  if (!Number.isFinite(progress.money) || !Number.isFinite(progress.mission) || !Array.isArray(progress.ammo) || !Array.isArray(progress.owned)) return null;
+  return { progress: cleanSave(progress), at: v && v.at };
+}
+/* a one-line description of a save for the slot list */
+function describeSave(p, jobs) {
+  if (!p) return 'Empty';
+  return `Job ${Math.min((p.mission | 0) + 1, jobs)} of ${jobs} · $${(p.money | 0).toLocaleString('en-US')}`;
 }

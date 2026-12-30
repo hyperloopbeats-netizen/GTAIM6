@@ -914,9 +914,9 @@ const SHOPS = {
   paint: [['Respray and repair: clears heat', 200, () => { setWanted(0); clearCops(); const c = P.car; if (c) { c.hp = c.def.hp; if (c.type !== 'police') c.body.color.setHex(pick(PAINT)); } }]],
   clinic: [['Patch me up', 80, () => P.hp = 100]],
 };
-let shopKey = null, shopArmed = true;
+let shopArmed = true;
 function openShop(k, msg = '') {
-  shopKey = k; state = 'shop'; firing = false; if (document.pointerLockElement) document.exitPointerLock();
+  state = 'shop'; firing = false; if (document.pointerLockElement) document.exitPointerLock();
   $('shopname').textContent = PLACES[k].name; $('shopmsg').textContent = msg || `You have $${save.money.toLocaleString()}.`;
   const list = $('shoplist'); list.innerHTML = '';
   SHOPS[k].forEach(([label, cost, fn]) => { const b = document.createElement('button'); b.textContent = `${label}: $${cost}`; b.onclick = () => { if (save.money < cost) return openShop(k, 'Not enough cash for that.'); cash(-cost); fn(); persist(); Audio_.tone(990, .1, .2); openShop(k, `Done. $${save.money.toLocaleString()} left.`); }; list.appendChild(b); });
@@ -1557,9 +1557,6 @@ action = code => {
   _action(code);
 };
 addEventListener('keydown', e => { if (e.code === 'Tab' && state === 'play') e.preventDefault(); });
-if (false) for (const [label, code, left, top] of [['PHONE', 'KeyT', 10, 96], ['SWAP', 'Tab', 82, 96], ['X', 'KeyX', 154, 96], ['LOAD', 'KeyR', 10, 168], ['CAB JOB', 'KeyG', 82, 168]]) {
-  const b = document.createElement('button'); b.textContent = label; b.style.cssText = `left:calc(${left}px + env(safe-area-inset-left));top:${top}px;width:56px;height:56px;font-size:11px`; b.onclick = () => action(code); $('touch').appendChild(b);
-}
 let hudSig = '';
 const _updateHud = updateHud;
 updateHud = dt => {
@@ -1580,13 +1577,11 @@ updateHud = dt => {
   if (fare) $('obj').innerHTML = objSig = `<small>Cab fare</small>${fare.loaded ? 'Drop off your passenger · ' + Math.ceil(fare.t) + 's' : 'Pick up the passenger'}`;
 };
 
-/* ================= ambience: sea wash, rain, footsteps ================= */
-let ambT = 0, stepT = 0;
+/* ================= ambience: sea wash ================= */
+let ambT = 0;
 function ambience(dt) {
   if (state !== 'play') return;
   if ((ambT -= dt) <= 0) { ambT = .45; const sea = clamp((Math.abs(P.z) - HALF + 90) / 90, 0, 1); if (Math.random() < .03 && sea > .3 && !P.car) Audio_.tone(1700, .18, .05, 'triangle'); }
-  const moving = !P.car && P.y === 0 && (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || Math.hypot(stick.x, stick.y) > .2);
-  if (false && moving && (stepT -= dt) <= 0) { stepT = keys.ShiftLeft ? .24 : .38; Audio_.noise(.05, .09, 700); }
 }
 
 /* ================= per-frame glue ================= */
@@ -1605,7 +1600,6 @@ tick = rawDt => {
   }
   updateRain(rawDt);
 };
-const BOXZ = [1, 1, 1.5, 2, 2.2];
 
 /* feature modules (MODULES in build.py) are inserted here */
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';

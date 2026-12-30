@@ -214,7 +214,7 @@ const STALLS = [['Sunny Scoops', 'Ice cream', 8], ['Wave Rider', 'Board wax', 20
 const shopX = [];
 for (let x = -X1 + 24, n = 0; x < X1 - 20; x += 24) {
   if (Math.abs(x) < 20 || (x > WP.x0 - 10 && x < WP.x0 + 20) || Math.abs(x - 0) < 1) continue;
-  const [name, item, price] = STALLS[n % STALLS.length], c = [0xe8556a, 0x2fa3c0, 0xf2a134, 0x52a866, 0x8e5bd0][n % 5], z = EDGE - 2 + 6;
+  const [name, item, price] = STALLS[n % STALLS.length], c = [0xe8556a, 0x2fa3c0, 0xf2a134, 0x52a866, 0x8e5bd0][n % 5];
   const zz = EDGE - 1;
   block10(11, 3.4, .3, cm(c), x, 1.7, zz - 2.2, true); for (const e of [-1, 1]) block10(.3, 3.4, 4, cm(c), x + e * 5.4, 1.7, zz - .3, true);
   block10(9, 1.05, .8, white10, x, .52, zz + 1.2, true); block10(9.2, .1, 1, deckM, x, 1.1, zz + 1.2);
@@ -453,7 +453,7 @@ updatePlayer = dt => {
     P.x = q.x; P.z = q.z; P.y = Math.max(0, q.y - .7); P.yaw = Math.atan2(t.x, t.z); P.mesh.position.set(q.x, q.y - .9, q.z); P.mesh.rotation.order = 'YXZ'; P.mesh.rotation.set(-1.1, P.yaw, 0); camYaw += angDiff(P.yaw, camYaw) * Math.min(1, dt * 4);
     if (s.t >= 1) { P.slide = null; P.mesh.rotation.set(0, P.yaw, 0); Audio_.noise(.5, .3, 900); banner('Splash!', '', '#3fe0ff', 1.2); } return;
   }
-  const before = floorNo, was = P.y;
+  const before = floorNo;
   _updatePlayer10(dt);
   if (P.car) { floorNo = 0; return; }
   /* floors of your house */

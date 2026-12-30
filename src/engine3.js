@@ -411,7 +411,7 @@ const PARTNERS = {
   lucia: { name: 'Lucia', role: 'Partner', fee: 0, shirt: 0xe0245e, face: 21, img: portraitLucia, weapon: 2, dmg: 18, rate: .24, perk: 'Covers you, heals you and patches your ride' },
 };
 const ORDERS = { follow: 'Follow and defend', hold: 'Hold position', rush: 'Go on the attack' };
-let mate = null, say2T = 0;
+let mate = null;
 const level = id => Math.min(3, 1 + Math.floor((save.partners[id] || 0) / 100));
 function bond(n) { if (!mate) return; const id = mate.id, was = level(id); save.partners[id] = (save.partners[id] || 0) + n; if (level(id) > was) banner(PARTNERS[id].name + ' · level ' + level(id), PARTNERS[id].perk, '#3fe0c5', 2.5); }
 function spawnMate(id) {

@@ -316,7 +316,7 @@ const die = n => `<i class="die">${'⚀⚁⚂⚃⚄⚅'[n - 1]}</i>`;
 const cz_ = document.createElement('div'); cz_.id = 'casino'; cz_.hidden = true;
 cz_.innerHTML = '<div class="box"><h2 id="cztitle"></h2><p id="czrule"></p><div id="czstage"></div><div id="czchips"></div><p id="czmsg"></p><div id="czopts"></div><div id="czstake"></div><div class="foot"><button id="czleave">Leave the table</button></div></div>';
 document.body.appendChild(cz_);
-let stake = 10, czGame = null, czBusy = false, czHand = null, czT = null;
+let stake = 10, czBusy = false, czHand = null, czT = null;
 const CZ = id => $(id);
 function closeCasino() { if (czHand) { czHand = null; } czBusy = false; clearTimeout(czT); clearInterval(czT); cz_.hidden = true; state = 'play'; }
 CZ('czleave').onclick = closeCasino;
@@ -442,7 +442,7 @@ const GAMES = {
 };
 function openCasino(id) {
   if (state !== 'play') return;
-  const [name, rule, setup] = GAMES[id]; czGame = id; czHand = null; czBusy = false; state = 'phone'; firing = false; if (document.pointerLockElement) document.exitPointerLock();
+  const [name, rule, setup] = GAMES[id]; czHand = null; czBusy = false; state = 'phone'; firing = false; if (document.pointerLockElement) document.exitPointerLock();
   CZ('czchips').innerHTML = ''; CZ('cztitle').textContent = name; CZ('czrule').textContent = rule; msg(''); drawStake(); setup(); cz_.hidden = false;
 }
 const casinoFx = { wheels: [], dice: [], cardsMoving: [], screens: [] };

@@ -489,7 +489,7 @@ const fade = () => { state = 'play'; hurtFx = 0; Audio_.tone(523, .2, .2); Audio
   /* pool deck */
   const px = x1 + 28;
   flat(40, 60, mat(0xe8dcc4, { roughness: .6 }), px, .05, 100);
-  const pool_ = flat(20, 34, mat(0x21b6d8, { roughness: .04, metalness: .55, normalMap: seaN, emissive: 0x0a4a5a }), px, .11, 100);
+  flat(20, 34, mat(0x21b6d8, { roughness: .04, metalness: .55, normalMap: seaN, emissive: 0x0a4a5a }), px, .11, 100);
   for (const s of [-1, 1]) { box(.6, .3, 35, wall, px + s * 10.3, .15, 100, scene); box(21, .3, .6, wall, px, .15, 100 + s * 17.3, scene); }
   for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { box(1.2, .4, 3, cm([0xff5d8f, 0x3fe0c5, 0xffb347][i % 3]), px + s * 15, .4, 82 + i * 7, scene); if (!(i % 2)) { box(.1, 2.6, .1, chromeM, px + s * 17, 1.3, 82 + i * 7, scene); const u = new T.Mesh(new T.ConeGeometry(2, .7, 10), cm(0xf4f1e8)); u.position.set(px + s * 17, 2.8, 82 + i * 7); scene.add(u); } }
   makeGroup({ name: 'Pool party', size: 6, dance: true, at: [px, 124], look: () => ({ temper: Math.random() * .8 }) });

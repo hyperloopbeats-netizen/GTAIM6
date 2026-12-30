@@ -48,6 +48,7 @@ MODULES = [
     ('modules/gpu-recovery.js', ''),
     ('modules/controls.js', ''),
     ('modules/key-hints.js', ''),
+    ('modules/controls-card.js', ''),
     ('modules/shop-stats.js', ''),
     ('modules/mixer.js', ''),
     ('modules/haptics.js', ''),

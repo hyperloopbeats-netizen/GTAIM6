@@ -30,3 +30,10 @@ function governScale(g, avg, min = .65) {
   else if (avg < fastMs) g.scale = Math.min(1, g.scale + .04);
   return g.scale;
 }
+/* a first guess at what the device can do, before any frame has been measured; the governors adjust from there.
+   cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory in GB (Chrome and Edge only) */
+function deviceTier({ cores, memory, touch }) {
+  if ((cores && cores <= 4) || (memory && memory <= 3)) return 'low';
+  if (!touch && cores >= 8 && (!memory || memory >= 8)) return 'high';
+  return 'mid';
+}

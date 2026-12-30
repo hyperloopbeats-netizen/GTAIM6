@@ -638,7 +638,7 @@ function setQuality(level) {
   const size = level ? (TOUCH ? 1536 : 2048) : 1024;
   if (size !== shadowSize) { shadowSize = size; sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; renderer.shadowMap.needsUpdate = true; }
 }
-setQuality(save.quality === 'smooth' ? 0 : 1);
+setQuality(save.quality === 'smooth' || (save.quality !== 'high' && DEVICE === 'low') ? 0 : 1);
 let lagFor = 0;
 daemon('quality', 1, () => { if (save.quality === 'high' || save.quality === 'smooth') return; lagFor = gov.fps < 27 ? lagFor + 1 : gov.fps > 50 ? lagFor - 1 : lagFor; lagFor = clamp(lagFor, -8, 8); if (lagFor >= 6) setQuality(0); else if (lagFor <= -8) setQuality(1); });
 const moonCol = new T.Color(0x9ab4ff);

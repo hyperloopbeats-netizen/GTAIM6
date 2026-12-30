@@ -475,7 +475,7 @@ void main(){
   gl_FragColor.rgb=mix(o,n,amount);
 }` }));
 fxQuad.frustumCulled = false; fxScene.add(fxQuad);
-const gov = { scale: 1, t: 0, n: 0, last: 0, fps: 60, calls: 0 };
+const gov = { scale: DEVICE === 'low' ? .8 : 1, t: 0, n: 0, last: 0, fps: 60, calls: 0 };
 let fxRT = null; const fxSize = new T.Vector2();
 const FX_TARGET = { type: TARGET_TYPE, samples: renderer.capabilities.isWebGL2 ? (TOUCH ? 2 : 4) : 0 };
 const fpsEl = document.createElement('div'); fpsEl.id = 'fps'; document.body.appendChild(fpsEl);

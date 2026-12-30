@@ -39,3 +39,12 @@ test('a GPU that is slow even at the cap still drops resolution', () => {
   const g = run(device(60, 33.3));
   assert.ok(g.scale < 1, `scale ${g.scale}`);
 });
+
+const { deviceTier } = load('timing.js', ['deviceTier']);
+test('the device tier comes from cores and memory', () => {
+  assert.equal(deviceTier({ cores: 4, memory: 4, touch: true }), 'low');   // a budget phone
+  assert.equal(deviceTier({ cores: 8, memory: 2, touch: true }), 'low');   // many slow cores, little memory
+  assert.equal(deviceTier({ cores: 8, memory: undefined, touch: true }), 'mid');   // an iPhone reports no memory
+  assert.equal(deviceTier({ cores: 12, memory: 8, touch: false }), 'high');
+  assert.equal(deviceTier({ cores: undefined, memory: undefined, touch: false }), 'mid');
+});

@@ -4350,6 +4350,13 @@ function governScale(g, avg, min = .65) {
   else if (avg < fastMs) g.scale = Math.min(1, g.scale + .04);
   return g.scale;
 }
+/* a first guess at what the device can do, before any frame has been measured; the governors adjust from there.
+   cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory in GB (Chrome and Edge only) */
+function deviceTier({ cores, memory, touch }) {
+  if ((cores && cores <= 4) || (memory && memory <= 3)) return 'low';
+  if (!touch && cores >= 8 && (!memory || memory >= 8)) return 'high';
+  return 'mid';
+}
 /* =================================================================
    KEYS: what to call a key on the player's own keyboard.
    The game reads keys by position (e.code, so WASD stays WASD on any
@@ -4461,7 +4468,9 @@ const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: false, powe
 const CONTROLS_KEY = 'saltline-controls';
 const CONTROLS = (() => { try { return ['touch', 'mouse'].includes(localStorage.getItem(CONTROLS_KEY)) ? localStorage.getItem(CONTROLS_KEY) : 'auto'; } catch (e) { return 'auto'; } })();
 const TOUCH = CONTROLS === 'touch' || (CONTROLS === 'auto' && matchMedia('(pointer: coarse)').matches);
-renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.25 : 1.6));
+/* a first guess from the CPU and memory; the frame-rate governors take over once the game runs */
+const DEVICE = deviceTier({ cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, touch: TOUCH });
+renderer.setPixelRatio(Math.min(devicePixelRatio, DEVICE === 'low' ? 1 : TOUCH ? 1.25 : 1.6));
 /* half-float render targets need a colour-buffer extension that some older phones lack; they get 8-bit colour instead */
 const TARGET_TYPE = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')) ? T.HalfFloatType : T.UnsignedByteType;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -9280,7 +9289,7 @@ void main(){
   gl_FragColor.rgb=mix(o,n,amount);
 }` }));
 fxQuad.frustumCulled = false; fxScene.add(fxQuad);
-const gov = { scale: 1, t: 0, n: 0, last: 0, fps: 60, calls: 0 };
+const gov = { scale: DEVICE === 'low' ? .8 : 1, t: 0, n: 0, last: 0, fps: 60, calls: 0 };
 let fxRT = null; const fxSize = new T.Vector2();
 const FX_TARGET = { type: TARGET_TYPE, samples: renderer.capabilities.isWebGL2 ? (TOUCH ? 2 : 4) : 0 };
 const fpsEl = document.createElement('div'); fpsEl.id = 'fps'; document.body.appendChild(fpsEl);
@@ -10495,7 +10504,7 @@ function setQuality(level) {
   const size = level ? (TOUCH ? 1536 : 2048) : 1024;
   if (size !== shadowSize) { shadowSize = size; sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; renderer.shadowMap.needsUpdate = true; }
 }
-setQuality(save.quality === 'smooth' ? 0 : 1);
+setQuality(save.quality === 'smooth' || (save.quality !== 'high' && DEVICE === 'low') ? 0 : 1);
 let lagFor = 0;
 daemon('quality', 1, () => { if (save.quality === 'high' || save.quality === 'smooth') return; lagFor = gov.fps < 27 ? lagFor + 1 : gov.fps > 50 ? lagFor - 1 : lagFor; lagFor = clamp(lagFor, -8, 8); if (lagFor >= 6) setQuality(0); else if (lagFor <= -8) setQuality(1); });
 const moonCol = new T.Color(0x9ab4ff);

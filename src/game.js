@@ -21,7 +21,9 @@ const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: false, powe
 const CONTROLS_KEY = 'saltline-controls';
 const CONTROLS = (() => { try { return ['touch', 'mouse'].includes(localStorage.getItem(CONTROLS_KEY)) ? localStorage.getItem(CONTROLS_KEY) : 'auto'; } catch (e) { return 'auto'; } })();
 const TOUCH = CONTROLS === 'touch' || (CONTROLS === 'auto' && matchMedia('(pointer: coarse)').matches);
-renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.25 : 1.6));
+/* a first guess from the CPU and memory; the frame-rate governors take over once the game runs */
+const DEVICE = deviceTier({ cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, touch: TOUCH });
+renderer.setPixelRatio(Math.min(devicePixelRatio, DEVICE === 'low' ? 1 : TOUCH ? 1.25 : 1.6));
 /* half-float render targets need a colour-buffer extension that some older phones lack; they get 8-bit colour instead */
 const TARGET_TYPE = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')) ? T.HalfFloatType : T.UnsignedByteType;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;

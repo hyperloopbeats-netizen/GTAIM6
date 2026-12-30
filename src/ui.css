@@ -30,3 +30,5 @@
 .ctrlcard span{margin-left:6px}
 .ctrlcard kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid #ffffff40;border-bottom-width:2px;border-radius:5px;background:#0d0f16cc;font:700 12px var(--fl);letter-spacing:.04em;text-align:center;color:var(--bone)}
 #pm .ctrlcard{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+/* ===== mute button on the touch HUD ===== */
+#touch #mutebtn{right:calc(14px + env(safe-area-inset-right));top:calc(150px + env(safe-area-inset-top));width:64px;height:30px;border-radius:10px;font-size:11px;letter-spacing:.06em}

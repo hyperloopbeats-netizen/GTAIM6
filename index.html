@@ -4854,7 +4854,7 @@ const WEAPONS = [
 const SAVE_KEY = 'saltline-city-v1';
 /* settings the player chose: stored apart from progress (key saltline-city-v1-settings), so a new game,
    a damaged save or an imported one leaves them alone. Older saves hold them inside; they move out on the next save */
-const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music'];
+const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger'];
 const settingsOf = obj => splitSave(obj, SETTING_KEYS).settings, progressOf = obj => splitSave(obj, SETTING_KEYS).progress;
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
 const STORE = safeStorage(() => window.localStorage), saves = makeSaveStore(STORE, SAVE_KEY);
@@ -10494,6 +10494,36 @@ const hooks11 = ({ fight, knockDown, getUp, openCasino, GAMES, wake, wakeAround,
 for (const t of trains) for (const g of t.cars) fold(g, 0);
 for (const u of halls) fold(u.lid, 0);
 fold(upper, 0); fold(homeTop, 0); fold(scene, 160);
+/* ================================================================================
+   DIALOG: a question with buttons, answered by click, tap, Enter or Escape
+   ================================================================================ */
+const dialog = (() => {
+  const box = document.createElement('div'); box.id = 'ask'; box.hidden = true;
+  box.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="askT"><h3 id="askT"></h3><p></p><div class="row"></div></div>';
+  $('app').appendChild(box);
+  let done = null;
+  function close(v) { if (!done) return; box.hidden = true; const d = done; done = null; d(v); }
+  /* while it is open the game sees no keys; Escape cancels */
+  addEventListener('keydown', e => { if (!done) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); close(null); } }, true);
+  addEventListener('keyup', e => { if (done) e.stopImmediatePropagation(); }, true);
+  box.addEventListener('pointerdown', e => { if (e.target === box) close(null); });
+  return {
+    get open() { return !!done; },
+    /* buttons: [[label, value, style]], style is 'main' or 'danger'; resolves to the value, or null if dismissed */
+    ask(title, text, buttons) {
+      close(null); if (document.pointerLockElement) document.exitPointerLock();
+      box.querySelector('h3').textContent = title; box.querySelector('p').innerHTML = text;
+      const row = box.querySelector('.row'); row.innerHTML = '';
+      for (const [label, value, style] of buttons) { const b = document.createElement('button'); b.textContent = label; if (style) b.className = style; b.onclick = () => close(value); row.appendChild(b); }
+      box.hidden = false; (row.querySelector('.main,.danger') || row.lastChild).focus();
+      return new Promise(r => done = r);
+    },
+  };
+})();
+/* yes or no; true only when the player picks the yes button */
+const confirmBox = (title, text, yes, no = 'Cancel', style = 'main') => dialog.ask(title, text, [[no, false], [yes, true, style]]).then(v => v === true);
+/* a button on the Settings tab of the pause screen: label() is shown, fn() runs on click, then the game saves */
+const settingBtn = (label, fn) => { const b = menuBtn(label, fn); parked.appendChild(b); return b; };
 /* =================================================================
    ENGINE 12: solid traffic, carjacking, tills, five guns with blood
    and recoil, recorded-feel sound, two-floor buildings, a private
@@ -11483,12 +11513,16 @@ function feed13(n, name) {
   save.food = clamp(save.food + n, 0, 100); eating = 2.6; hungerSaid = 0; persist(); SFX.munch();
   if (name) banner(name, 'Hunger ' + Math.round(save.food) + '%', '#8ff0a4', 1.8);
 }
+settingBtn(() => 'Hunger: ' + (save.hunger === 'off' ? 'off' : 'on'), () => { save.hunger = save.hunger === 'off' ? 'on' : 'off'; });
 SFX.munch = () => { for (let k = 0; k < 4; k++) setTimeout(() => Audio_.noise(.07, .14, 1300), k * 260); };
 const foodBar = $('food');
 function updateHunger(dt) {
   if (state !== 'play') { eating = 0; return; }
   if (!Number.isFinite(save.food)) save.food = 80;
-  save.food = clamp(save.food - dt * (move.tired ? .3 : .17), 0, 100);
+  if (foodBar) foodBar.parentNode.style.display = save.hunger === 'off' ? 'none' : '';
+  if (save.hunger === 'off') { save.food = Math.max(save.food, 60); return; }
+  /* full to empty takes about 20 minutes (12 when tired); it stops at home and inside buildings */
+  if (!inHouse() && !INNER.on) save.food = clamp(save.food - dt * (move.tired ? .15 : .085), 0, 100);
   if ((foodT += dt) > 10) { foodT = 0; persist(); }
   if (foodBar) { foodBar.style.width = save.food + '%'; foodBar.style.background = save.food < 25 ? '#ff6a4a' : '#8ff0a4'; }
   if (save.food < 25 && hungerSaid < 1) { hungerSaid = 1; banner('Hungry', 'Find a food stall, cafe or your fridge', '#ffb347', 3); }
@@ -11567,36 +11601,6 @@ tick = dt => {
   updateRags(dt); updateParked(); updateCitizens(dt); updateOccupants(); updateCasino13(dt); updateStalls(); updateHunger(dt); updateLod(dt);
 };
 const hooks13 = ({ rags, citizens, parkedCars, stalls, casino13, occupants, feed: feed13, fixtureAt, hurtMe: n => hurt(n), killPed: (p, b) => killPed(p, b), stateNow: () => state, match13: () => match });
-/* ================================================================================
-   DIALOG: a question with buttons, answered by click, tap, Enter or Escape
-   ================================================================================ */
-const dialog = (() => {
-  const box = document.createElement('div'); box.id = 'ask'; box.hidden = true;
-  box.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="askT"><h3 id="askT"></h3><p></p><div class="row"></div></div>';
-  $('app').appendChild(box);
-  let done = null;
-  function close(v) { if (!done) return; box.hidden = true; const d = done; done = null; d(v); }
-  /* while it is open the game sees no keys; Escape cancels */
-  addEventListener('keydown', e => { if (!done) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); close(null); } }, true);
-  addEventListener('keyup', e => { if (done) e.stopImmediatePropagation(); }, true);
-  box.addEventListener('pointerdown', e => { if (e.target === box) close(null); });
-  return {
-    get open() { return !!done; },
-    /* buttons: [[label, value, style]], style is 'main' or 'danger'; resolves to the value, or null if dismissed */
-    ask(title, text, buttons) {
-      close(null); if (document.pointerLockElement) document.exitPointerLock();
-      box.querySelector('h3').textContent = title; box.querySelector('p').innerHTML = text;
-      const row = box.querySelector('.row'); row.innerHTML = '';
-      for (const [label, value, style] of buttons) { const b = document.createElement('button'); b.textContent = label; if (style) b.className = style; b.onclick = () => close(value); row.appendChild(b); }
-      box.hidden = false; (row.querySelector('.main,.danger') || row.lastChild).focus();
-      return new Promise(r => done = r);
-    },
-  };
-})();
-/* yes or no; true only when the player picks the yes button */
-const confirmBox = (title, text, yes, no = 'Cancel', style = 'main') => dialog.ask(title, text, [[no, false], [yes, true, style]]).then(v => v === true);
-/* a button on the Settings tab of the pause screen: label() is shown, fn() runs on click, then the game saves */
-const settingBtn = (label, fn) => { const b = menuBtn(label, fn); parked.appendChild(b); return b; };
 /* ================================================================================
    VEHICLE STEPS: a fast vehicle moves in pieces under a metre, so it hits thin props,
    people and other cars instead of passing through them between two frames

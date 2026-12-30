@@ -347,12 +347,16 @@ function feed13(n, name) {
   save.food = clamp(save.food + n, 0, 100); eating = 2.6; hungerSaid = 0; persist(); SFX.munch();
   if (name) banner(name, 'Hunger ' + Math.round(save.food) + '%', '#8ff0a4', 1.8);
 }
+settingBtn(() => 'Hunger: ' + (save.hunger === 'off' ? 'off' : 'on'), () => { save.hunger = save.hunger === 'off' ? 'on' : 'off'; });
 SFX.munch = () => { for (let k = 0; k < 4; k++) setTimeout(() => Audio_.noise(.07, .14, 1300), k * 260); };
 const foodBar = $('food');
 function updateHunger(dt) {
   if (state !== 'play') { eating = 0; return; }
   if (!Number.isFinite(save.food)) save.food = 80;
-  save.food = clamp(save.food - dt * (move.tired ? .3 : .17), 0, 100);
+  if (foodBar) foodBar.parentNode.style.display = save.hunger === 'off' ? 'none' : '';
+  if (save.hunger === 'off') { save.food = Math.max(save.food, 60); return; }
+  /* full to empty takes about 20 minutes (12 when tired); it stops at home and inside buildings */
+  if (!inHouse() && !INNER.on) save.food = clamp(save.food - dt * (move.tired ? .15 : .085), 0, 100);
   if ((foodT += dt) > 10) { foodT = 0; persist(); }
   if (foodBar) { foodBar.style.width = save.food + '%'; foodBar.style.background = save.food < 25 ? '#ff6a4a' : '#8ff0a4'; }
   if (save.food < 25 && hungerSaid < 1) { hungerSaid = 1; banner('Hungry', 'Find a food stall, cafe or your fridge', '#ffb347', 3); }

@@ -38,9 +38,9 @@ MODULES = [
     'engine9.js',     # towers, casino, posters, crowd, music, camera, finishing pass, frame budget
     'engine10.js',    # home, the hills, the west side, the long beach
     'engine11.js',    # indoors, radio, solid people, street fights, quality settings
+    'modules/dialog.js',  # dialogs and settingBtn(); after engine11, which builds the Settings tab
     'engine12.js',    # solid traffic, carjacking, tills, more guns
     'engine13.js',    # falls, residents, gardens, casino tables, fixtures, hunger
-    'modules/dialog.js',
     'modules/vehicle-steps.js',
     'modules/gpu-recovery.js',
     'modules/controls.js',

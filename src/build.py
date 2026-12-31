@@ -48,6 +48,7 @@ MODULES = [
     ('engine14.js', 'Homes, lots and garages'),           # residence, parking lots, body shops, stadium gates, routed citizens, car and bike detail
     ('engine15.js', 'Birds and street life'),             # drying puddles, full-detail traffic, Lucia, gun panic, birds and street items, home together
     ('modules/vehicle-steps.js', ''),
+    ('modules/car-lights.js', ''),
     ('modules/gpu-recovery.js', ''),
     ('modules/controls.js', ''),
     ('modules/key-hints.js', ''),

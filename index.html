@@ -425,6 +425,124 @@ body.win #ctx{display:none}
 #photo .row{margin:0;justify-content:center;pointer-events:auto}
 #photo button{border-radius:10px;min-height:40px;padding:0 14px;font-size:14px;letter-spacing:.06em}
 #pm .item.dim{opacity:.55}
+/* ===== HUD cards (after the reference): rounded dark glass, coloured labels ===== */
+#app{--card:linear-gradient(165deg,#ffffff17,#ffffff05 40%,#0000),#0b0f17d9;--cardEdge:#ffffff1f;--orange:#ffb020}
+#app .hud .glass,#app #hudRight .glass{background:var(--card);border-color:var(--cardEdge);border-radius:14px}
+
+/* minimap ring with north marker and distance */
+#mapCol{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+#mapBox{position:relative;flex:none}
+#app #mapBox #map{position:static!important;display:block;margin:0!important;inset:auto!important;border:3px solid #0b0f17;box-shadow:0 0 0 1px #ffffff3a,0 6px 18px #0009;border-radius:50%}
+#mapN{position:absolute;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;background:#0b0f17;border:1px solid #ffffff40;color:#fff;font:800 10px/17px var(--fl);text-align:center;text-shadow:none}
+#mapDist{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:2px 8px!important;border-radius:999px!important;font:700 10px/1.3 var(--fl);letter-spacing:.04em;color:#fff;white-space:nowrap}
+#where{display:flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px!important;font:700 11px/1.2 var(--fl);letter-spacing:.06em;text-transform:uppercase;color:#fff;white-space:nowrap;max-width:200px;overflow:hidden}
+#where .ico{width:12px;height:12px;flex:none}
+#where b{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.hud .ico,#gunTile .fist{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* mission card */
+#app #obj{border-left:0!important;border-radius:14px;padding:7px 12px!important;color:#fff}
+#app #obj small{display:flex;align-items:center;gap:6px;color:var(--orange);font:800 12px/1.3 var(--fl);letter-spacing:.06em;text-transform:uppercase;opacity:1}
+#app #obj small::before{content:'';width:8px;height:8px;background:var(--orange);transform:rotate(45deg);flex:none}
+#app #obj em{font-style:normal;color:var(--orange)}
+
+/* stats with icons */
+#app #bars.cards{padding:7px 10px;display:flex;flex-direction:column;gap:4px}
+#app #bars .stat{display:flex;align-items:center;gap:8px;height:14px}
+#app #bars .stat>span{display:flex;align-items:center;gap:5px;width:70px;flex:none;color:var(--c);font:700 9.5px var(--fl);letter-spacing:.06em;opacity:1}
+#app #bars .stat .ico{width:11px;height:11px;fill:var(--c);stroke:var(--c)}
+#app #bars .stat .bar{flex:1;height:5px;margin:0;border-radius:3px;overflow:hidden;background:#ffffff1c}
+#app #bars .stat .bar i{border-radius:3px}
+
+/* partner card */
+#app #mate{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:6px 10px}
+#app #mate b{font:800 11px var(--fl);letter-spacing:.05em;text-transform:uppercase;color:#fff}
+#app #mate span{display:inline-block;padding:2px 8px;border-radius:7px;background:#1f8a4a40;border:1px solid #3fd07a55;color:#5fe08f;font:700 9.5px var(--fl);letter-spacing:.06em;text-transform:uppercase}
+#app #mate u{display:block;width:100%;height:3px;margin-top:1px}
+
+/* money, time and weapon card */
+#app #tr{padding:9px 12px!important;text-align:right}
+#app #money{font:800 26px/1 var(--fd);color:#6ff0a0}
+#app #clock{font:500 13px/1.4 var(--fl);color:#d9dde6;letter-spacing:.02em;text-transform:none}
+#wpnRow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:7px;padding-top:7px;border-top:1px solid #ffffff22}
+#app #wpn{font:800 12px/1.2 var(--fl);letter-spacing:.06em;text-transform:uppercase;color:#fff;display:block;margin:0}
+#gunTile{position:relative;width:38px;height:32px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff22;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+#app #gunTile #gunicon{display:block!important;max-width:34px;max-height:26px;height:auto}
+#gunTile .fist{display:none;width:22px;height:22px;color:#f5c08a}
+#gunTile.bare .fist{display:block}#gunTile.bare #gunicon{display:none!important}
+
+/* drive panel: speed | car health | gear */
+#drive{display:flex;align-items:center;gap:6px;padding:5px 7px!important;pointer-events:none}
+#app #drive #speed{position:static;transform:none;display:flex;flex-direction:column;align-items:center;padding:0 4px;font:800 24px/1 var(--fd);color:#fff;text-align:center;background:none;border:0;box-shadow:none}
+#app #drive #speed small{display:block;font:600 8.5px/1.4 var(--fl);letter-spacing:.08em;color:#c9cfda}
+#carHp{display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 6px;border-left:1px solid #ffffff1f;border-right:1px solid #ffffff1f}
+#carHp small{font:800 9.5px/1.2 var(--fl);color:var(--c,#5fe08f)}
+#app #drive #dmg{position:static;width:22px;height:32px;padding:0;margin:0;border:0;background:none;box-shadow:none;filter:none}
+#gear{min-width:26px;height:26px;padding:0 4px;border-radius:7px;background:#ffffff14;border:1px solid #ffffff2a;font:800 14px/26px var(--fl);color:#fff;text-align:center}
+#gear.alt{font-size:9px}
+
+/* desktop placement */
+#app:not(.istouch) #mapCol{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));flex-direction:column-reverse}
+#app:not(.istouch) #bars{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 220px);width:200px}
+#app:not(.istouch) #drive{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));padding:8px 12px!important}
+#app:not(.istouch) #drive #speed{font-size:40px}
+#app:not(.istouch) #drive #dmg{width:32px;height:46px}
+
+/* ---- touch: portrait ---- */
+#app.istouch{--k:min(44px,11vw,6.2vh);--kb:calc(var(--k)*1.42);--g:7px;--stk:min(100px,25vw)}
+#app.istouch #mapCol{position:static}
+#app.istouch #map{width:min(108px,27vw,15vh);height:min(108px,27vw,15vh)}
+#app.istouch #topRow{display:block}
+#app.istouch #obj{max-width:min(320px,calc(100% - var(--r) - 24px))}
+#app.istouch #statRow{max-width:calc(100% - var(--r) - 24px)}
+#app.istouch #bars{width:auto;min-width:142px}
+#app.istouch #hudRight{position:absolute;right:var(--sr);top:var(--st);display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#app.istouch #hudRight #tr{position:static;min-width:118px;pointer-events:auto}
+#app.istouch #hudCtl{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#app.istouch #hudRight #rail{position:static;inset:auto;transform:none;flex-direction:column;padding:5px;gap:3px;border-radius:16px}
+#app.istouch #hudRight #rail .gb{background:none;border-color:transparent;box-shadow:none;width:var(--r);height:var(--r);font-size:8.5px;color:#e8ebf1}
+#app.istouch #hudRight .gb.pauseBtn{width:30px;height:28px;border-radius:9px;flex:none}
+#app.istouch #hudRight .gb.pauseBtn span{display:none}
+#app.istouch #hudRight .gb.pauseBtn svg{width:55%;height:55%}
+#app.istouch #hudRight #more{position:absolute;top:auto;bottom:0;right:calc(var(--r) + 22px);transform:none}
+
+/* action buttons, after the reference: FOCUS / BRAKE FIRE / CAR HORN / GUN AIM LOAD */
+#app.istouch #pad{grid-template-columns:repeat(6,calc((var(--k) - var(--g))/2));grid-template-rows:var(--k) var(--k) var(--kb) var(--k);grid-template-areas:'. . . . focus focus' '. . jump jump fire fire' 'car car car alt alt alt' 'gun gun aim aim reload reload';gap:var(--g);padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+#app.istouch #pad button.gb,#app.istouch #pad button.gb.fire{border-radius:13px;font-size:7.5px;letter-spacing:.05em;color:#eef1f6;background:var(--card);border-color:var(--cardEdge);pointer-events:auto}
+#app.istouch #pad button.gb.car,#app.istouch #pad .gb[style*="car"],#app.istouch #pad .gb[style*="alt"]{border-radius:17px;font-size:9px}
+#app.istouch #pad .gb svg,#app.istouch #pad .gb.fire svg{width:46%;height:42%}
+#app.istouch #deck{align-items:flex-end}
+#app.istouch #stick{width:var(--stk);height:var(--stk)}
+#app.istouch #drive{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));pointer-events:none}
+#app.istouch #hudInfo{left:var(--sl);right:calc(var(--sr) + var(--k)*3 + 24px);bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--stk) + 14px);align-items:flex-start}
+
+/* ---- touch: landscape ---- */
+@media (orientation:landscape){
+#app.istouch{--k:min(40px,10.5vh);--stk:min(92px,26vh)}
+#app.istouch #map{width:min(92px,24vh);height:min(92px,24vh)}
+#app.istouch #hudRight{flex-direction:row;align-items:flex-start}
+#app.istouch #hudCtl{flex-direction:row;align-items:flex-start;order:-1}
+#app.istouch #hudRight #rail{flex-direction:row}
+#app.istouch #hudRight #more{top:calc(100% + 8px);bottom:auto;right:0;flex-direction:row}
+#app.istouch #hudRight #tr{position:static}
+#app.istouch #hudInfo{left:calc(var(--sl) + var(--stk) + 12px);right:calc(var(--sr) + var(--k)*3 + 30px);bottom:calc(var(--sb) + 52px)}
+#app.istouch #drive{bottom:var(--sb)}
+}
+#app.istouch #ctlTop{display:flex;gap:6px;align-items:center}
+#app.istouch #hudRight #mutebtn{position:static;inset:auto;width:auto;min-width:30px;height:28px;padding:0 8px;border-radius:9px;font:700 9px var(--fl);letter-spacing:.06em;pointer-events:auto;background:var(--card);border-color:var(--cardEdge)}
+
+/* VFX panel */
+#vfx{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:#05060acc}
+#vfx[hidden]{display:none}
+#vfx .card{width:min(480px,100%);background:#121724f5;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 18px 60px #000a}
+#vfx h3{margin:0 0 12px;font:700 28px/1.05 var(--fp);text-transform:uppercase;color:var(--bone)}
+#vfx .vrow{margin:0 0 12px}
+#vfx .vrow b{display:block;margin:0 0 6px;font:700 12px var(--fl);letter-spacing:.1em;text-transform:uppercase;color:#c9cfda}
+#vfx .seg{display:flex;gap:6px;flex-wrap:wrap}
+#vfx .seg button{flex:1;min-width:52px;padding:9px 6px;border-radius:10px;font:700 13px var(--fl);letter-spacing:.04em;color:#e8ebf1}
+#vfx .seg button.on{border-color:var(--teal,#3fe0c5);color:#fff;box-shadow:0 0 0 1px var(--teal,#3fe0c5),inset 0 0 12px #3fe0c544}
+#vfx p{margin:4px 0 14px;font-size:14px;line-height:1.35;color:#d6dbe4}
+#vfx .row{justify-content:flex-end;margin:0}
 </style>
 </head>
 <body>
@@ -5002,7 +5120,7 @@ const WEAPONS = [
 const SAVE_KEY = 'saltline-city-v1';
 /* settings the player chose: stored apart from progress (key saltline-city-v1-settings), so a new game,
    a damaged save or an imported one leaves them alone. Older saves hold them inside; they move out on the next save */
-const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate', 'vol', 'keys', 'lookSens', 'invertY', 'subs', 'shake'];
+const SETTING_KEYS = ['gfx', 'gfxV', 'noir', 'blur', 'fps', 'radioFx', 'time', 'quality', 'music', 'hunger', 'vibrate', 'vol', 'keys', 'lookSens', 'invertY', 'subs', 'shake', 'vfxFps', 'vfxQ'];
 const settingsOf = obj => splitSave(obj, SETTING_KEYS).settings, progressOf = obj => splitSave(obj, SETTING_KEYS).progress;
 const fresh = () => ({ money: 40, mission: 0, ammo: [0, 36, 0, 0], owned: [true, true, false, false] });
 const STORE = safeStorage(() => window.localStorage);
@@ -12989,6 +13107,189 @@ driveCar = (c, dt, throttle, steer, hb) => {
   const n = c.def.air ? 1 : substeps(Math.hypot(c.vx, c.vz) * dt);
   for (let i = 0; i < n; i++) _driveWhole(c, dt / n, throttle, steer, hb);
 };
+/* ---------- car lights: dim lenses by day, headlights and tail lights at night, bright brake and reverse lights ---------- */
+{
+  /* the lamp lenses are split into a front and a rear mesh, so each end can be lit on its own */
+  const LENS = { off: .42, run: .72, on: 1.25 };
+  const lens = k => new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, color: new T.Color(k, k, k) });
+  const FM = { off: lens(LENS.off), on: lens(LENS.on), dead: lens(.18) }, RM = { off: lens(LENS.off), run: lens(LENS.run), on: lens(LENS.on), dead: lens(.18) };
+  const halves = new Map();
+  const split = geo => {
+    if (halves.has(geo)) return halves.get(geo);
+    const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position.array, col = g.attributes.color && g.attributes.color.array;
+    const out = [[[], []], [[], []]];
+    for (let t = 0; t < p.length; t += 9) {
+      const side = p[t + 2] + p[t + 5] + p[t + 8] > 0 ? 0 : 1;
+      for (let v = 0; v < 9; v++) { out[side][0].push(p[t + v]); out[side][1].push(col ? col[t + v] : 1); }
+    }
+    const make = ([pos, c]) => { const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.setAttribute('color', new T.Float32BufferAttribute(c, 3)); b.computeVertexNormals(); b.computeBoundingSphere(); return b; };
+    const r = [make(out[0]), make(out[1])]; halves.set(geo, r); return r;
+  };
+  /* extra glow: brake lights are bigger and brighter than the night tail lights, reverse lights are white */
+  const pts = (color, size, op) => new T.PointsMaterial({ map: blobTex, color, size, transparent: true, opacity: op, depthWrite: false, blending: T.AdditiveBlending });
+  const brakeM = pts(0xff1a1a, 1.9, 1), backM = pts(0xf4f6ff, 1.2, .9);
+  glowWM.size = 2.1; glowWM.opacity = .95; glowRM.size = 1.15; glowRM.opacity = .7;
+  function fit(c) {
+    const d = c.d14; if (!d || d.lit) return;
+    const lamp = d.g.children.find(o => o.material === lampsM); if (!lamp) return;
+    const [front, rear] = split(lamp.geometry);
+    lamp.geometry = front; lamp.material = FM.off;
+    const back = new T.Mesh(rear, RM.off); d.g.add(back);
+    const brake = new T.Points(d.gr.geometry, brakeM), rev = new T.Points(d.gr.geometry, backM);
+    brake.visible = rev.visible = false; rev.scale.set(.55, 1, 1); c.mesh.add(brake, rev);
+    d.lit = { front: lamp, back, brake, rev };
+  }
+  const _makeCarL = makeCar;
+  makeCar = (...a) => { const c = _makeCarL(...a); fit(c); return c; };
+  for (const c of cars) fit(c);
+
+  /* the car you drive throws real light ahead at night */
+  const beam = new T.SpotLight(0xfff1d6, 0, 46, .62, .55, 1.4), aim = new T.Object3D();
+  beam.target = aim; scene.add(beam, aim);
+  const ahead = new T.Vector3();
+  function updateLights() {
+    const dark = darkness(), night = dark > .3 || (weather.rain > .6 && dark > .1);
+    lit15.color.setScalar(night ? 1.15 : .5);
+    for (const c of cars) {
+      const d = c.d14, L = d && d.lit; if (!L) continue;
+      const on = !!c.driver && !c.dead, dm = c.dm, fOk = !(dm && dm.f > .3), bOk = !(dm && dm.b > .3), v = speedOf(c);
+      const braking = on && bOk && !!c.braking, reverse = on && bOk && v < -.4 && !braking;
+      L.front.material = !fOk ? FM.dead : on && night ? FM.on : FM.off;
+      L.back.material = !bOk ? RM.dead : braking ? RM.on : on && night ? RM.run : RM.off;
+      const near = d.g.visible;
+      L.brake.visible = near && braking; L.rev.visible = near && reverse;
+      d.gw.visible = d.gw.visible && fOk; d.gr.visible = d.gr.visible && bOk && !braking;
+    }
+    const c = P.car, want = c && !c.dead && night && !c.def.air && c.def.l > 2 && !(c.dm && c.dm.f > .3) && (save.vfxQ || 'auto') !== 'low';
+    beam.intensity = want ? 70 * Math.min(1, dark * 1.4) : 0;
+    if (want) {
+      const s = Math.sin(c.yaw), co = Math.cos(c.yaw), y = (c.y || 0) + 1;
+      beam.position.set(c.x + s * c.def.l * .5, y, c.z + co * c.def.l * .5);
+      ahead.set(c.x + s * 18, (c.y || 0), c.z + co * 18); aim.position.copy(ahead); aim.updateMatrixWorld();
+    }
+  }
+  const _tickL = tick;
+  tick = dt => { _tickL(dt); if (state === 'play' || state === 'down') updateLights(); };
+}
+/* ---------- water: deep and shallow colour, a second wave layer, foam on the sea wall, wakes, and ships in the bay ---------- */
+{
+  /* the sea shader: turquoise near the shore, deep blue further out, slow swells and a larger second ripple */
+  const seaU = { uT: { value: 0 }, uBox: { value: new T.Vector2(XW, EDGE) } };
+  const sm = sea.material;
+  sm.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, seaU);
+    sh.vertexShader = 'varying vec3 vSeaW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vSeaW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float uT;\nuniform vec2 uBox;\nvarying vec3 vSeaW;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  { vec2 sq = max(abs(vSeaW.xz) - uBox, 0.0); float shore = 1.0 - smoothstep(0.0, 170.0, length(sq));
+    float swell = sin(vSeaW.x * .021 + uT * .6) * sin(vSeaW.z * .017 - uT * .45);
+    diffuseColor.rgb = mix(vec3(.010, .075, .150), vec3(.035, .255, .300), shore) * (1.0 + swell * .07); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { vec3 n2 = texture2D(normalMap, vSeaW.xz * .011 + vec2(uT * .0035, -uT * .005)).xyz * 2.0 - 1.0;
+    normal = normalize(normal + (viewMatrix * vec4(n2.x * .45, 0.0, n2.y * .45, 0.0)).xyz); }`);
+  };
+  sm.customProgramCacheKey = () => 'sea2'; sm.needsUpdate = true;
+
+  /* foam where the waves hit the sea wall and the north pier */
+  const foamM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45, depthWrite: false });
+  const px = roadAt(4), foam = [flat(EDGE * 2 + 120, 1.6, foamM, 0, WATER + .05, SEA_Z - .9)];
+  for (const s of [-1, 1]) { const f = flat(1.4, 61, foamM, px + s * 8.2, WATER + .05, -EDGE - 30.5); foam.push(f); }
+  foam.push(flat(17.8, 1.4, foamM, px, WATER + .05, -EDGE - 61.2));
+
+  /* wakes: white rings that spread and fade behind anything moving on the water */
+  const ringTex = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, w * .18, w / 2, w / 2, w / 2); r.addColorStop(0, '#0000'); r.addColorStop(.55, '#fff'); r.addColorStop(.75, '#ffffff66'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  const WN = 140, wakeM = new T.MeshBasicMaterial({ map: ringTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+  const wakeIM = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), wakeM, WN); wakeIM.frustumCulled = false; wakeIM.count = 0; scene.add(wakeIM);
+  wakeIM.setColorAt(0, new T.Color(0));
+  const wakes = [], wm = new T.Matrix4(), wq = new T.Quaternion(), wv = new T.Vector3(), ws = new T.Vector3(), wc = new T.Color(), up = new T.Vector3(0, 1, 0);
+  const wake = (x, z, yaw, size, life) => { if (wakes.length >= WN) wakes.shift(); wakes.push({ x, z, yaw, size, life, age: 0 }); };
+  function drawWakes(dt) {
+    let n = 0;
+    for (let i = wakes.length - 1; i >= 0; i--) { const w = wakes[i]; if ((w.age += dt) > w.life) wakes.splice(i, 1); }
+    for (const w of wakes) {
+      const k = w.age / w.life, s = w.size * (1 + k * 2.4);
+      wq.setFromAxisAngle(up, w.yaw); wm.compose(wv.set(w.x, WATER + .07, w.z), wq, ws.set(s, 1, s * 1.6)); wakeIM.setMatrixAt(n, wm);
+      wakeIM.setColorAt(n, wc.setScalar((1 - k) * .55)); n++;
+    }
+    wakeIM.count = n; wakeIM.instanceMatrix.needsUpdate = true; if (wakeIM.instanceColor) wakeIM.instanceColor.needsUpdate = true;
+  }
+
+  /* ships: low-poly hulls built from a few merged parts, one body mesh and one light mesh each */
+  const shipM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .15, side: T.DoubleSide });
+  const litM = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const B = (w, h, d, x, y, z) => new T.BoxGeometry(w, h, d).translate(x, y, z);
+  const hull = (w, l, h, bow) => { const s = new T.Shape(); s.moveTo(-w / 2, l / 2); s.lineTo(w / 2, l / 2); s.lineTo(w / 2, -l / 2 + bow); s.quadraticCurveTo(w * .3, -l / 2 + bow * .2, 0, -l / 2); s.quadraticCurveTo(-w * .3, -l / 2 + bow * .2, -w / 2, -l / 2 + bow); s.closePath(); return new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 4 }).rotateX(-Math.PI / 2).translate(0, -1.6, 0); };
+  const mast = (r, h, x, y, z) => new T.CylinderGeometry(r * .7, r, h, 6).translate(x, y + h / 2, z);
+  const sail = (h, len, x, y, z) => { const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(len, 0); s.lineTo(0, h); s.closePath(); return new T.ShapeGeometry(s).rotateY(Math.PI / 2).translate(x, y, z); };
+  const BOX = [0xc0392b, 0x2e86c1, 0xf39c12, 0x27ae60, 0x8e44ad, 0xe7e2d6, 0x16a085, 0xd35400];
+  const DESIGNS = {
+    ferry: () => { const w = 12, l = 48, parts = [[hull(w, l, 4.4, 12), 0x1d3557], [B(w + .1, .5, l * .7, 0, 2.6, 2), 0xe63946]], lights = [];
+      for (const [dw, dh, dl, y, z] of [[w * .88, 3, l * .62, 4.3, 2], [w * .72, 2.6, l * .44, 7.1, 1], [w * .5, 2.2, 7, 9.5, -6]]) { parts.push([B(dw, dh, dl, 0, y, z), 0xf1f2f4]); lights.push([B(dw + .08, .7, dl - 1.2, 0, y + .2, z), 0xffe9b0]); }
+      parts.push([B(2.2, 3.4, 2.8, 0, 11, 8), 0xe63946], [B(2.3, .6, 2.9, 0, 12.8, 8), 0x1b1b1f]);
+      lights.push([B(.4, .4, .4, -w / 2, 4, -l * .3), 0xff2020], [B(.4, .4, .4, w / 2, 4, -l * .3), 0x20ff60], [B(.3, .3, .3, 0, 13.6, -6), 0xffffff]);
+      return { w, l, parts, lights }; },
+    cargo: () => { const w = 18, l = 112, parts = [[hull(w, l, 6, 22), 0x2a2f38], [B(w + .2, 1.2, l * .78, 0, .1, 6), 0x8c2a22]], lights = [];
+      for (let z = -l / 2 + 26; z < l / 2 - 26; z += 6.4) for (let x = -w / 2 + 2.6; x < w / 2 - 2; x += 2.6) { const n = 1 + ((x * 7 + z * 3) & 3) % 3; for (let k = 0; k < n; k++) parts.push([B(2.4, 2.5, 6, x, 5.7 + k * 2.6, z), BOX[(Math.abs(Math.round(x * 3 + z + k * 5))) % BOX.length]]); }
+      parts.push([B(w * .8, 9, 9, 0, 9, l / 2 - 12), 0xeceff2], [B(w + 2, .6, 4, 0, 13.8, l / 2 - 14), 0xeceff2], [B(2, 5, 2, 0, 15, l / 2 - 6), 0x30343c], [mast(.25, 9, 0, 4.4, -l / 2 + 10), 0xd0d4da]);
+      lights.push([B(w * .8 + .1, .8, 7, 0, 12, l / 2 - 12), 0xffe9b0], [B(.5, .5, .5, 0, 13.6, -l / 2 + 10), 0xffffff], [B(.5, .5, .5, -w / 2, 4.5, -l / 2 + 20), 0xff2020], [B(.5, .5, .5, w / 2, 4.5, -l / 2 + 20), 0x20ff60]);
+      return { w, l, parts, lights }; },
+    tug: () => { const w = 5, l = 15, parts = [[hull(w, l, 3, 4), 0xc0392b], [B(w * .7, 2.2, 5, 0, 2.5, 1), 0xf1f2f4], [B(w * .5, 1.4, 3, 0, 4.3, 1.2), 0xf1f2f4], [B(1, 2.4, 1, 0, 5, 3.8), 0x1b1b1f], [B(w + .3, .5, l * .9, 0, 1.4, 0), 0x2b2b2b]];
+      return { w, l, parts, lights: [[B(w * .5 + .08, .5, 2.6, 0, 4.4, 1.2), 0xffe9b0], [B(.25, .25, .25, 0, 5.4, -.4), 0xffffff]] }; },
+    sail: () => { const w = 3, l = 9, parts = [[hull(w, l, 2.2, 3), 0xf4f4f0], [B(w * .5, .7, 2.5, 0, 1, 1.2), 0xd8d2c4], [mast(.09, 11, 0, .6, -.6), 0xc8ccd2], [sail(10, 4.4, 0, 1.6, -.6), 0xfbfaf4], [sail(7, -3, 0, 1.6, -.8), 0xf1ede2]];
+      return { w, l, parts, lights: [[B(.18, .18, .18, 0, 11.8, -.6), 0xffffff]] }; },
+    fish: () => { const w = 4, l = 12, parts = [[hull(w, l, 2.6, 3.5), 0x1f7a7a], [B(w * .6, 2, 3, 0, 2, 2.6), 0xf1f2f4], [mast(.08, 6, 0, 1, -2), 0xc8ccd2], [B(3.2, .08, .08, 0, 5, -2), 0xc8ccd2], [B(w + .2, .4, l * .9, 0, 1.1, 0), 0xf39c12]];
+      return { w, l, parts, lights: [[B(w * .6 + .08, .5, 2, 0, 2.4, 2.6), 0xffe9b0], [B(.2, .2, .2, 0, 7.1, -2), 0xffffff]] }; },
+  };
+  const built = {};
+  const shipOf = kind => {
+    const d = built[kind] || (built[kind] = (() => { const s = DESIGNS[kind](); return { ...s, body: mergeC(s.parts), lit: mergeC(s.lights) }; })());
+    const g = new T.Group(); g.add(new T.Mesh(d.body, shipM), new T.Mesh(d.lit, litM)); scene.add(g); return { g, w: d.w, l: d.l };
+  };
+  /* each ship sails a loop: centre, radii, speed in m/s and where it starts */
+  const ROUTES = [
+    ['ferry', 0, SEA_Z - 230, 620, 110, 8.5, 0], ['cargo', -100, SEA_Z - 400, 900, 80, 5.5, 2], ['tug', px + 95, SEA_Z - 105, 60, 34, 3.6, 1],
+    ['sail', -380, SEA_Z - 150, 120, 55, 2.8, 4], ['sail', 330, SEA_Z - 185, 140, 50, 3.2, 1.5], ['fish', -640, SEA_Z - 90, 70, 32, 2.4, 3],
+    ['fish', 560, SEA_Z - 120, 80, 40, 2.2, 5], ['sail', -160, EDGE + 270, 220, 45, 3, 2], ['sail', 260, EDGE + 330, 180, 40, 2.6, 0],
+  ];
+  const ships = ROUTES.map(([kind, cx, cz, rx, rz, v, t]) => ({ kind, cx, cz, rx, rz, w: v / ((rx + rz) / 2), t, x: cx, z: cz, yaw: 0, wakeT: 0, ...shipOf(kind) }));
+  /* a few more jet boats to take out: by the west and east sea wall */
+  for (const x of [roadAt(1) + 11, roadAt(7) - 11]) { const b = makeCar('boat', x, -EDGE - 40, Math.PI); b.keep = true; }
+
+  let hornT = 30;
+  const pushOut = (c, s) => {
+    const dx = c.x - s.x, dz = c.z - s.z, fs = Math.sin(s.yaw), fc = Math.cos(s.yaw), along = dx * fs + dz * fc, side = dx * fc - dz * fs;
+    const hl = s.l / 2 + 2, hw = s.w / 2 + 1.6;
+    if (Math.abs(along) > hl || Math.abs(side) > hw) return;
+    const out = (side < 0 ? -hw : hw) - side; c.x += fc * out; c.z -= fs * out;
+    const nx = fc * Math.sign(side || 1), nz = -fs * Math.sign(side || 1), vn = c.vx * nx + c.vz * nz; if (vn < 0) { c.vx -= nx * vn * 1.4; c.vz -= nz * vn * 1.4; }
+  };
+  function updateWater(dt) {
+    seaU.uT.value += dt;
+    foamM.opacity = .32 + Math.sin(seaU.uT.value * 1.7) * .14;
+    const dark = darkness(), cam = camera.position;
+    litM.color.setScalar(.25 + dark * 1.05);
+    for (const s of ships) {
+      s.t += s.w * dt;
+      s.x = s.cx + Math.cos(s.t) * s.rx; s.z = s.cz + Math.sin(s.t) * s.rz;
+      s.yaw = Math.atan2(-Math.sin(s.t) * s.rx, Math.cos(s.t) * s.rz);
+      const far = Math.abs(s.x - cam.x) > 700 || Math.abs(s.z - cam.z) > 700; s.g.visible = !far;
+      if (far) continue;
+      const bob = seaU.uT.value * 1.1 + s.cx;
+      s.g.position.set(s.x, WATER + .2 + Math.sin(bob) * .12 * (12 / s.l + .3), s.z); s.g.rotation.set(Math.sin(bob * .8) * .015, s.yaw, Math.sin(bob) * (s.kind === 'sail' ? .06 : .02));
+      if ((s.wakeT -= dt) <= 0 && Math.abs(s.x - cam.x) < 300 && Math.abs(s.z - cam.z) < 300) { s.wakeT = .35; wake(s.x - Math.sin(s.yaw) * s.l * .45, s.z - Math.cos(s.yaw) * s.l * .45, s.yaw, s.w * 1.1, 6); }
+      for (const c of cars) if (c.def.boat && !c.dead) pushOut(c, s);
+    }
+    for (const c of cars) if (c.def.boat && (c.wakeT = (c.wakeT || 0) - dt) <= 0) { const v = Math.hypot(c.vx, c.vz); if (v > 2) { c.wakeT = .12; wake(c.x - Math.sin(c.yaw) * 2.6, c.z - Math.cos(c.yaw) * 2.6, c.yaw, 1.6 + v * .05, 3.2); } }
+    drawWakes(dt);
+    /* the ferry sounds its horn now and then when you are near the water */
+    if ((hornT -= dt) <= 0) { hornT = rand(45, 80); const f = ships[0]; if (Math.hypot(f.x - P.x, f.z - P.z) < 260) { Audio_.tone(98, 1.5, .09, 'sawtooth'); Audio_.tone(73, 1.5, .09, 'sawtooth'); } }
+  }
+  const _tickW = tick;
+  tick = dt => { _tickW(dt); if (state === 'play' || state === 'down') updateWater(dt); };
+  /* ships show on the minimap */
+  const _markersW = markers;
+  markers = () => { const list = _markersW(); for (const s of ships) list.push({ x: s.x, z: s.z, c: '#bfe3ff', t: '◆' }); return list; };
+}
 /* ================================================================================
    GPU RECOVERY: phones can take the 3D graphics away under memory pressure. The game
    pauses, says what happened, rebuilds what three.js cannot restore by itself, and
@@ -13651,6 +13952,176 @@ const ACT_ONE_JOBS = MISSIONS.length;
       const b = item(got ? 'flag' : 'x', name, () => {}, `${what} · $${pay.toLocaleString()}${got ? ' · earned' : ''}`);
       b.classList.toggle('dim', !got);
     }
+  };
+}
+/* ---------- VFX: pick the frame rate (auto, 30, 60, 120) and the picture quality (auto, low, medium, high, ultra) ---------- */
+{
+  const FPS = [['auto', 'Auto'], ['30', '30'], ['60', '60'], ['120', '120']];
+  const QUAL = [['auto', 'Auto'], ['low', 'Low'], ['med', 'Med'], ['high', 'High'], ['ultra', 'Ultra']];
+  /* first run: carry over the old Quality setting */
+  if (!FPS.some(f => f[0] === save.vfxFps)) save.vfxFps = 'auto';
+  if (!QUAL.some(q => q[0] === save.vfxQ)) save.vfxQ = { high: 'high', smooth: 'low' }[save.quality] || 'auto';
+  const dpr = devicePixelRatio || 1, baseRatio = renderer.getPixelRatio();
+  const RATIO = { auto: baseRatio, low: Math.min(dpr, 1), med: Math.min(dpr, TOUCH ? 1.25 : 1.35), high: Math.min(dpr, TOUCH ? 1.6 : 1.75), ultra: Math.min(dpr, 2) };
+  const shadowTo = size => { if (sun.shadow.mapSize.x === size) return; sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; renderer.shadowMap.needsUpdate = true; };
+  function applyVfx() {
+    const q = save.vfxQ;
+    save.quality = q === 'low' ? 'smooth' : q === 'high' || q === 'ultra' ? 'high' : 'auto';
+    if (q === 'low' || q === 'med') save.gfx = 'low'; else if (q !== 'auto') { save.gfx = 'high'; gfxAutoLow = false; }
+    setQuality(q === 'low' || (q === 'auto' && DEVICE === 'low') ? 0 : 1);
+    if (q === 'ultra') shadowTo(TOUCH ? 2048 : 4096);
+    if (renderer.getPixelRatio() !== RATIO[q]) { renderer.setPixelRatio(RATIO[q]); resize(); }
+  }
+  /* frame rate cap: skip display refreshes until the next frame is due */
+  const capOf = () => save.vfxFps === 'auto' ? 0 : +save.vfxFps;
+  let due = 0;
+  const _frameV = frame;
+  frame = now => {
+    const cap = capOf();
+    if (cap) {
+      const gap = 1000 / cap;
+      if (due && now < due - 1.5) { requestAnimationFrame(frame); return; }
+      due = due && now - due < gap ? due + gap : now + gap;
+    } else due = 0;
+    _frameV(now);
+  };
+
+  /* the panel */
+  const box = document.createElement('div'); box.id = 'vfx'; box.hidden = true;
+  box.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="vfxT"><h3 id="vfxT">VFX</h3>' +
+    '<div class="vrow"><b>Frame rate</b><div class="seg" data-k="vfxFps"></div></div>' +
+    '<div class="vrow"><b>Quality</b><div class="seg" data-k="vfxQ"></div></div><p></p><div class="row"><button class="main">Done</button></div></div>';
+  $('app').appendChild(box);
+  const note = box.querySelector('p');
+  const QNOTE = { auto: 'Adjusts resolution, shadows and crowds to keep the game smooth.', low: 'Lowest resolution, small shadows, fewer people and no live reflections. Best for battery and older phones.', med: 'Medium resolution with full crowds; reflections show the sky only.', high: 'Sharp resolution, big shadows and live reflections, with no automatic downgrades.', ultra: 'The sharpest picture and the largest shadows. Needs a fast device.' };
+  const paint = () => {
+    for (const seg of box.querySelectorAll('.seg')) for (const b of seg.children) b.classList.toggle('on', b.dataset.v === save[seg.dataset.k]);
+    note.textContent = QNOTE[save.vfxQ] + (save.vfxFps === '120' ? ' 120 fps needs a 120 Hz screen.' : '') + ` Now running at ${Math.round(gov.fps)} fps.`;
+  };
+  for (const [k, list] of [['vfxFps', FPS], ['vfxQ', QUAL]]) {
+    const seg = box.querySelector(`[data-k="${k}"]`);
+    for (const [v, label] of list) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.v = v;
+      b.onclick = () => { save[k] = v; if (k === 'vfxQ') applyVfx(); persist(); paint(); vfxBtn.textContent = vfxLabel(); };
+      seg.appendChild(b);
+    }
+  }
+  const close = () => { if (box.hidden) return; box.hidden = true; if (state === 'play') lock(); };
+  const openVfx = () => { if (document.pointerLockElement) document.exitPointerLock(); paint(); box.hidden = false; box.querySelector('.seg .on')?.focus(); };
+  box.querySelector('.main').onclick = close;
+  box.addEventListener('pointerdown', e => { if (e.target === box) close(); });
+  addEventListener('keydown', e => { if (!box.hidden && e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } }, true);
+  const vfxLabel = () => `VFX: ${save.vfxFps === 'auto' ? 'Auto' : save.vfxFps} fps · ${QUAL.find(q => q[0] === save.vfxQ)[1]} quality`;
+  const vfxBtn = settingBtn(vfxLabel, openVfx);
+  /* the old Quality switch is now part of VFX */
+  for (const b of parked.querySelectorAll('button')) if (/^Quality: /.test(b.textContent)) b.remove();
+  /* touch players also get a VFX button in the More fly-out */
+  if (TOUCH && $('more')) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'gb cyan'; b.setAttribute('aria-label', 'VFX');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z"/></svg><span>VFX</span>';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); $('more').classList.remove('open'); openVfx(); });
+    $('more').appendChild(b);
+  }
+  applyVfx();
+}
+/* ---------- HUD cards: compass map, place name, mission card, stat icons, money card and a drive panel ---------- */
+{
+  const hudEl = document.querySelector('.hud');
+  const div = (id, cls, ...kids) => { const d = document.createElement('div'); if (id) d.id = id; if (cls) d.className = cls; d.append(...kids); return d; };
+  const svg = (path, cls) => `<svg class="${cls || 'ico'}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+  const ICO = {
+    hp: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    arm: '<path d="M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z"/>',
+    focus: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    stam: '<path d="M13 2L4 14h7l-1 8 10-13h-7z"/>',
+    food: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/>',
+    pin: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+    fist: '<path d="M7 11V7.5a1.5 1.5 0 0 1 3 0V10M10 9.5V6.5a1.5 1.5 0 0 1 3 0V10M13 9.5V7a1.5 1.5 0 0 1 3 0v3M16 10V8.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S6 18.5 6 15v-2.5a1.5 1.5 0 0 1 3 0"/>',
+  };
+
+  /* stats: one row each with an icon and a coloured name; stamina is its own bar now and hunger keeps its own row */
+  const bars = $('bars'), all = [...bars.querySelectorAll('.bar')];
+  const stamBar = all.find(b => !b.querySelector('i[id]')), barOf = id => $(id) && $(id).parentNode;
+  const ROWS = [['hp', 'HP', '#ff5a6a', barOf('hp')], ['arm', 'ARMOR', '#4fb4ff', barOf('arm')], ['focus', 'FOCUS', '#b36bff', barOf('focus')], ['stam', 'STAMINA', '#5fdc7a', stamBar], ['food', 'HUNGER', '#ffb347', barOf('food')]];
+  bars.textContent = ''; bars.classList.add('glass', 'cards');
+  const rowOf = {};
+  for (const [k, name, col, bar] of ROWS) {
+    if (!bar) continue;
+    const row = div('', 'stat'), label = document.createElement('span'); row.style.setProperty('--c', col);
+    label.innerHTML = svg(ICO[k]) + name; row.append(label, bar); bars.append(row); rowOf[k] = row;
+    const fill = bar.querySelector('i'); if (fill && k !== 'food') fill.style.background = col;
+  }
+
+  /* the minimap gets a ring with a north marker, the distance to the target and the name of the place below */
+  const map = $('map'), nMark = div('mapN', '', 'N'), dist = div('mapDist', 'glass'), box = div('mapBox', ''), where = div('where', 'glass');
+  const col = div('mapCol', '');
+  map.replaceWith(col); box.append(map, nMark, dist); col.append(box, where);
+  where.innerHTML = svg(ICO.pin) + '<b></b>';
+  const EW = ['Coast Road', 'Harbor Street', 'Calder Avenue', 'Union Street', 'Market Street', 'Kingsway', 'Elm Street', 'Mill Road', 'Southgate Road'];
+  const NS = ['Westside Drive', 'Pier Street', 'Bayview Avenue', 'Grant Street', 'Main Street', 'Lincoln Avenue', 'Hill Street', 'Ridge Road', 'Eastside Drive'];
+  const placeName = (x, z) => {
+    for (const v of venues) if (x >= v.x0 && x <= v.x1 && z >= v.z0 && z <= v.z1) return v.name;
+    if (z < SEA_Z - 6) return 'Calder Bay';
+    if (x > EDGE) return 'Calder Hills';
+    if (x < -EDGE) return 'West Side';
+    if (z > EDGE) return 'South Shore';
+    if (z < -HALF) return 'Coast Road';
+    const i = clamp(Math.round((z + HALF) / CELL), 0, N), j = clamp(Math.round((x + HALF) / CELL), 0, N);
+    return Math.abs(z + HALF - i * CELL) <= Math.abs(x + HALF - j * CELL) ? EW[i] : NS[j];
+  };
+  const fmtDist = d => d < 1000 ? Math.max(10, Math.round(d / 10) * 10) + 'm' : (d / 1000).toFixed(1) + 'km';
+  const goal = () => target() || (!M && save.mission < MISSIONS.length && !wanted && PLACES.garage) || null;
+
+  /* money, time and weapon card: the weapon sits on its own row with a tile for its picture */
+  const tr = $('tr'), gun = $('gunicon'), wrow = div('wpnRow', ''), tile = div('gunTile', '');
+  tile.innerHTML = svg(ICO.fist, 'fist'); tile.append(gun); wrow.append($('wpn'), tile); tr.append(wrow);
+
+  /* drive panel: speed, car health with the damage picture, and the gear */
+  const speed = $('speed'), carHp = div('carHp', '', document.createElement('small'), dmgCv), gear = div('gear', '');
+  const drive = div('drive', 'glass', speed, carHp, gear); hudEl.append(drive);
+  speed.classList.remove('glass'); dmgCv.classList.remove('glass');
+
+  /* touch: money card, pause and the side rail stack down the right side */
+  if (TOUCH) {
+    const rail = $('rail'), more = $('more'), pause = rail && rail.querySelector('[aria-label="PAUSE"]');
+    const side = div('hudRight', '', tr), ctl = div('hudCtl', '');
+    const top = div('ctlTop', ''), mute = $('mutebtn'); ctl.append(top);
+    if (mute) top.append(mute);
+    if (pause) { pause.classList.add('pauseBtn'); top.append(pause); }
+    if (rail) ctl.append(rail); if (more) side.append(more);
+    side.append(ctl); hudEl.append(side);
+    const gauges = $('gauges'); if (gauges && !gauges.children.length) gauges.remove();
+  }
+
+  let whereT = 0, whereSig = '', speedSig = '', clockSig = '', objOut = '';
+  const _updateHudC = updateHud;
+  updateHud = dt => {
+    _updateHudC(dt);
+    /* north marker and target distance */
+    const rot = camYaw - Math.PI;
+    nMark.style.left = 50 + 50 * Math.sin(rot) + '%'; nMark.style.top = 50 - 50 * Math.cos(rot) + '%';
+    const g = goal(), d = g ? Math.hypot(g.x - P.x, g.z - P.z) : 0, ds = g ? fmtDist(d) : '';
+    if (dist.textContent !== ds) dist.textContent = ds; dist.style.display = ds ? '' : 'none';
+    if ((whereT -= dt) <= 0) { whereT = .3; const n = (INNER.on && inner && inner.name) || placeName(P.x, P.z); if (n !== whereSig) { whereSig = n; where.lastChild.textContent = n; } }
+    /* mission card: the button in brackets is highlighted */
+    const ob = $('obj'); if (ob.innerHTML !== objOut) { ob.innerHTML = ob.innerHTML.replace(/\((CAR button|CAR|E|F)\)/g, (m, k) => `<em>(${k === 'CAR button' ? 'CAR' : k})</em>`); objOut = ob.innerHTML; }
+    /* stats */
+    if (rowOf.food) rowOf.food.style.display = save.hunger === 'off' ? 'none' : '';
+    /* 12-hour clock, like the reference */
+    const ck = $('clock'), t = ck.textContent;
+    if (t !== clockSig && /^\d\d:\d\d$/.test(t)) { const h = +t.slice(0, 2), m = t.slice(3); clockSig = `${(h % 12) || 12}:${m} ${h < 12 ? 'AM' : 'PM'}`; ck.textContent = clockSig; }
+    tile.classList.toggle('bare', !P.weapon);
+    /* drive panel */
+    const c = P.car; drive.style.display = c ? '' : 'none';
+    if (c) {
+      const v = speedOf(c), kmh = Math.abs(v) * 3.6 | 0, pct = Math.max(0, c.hp / c.def.hp * 100) | 0;
+      const gr = c.def.air ? 'ALT ' + Math.max(0, c.y | 0) : v < -.4 ? 'R' : Math.abs(v) < .4 && !keys.KeyW && !keys.ArrowUp && Math.hypot(stick.x, stick.y) < .2 ? 'N' : 'D';
+      const sig = kmh + '|' + pct + '|' + gr;
+      if (sig !== speedSig) {
+        speedSig = sig; speed.innerHTML = `${kmh}<small>KM/H</small>`; carHp.firstChild.textContent = pct + '%';
+        carHp.style.setProperty('--c', `hsl(${pct * 1.3} 75% 55%)`); gear.textContent = gr; gear.classList.toggle('alt', !!c.def.air);
+      }
+    } else speedSig = '';
   };
 }
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';

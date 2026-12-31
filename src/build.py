@@ -48,6 +48,8 @@ MODULES = [
     ('engine14.js', 'Homes, lots and garages'),           # residence, parking lots, body shops, stadium gates, routed citizens, car and bike detail
     ('engine15.js', 'Birds and street life'),             # drying puddles, full-detail traffic, Lucia, gun panic, birds and street items, home together
     ('modules/vehicle-steps.js', ''),
+    ('modules/car-lights.js', ''),
+    ('modules/water.js', ''),
     ('modules/gpu-recovery.js', ''),
     ('modules/controls.js', ''),
     ('modules/key-hints.js', ''),
@@ -64,8 +66,10 @@ MODULES = [
     ('modules/tutorial.js', ''),
     ('modules/photo-mode.js', ''),
     ('modules/achievements.js', ''),
+    ('modules/vfx.js', ''),
+    ('modules/hud.js', ''),
 ]
-CSS = ['glass.css', 'theme.css', 'ui.css']
+CSS = ['glass.css', 'theme.css', 'ui.css', 'hud.css']
 # The pictures (about 670 KB) are served as their own file, so the page is a third smaller and the browser keeps
 # them between updates. They stay data URLs inside a script, so the game also works opened from disk.
 ART_FILE = 'assets/art.js'

@@ -2,7 +2,7 @@
    Keeps the game, its pictures, fonts and icons on the device, so it opens from the home screen without a
    connection and starts at once. A new build changes VERSION, the browser installs this file again, and the
    game is told an update is ready. */
-const VERSION = 'a829d8398dbc';
+const VERSION = '3025cdc39ba0';
 const FILES = ["./", "index.html", "manifest.webmanifest", "assets/art.js?v=1cf79f826a", "assets/fonts/barlow-condensed-500.woff2", "assets/fonts/barlow-condensed-600.woff2", "assets/fonts/barlow-condensed-700.woff2", "assets/fonts/barlow-condensed-800.woff2", "assets/fonts/pixelify-sans-700.woff2", "assets/icons/icon-192.png", "assets/icons/icon-512.png"];
 const CACHE = 'gtaim6-' + VERSION;
 

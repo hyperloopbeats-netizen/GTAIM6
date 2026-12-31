@@ -64,8 +64,9 @@ MODULES = [
     ('modules/tutorial.js', ''),
     ('modules/photo-mode.js', ''),
     ('modules/achievements.js', ''),
+    ('modules/hud.js', ''),
 ]
-CSS = ['glass.css', 'theme.css', 'ui.css']
+CSS = ['glass.css', 'theme.css', 'ui.css', 'hud.css']
 # The pictures (about 670 KB) are served as their own file, so the page is a third smaller and the browser keeps
 # them between updates. They stay data URLs inside a script, so the game also works opened from disk.
 ART_FILE = 'assets/art.js'

@@ -1,0 +1,105 @@
+/* ===== HUD cards (after the reference): rounded dark glass, coloured labels ===== */
+#app{--card:linear-gradient(165deg,#ffffff17,#ffffff05 40%,#0000),#0b0f17d9;--cardEdge:#ffffff1f;--orange:#ffb020}
+#app .hud .glass,#app #hudRight .glass{background:var(--card);border-color:var(--cardEdge);border-radius:14px}
+
+/* minimap ring with north marker and distance */
+#mapCol{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+#mapBox{position:relative;flex:none}
+#app #mapBox #map{position:static!important;display:block;margin:0!important;inset:auto!important;border:3px solid #0b0f17;box-shadow:0 0 0 1px #ffffff3a,0 6px 18px #0009;border-radius:50%}
+#mapN{position:absolute;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;background:#0b0f17;border:1px solid #ffffff40;color:#fff;font:800 10px/17px var(--fl);text-align:center;text-shadow:none}
+#mapDist{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);padding:2px 8px!important;border-radius:999px!important;font:700 10px/1.3 var(--fl);letter-spacing:.04em;color:#fff;white-space:nowrap}
+#where{display:flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px!important;font:700 11px/1.2 var(--fl);letter-spacing:.06em;text-transform:uppercase;color:#fff;white-space:nowrap;max-width:200px;overflow:hidden}
+#where .ico{width:12px;height:12px;flex:none}
+#where b{overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.hud .ico,#gunTile .fist{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* mission card */
+#app #obj{border-left:0!important;border-radius:14px;padding:7px 12px!important;color:#fff}
+#app #obj small{display:flex;align-items:center;gap:6px;color:var(--orange);font:800 12px/1.3 var(--fl);letter-spacing:.06em;text-transform:uppercase;opacity:1}
+#app #obj small::before{content:'';width:8px;height:8px;background:var(--orange);transform:rotate(45deg);flex:none}
+#app #obj em{font-style:normal;color:var(--orange)}
+
+/* stats with icons */
+#app #bars.cards{padding:7px 10px;display:flex;flex-direction:column;gap:4px}
+#app #bars .stat{display:flex;align-items:center;gap:8px;height:14px}
+#app #bars .stat>span{display:flex;align-items:center;gap:5px;width:70px;flex:none;color:var(--c);font:700 9.5px var(--fl);letter-spacing:.06em;opacity:1}
+#app #bars .stat .ico{width:11px;height:11px;fill:var(--c);stroke:var(--c)}
+#app #bars .stat .bar{flex:1;height:5px;margin:0;border-radius:3px;overflow:hidden;background:#ffffff1c}
+#app #bars .stat .bar i{border-radius:3px}
+
+/* partner card */
+#app #mate{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:6px 10px}
+#app #mate b{font:800 11px var(--fl);letter-spacing:.05em;text-transform:uppercase;color:#fff}
+#app #mate span{display:inline-block;padding:2px 8px;border-radius:7px;background:#1f8a4a40;border:1px solid #3fd07a55;color:#5fe08f;font:700 9.5px var(--fl);letter-spacing:.06em;text-transform:uppercase}
+#app #mate u{display:block;width:100%;height:3px;margin-top:1px}
+
+/* money, time and weapon card */
+#app #tr{padding:9px 12px!important;text-align:right}
+#app #money{font:800 26px/1 var(--fd);color:#6ff0a0}
+#app #clock{font:500 13px/1.4 var(--fl);color:#d9dde6;letter-spacing:.02em;text-transform:none}
+#wpnRow{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:7px;padding-top:7px;border-top:1px solid #ffffff22}
+#app #wpn{font:800 12px/1.2 var(--fl);letter-spacing:.06em;text-transform:uppercase;color:#fff;display:block;margin:0}
+#gunTile{position:relative;width:38px;height:32px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff22;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+#app #gunTile #gunicon{display:block!important;max-width:34px;max-height:26px;height:auto}
+#gunTile .fist{display:none;width:22px;height:22px;color:#f5c08a}
+#gunTile.bare .fist{display:block}#gunTile.bare #gunicon{display:none!important}
+
+/* drive panel: speed | car health | gear */
+#drive{display:flex;align-items:center;gap:6px;padding:5px 7px!important;pointer-events:none}
+#app #drive #speed{position:static;transform:none;display:flex;flex-direction:column;align-items:center;padding:0 4px;font:800 24px/1 var(--fd);color:#fff;text-align:center;background:none;border:0;box-shadow:none}
+#app #drive #speed small{display:block;font:600 8.5px/1.4 var(--fl);letter-spacing:.08em;color:#c9cfda}
+#carHp{display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 6px;border-left:1px solid #ffffff1f;border-right:1px solid #ffffff1f}
+#carHp small{font:800 9.5px/1.2 var(--fl);color:var(--c,#5fe08f)}
+#app #drive #dmg{position:static;width:22px;height:32px;padding:0;margin:0;border:0;background:none;box-shadow:none;filter:none}
+#gear{min-width:26px;height:26px;padding:0 4px;border-radius:7px;background:#ffffff14;border:1px solid #ffffff2a;font:800 14px/26px var(--fl);color:#fff;text-align:center}
+#gear.alt{font-size:9px}
+
+/* desktop placement */
+#app:not(.istouch) #mapCol{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));flex-direction:column-reverse}
+#app:not(.istouch) #bars{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 220px);width:200px}
+#app:not(.istouch) #drive{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));padding:8px 12px!important}
+#app:not(.istouch) #drive #speed{font-size:40px}
+#app:not(.istouch) #drive #dmg{width:32px;height:46px}
+
+/* ---- touch: portrait ---- */
+#app.istouch{--k:min(44px,11vw,6.2vh);--kb:calc(var(--k)*1.42);--g:7px;--stk:min(100px,25vw)}
+#app.istouch #mapCol{position:static}
+#app.istouch #map{width:min(108px,27vw,15vh);height:min(108px,27vw,15vh)}
+#app.istouch #topRow{display:block}
+#app.istouch #obj{max-width:min(320px,calc(100% - var(--r) - 24px))}
+#app.istouch #statRow{max-width:calc(100% - var(--r) - 24px)}
+#app.istouch #bars{width:auto;min-width:142px}
+#app.istouch #hudRight{position:absolute;right:var(--sr);top:var(--st);display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#app.istouch #hudRight #tr{position:static;min-width:118px;pointer-events:auto}
+#app.istouch #hudCtl{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#app.istouch #hudRight #rail{position:static;inset:auto;transform:none;flex-direction:column;padding:5px;gap:3px;border-radius:16px}
+#app.istouch #hudRight #rail .gb{background:none;border-color:transparent;box-shadow:none;width:var(--r);height:var(--r);font-size:8.5px;color:#e8ebf1}
+#app.istouch #hudRight .gb.pauseBtn{width:30px;height:28px;border-radius:9px;flex:none}
+#app.istouch #hudRight .gb.pauseBtn span{display:none}
+#app.istouch #hudRight .gb.pauseBtn svg{width:55%;height:55%}
+#app.istouch #hudRight #more{position:absolute;top:auto;bottom:0;right:calc(var(--r) + 22px);transform:none}
+
+/* action buttons, after the reference: FOCUS / BRAKE FIRE / CAR HORN / GUN AIM LOAD */
+#app.istouch #pad{grid-template-columns:repeat(6,calc((var(--k) - var(--g))/2));grid-template-rows:var(--k) var(--k) var(--kb) var(--k);grid-template-areas:'. . . . focus focus' '. . jump jump fire fire' 'car car car alt alt alt' 'gun gun aim aim reload reload';gap:var(--g);padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+#app.istouch #pad button.gb,#app.istouch #pad button.gb.fire{border-radius:13px;font-size:7.5px;letter-spacing:.05em;color:#eef1f6;background:var(--card);border-color:var(--cardEdge);pointer-events:auto}
+#app.istouch #pad button.gb.car,#app.istouch #pad .gb[style*="car"],#app.istouch #pad .gb[style*="alt"]{border-radius:17px;font-size:9px}
+#app.istouch #pad .gb svg,#app.istouch #pad .gb.fire svg{width:46%;height:42%}
+#app.istouch #deck{align-items:flex-end}
+#app.istouch #stick{width:var(--stk);height:var(--stk)}
+#app.istouch #drive{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));pointer-events:none}
+#app.istouch #hudInfo{left:var(--sl);right:calc(var(--sr) + var(--k)*3 + 24px);bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--stk) + 14px);align-items:flex-start}
+
+/* ---- touch: landscape ---- */
+@media (orientation:landscape){
+#app.istouch{--k:min(40px,10.5vh);--stk:min(92px,26vh)}
+#app.istouch #map{width:min(92px,24vh);height:min(92px,24vh)}
+#app.istouch #hudRight{flex-direction:row;align-items:flex-start}
+#app.istouch #hudCtl{flex-direction:row;align-items:flex-start;order:-1}
+#app.istouch #hudRight #rail{flex-direction:row}
+#app.istouch #hudRight #more{top:calc(100% + 8px);bottom:auto;right:0;flex-direction:row}
+#app.istouch #hudRight #tr{position:static}
+#app.istouch #hudInfo{left:calc(var(--sl) + var(--stk) + 12px);right:calc(var(--sr) + var(--k)*3 + 30px);bottom:calc(var(--sb) + 52px)}
+#app.istouch #drive{bottom:var(--sb)}
+}
+#app.istouch #ctlTop{display:flex;gap:6px;align-items:center}
+#app.istouch #hudRight #mutebtn{position:static;inset:auto;width:auto;min-width:30px;height:28px;padding:0 8px;border-radius:9px;font:700 9px var(--fl);letter-spacing:.06em;pointer-events:auto;background:var(--card);border-color:var(--cardEdge)}

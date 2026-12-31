@@ -311,7 +311,8 @@ function buildBay(px, pz, name) {
   }
   return false;
 }
-buildBay(blockC(3), blockC(4) - 13, "JUNO'S BODY SHOP");
+unit('bakery', blockC(3) - 17.5, blockC(4) + 23, -1, 22); unit('grocery', blockC(3) + 16.5, blockC(4) + 23, -1, 22);
+buildBay(blockC(3), blockC(4) + 15, "JUNO'S BODY SHOP");
 buildBay(PLACES.paint.x, PLACES.paint.z - 17, 'COASTLINE RESPRAY BAY');
 for (const u of units.filter(u => u.kind === 'garage')) bays.push({ name: u.name, cx: u.cx, cz: u.f + u.s * 5, yaw: u.s > 0 ? 0 : Math.PI, fx: 0, fz: -u.s, dx: u.cx, dz: u.f, zone: { x0: u.cx - 8, x1: u.cx + 8, z0: Math.min(u.f + u.s * 1.5, u.f + u.s * 10), z1: Math.max(u.f + u.s * 1.5, u.f + u.s * 10) }, door: shutter14(u.cx, u.f, 18, 0), closed: 1.7, open: 5.6 });
 bays.push({ name: 'Home garage', cx: HM.x1 + 6, cz: HM.z0 + 5, yaw: 0, fx: 0, fz: -1, dx: HM.x1 + 6, dz: HM.z0, zone: { x0: HM.x1 + 1, x1: HM.g1 - 1, z0: HM.z0 + 1.8, z1: HM.z0 + 11 }, door: null, closed: 1.65, open: 5.2 });
@@ -361,6 +362,7 @@ updateCamera = dt => {
 const lots = [], lotSlots = [];
 { const asph = cm(0x3b3f49), W = 24, D = 16;
   const anchors = [...venues.map(v => ({ x: v.x, z: v.z, hx: (v.x1 - v.x0) / 2, hz: (v.z1 - v.z0) / 2 })), ...units.filter(u => ['hospital', 'cinema', 'casino', 'tower', 'gym', 'club', 'motors'].includes(u.kind)).map(u => ({ x: u.cx, z: u.z ?? u.f, hx: (u.W || 30) / 2, hz: (u.D || 20) / 2 })), ...halls.filter((h, i) => i % 5 === 0).map(h => ({ x: h.cx, z: h.z ?? h.f, hx: h.W / 2, hz: h.D / 2 }))];
+  { const r = { x0: blockC(3) - 12, x1: blockC(3) + 12, z0: blockC(4) - 23, z1: blockC(4) - 7 }; lots.push(Object.assign(r, { x: blockC(3), z: blockC(4) - 15, w: 24, slots: [], t: 4, move: null })); }
   for (const a of anchors) {
     if (lots.length >= 14) break;
     let done = false;
@@ -384,9 +386,9 @@ const lots = [], lotSlots = [];
   }
 }
 fold(still14, 160);
-const lotMesh = flowGeo.map(([g, m, tint]) => { const im = new T.InstancedMesh(g, m, Math.max(1, lotSlots.length)); im.frustumCulled = false; if (tint) for (let i = 0; i < lotSlots.length; i++) im.setColorAt(i, new T.Color(lotSlots[i].color)); im.count = lotSlots.length; scene.add(im); return im; });
-const lotO = new T.Object3D();
-function lotPut(i, x, z, yaw, show = true) { if (show) { lotO.position.set(x, 0, z); lotO.rotation.set(0, yaw, 0); lotO.updateMatrix(); } for (const im of lotMesh) { im.setMatrixAt(i, show ? lotO.matrix : zero); im.instanceMatrix.needsUpdate = true; } }
+/* parked cars are drawn by the fleet in engine15, from the same models you can drive */
+function lotPut(i, x, z, yaw, show = true) { const s = lotSlots[i]; s.shown = show; if (show) { s.px = x; s.pz = z; s.pyaw = yaw; } }
+const LOT_TYPES = ['sedan', 'hatch', 'sport', 'coupe', 'suv'];
 function fillSlot(s, on) {
   s.full = on; lotPut(s.i, s.x, s.z, s.yaw, on);
   if (s.col) { removeCollider(s.col); s.col = null; }
@@ -401,7 +403,7 @@ function updateLots(dt) {
   for (const l of lots) {
     const near = Math.abs(l.x - who.x) < 130 && Math.abs(l.z - who.z) < 130;
     for (const s of l.slots) if (s.full && !s.busy && Math.abs(s.x - who.x) < 6.5 && Math.abs(s.z - who.z) < 6.5) {
-      fillSlot(s, false); const c = makeCar(['sedan', 'hatch', 'sport', 'coupe', 'suv'][s.i % 5], s.x, s.z, s.yaw, s.color); c.keep = true; c.driver = null; s.real = c;
+      fillSlot(s, false); const c = makeCar(LOT_TYPES[s.i % 5], s.x, s.z, s.yaw, s.color); c.keep = true; c.driver = null; s.real = c;
     }
     if (!near) continue;
     const m = l.move;
@@ -414,7 +416,7 @@ function updateLots(dt) {
       if (!s) continue;
       const path = arrive ? slotPath(s) : slotPath(s).reverse(); s.busy = true;
       if (!arrive) fillSlot(s, false);
-      s.color = pick([0xd6453d, 0x2e7dd1, 0xf2c14e, 0xf4f6f8, 0x17181d, 0x3fa06a, 0x8e5bd0]); if (arrive) for (const im of lotMesh) if (im.instanceColor) { im.setColorAt(s.i, new T.Color(s.color)); im.instanceColor.needsUpdate = true; }
+      s.color = pick([0xd6453d, 0x2e7dd1, 0xf2c14e, 0xf4f6f8, 0x17181d, 0x3fa06a, 0x8e5bd0]);
       l.move = { s, path, leg: 1, x: path[0][0], z: path[0][1], yaw: Math.atan2(path[1][0] - path[0][0], path[1][1] - path[0][1]), arrive, back: !arrive };
       continue;
     }
@@ -620,7 +622,7 @@ function updateRipples(dt) {
   const moved = Math.hypot(P.x - lastP.x, P.z - lastP.z); lastP.x = P.x; lastP.z = P.z;
   const sp = moved / Math.max(dt, .001);
   if (!P.car && !P.ride && !INNER.on && !swim.on && P.y < .5) {
-    const pool = inPool(P), wet = pool || (paved14(P.x, P.z) && puddleAt(P.x, P.z) > .678);
+    const pool = inPool(P), wet = pool || (paved14(P.x, P.z) && wetNow(P.x, P.z));
     if (pool) P.mesh.position.y = -.82;
     if (wet && sp > 1.4 && sp < 30 && (stepT_14 -= dt) <= 0) {
       stepT_14 = sp > 5 ? .2 : .34; const y = pool ? .17 : .17;
@@ -768,29 +770,15 @@ function detail14(c) {
 const _makeCar14 = makeCar;
 makeCar = (...a) => detail14(_makeCar14(...a));
 for (const c of cars) detail14(c);
-/* light traffic: a driver in each, and a glow from the lamps after dark */
-const drvShirt = new T.InstancedMesh(mergeG([cap(.14, .12).translate(.4, 1.2, .08), tubeG([.25, 1.34, .1], [.3, 1.24, .34], .045), tubeG([.55, 1.34, .1], [.5, 1.24, .34], .045)]), mat(0x2e7dd1, { roughness: .8 }), FLOW + 40);
-const drvHead = new T.InstancedMesh(mergeG([new T.SphereGeometry(.14, 10, 8).translate(.4, 1.5, .1)]), skin14, FLOW + 40);
-for (const im of [drvShirt, drvHead]) { im.frustumCulled = false; im.count = 0; scene.add(im); }
-const flowGlow = [glowPt(0xfff0c0, 1.6), glowPt(0xff2020, 1.2)].map(m => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array((FLOW + 40) * 6), 3)); const p = new T.Points(g, m); p.frustumCulled = false; scene.add(p); return p; });
-const fgV = new T.Vector3(), fgM = new T.Matrix4();
 function updateCarDetail() {
   const dark = darkness() > .35, hex = P.car ? CREW[save.who].shirt : 0;
   for (const c of cars) {
     const d = c.d14; if (!d) continue;
     const on = !!c.driver && !c.dead;
-    d.g.visible = Math.abs(c.x - camera.position.x) < 55 && Math.abs(c.z - camera.position.z) < 55;
+    d.g.visible = Math.abs(c.x - camera.position.x) < 120 && Math.abs(c.z - camera.position.z) < 120;
     d.driver.visible = on; d.gw.visible = d.gr.visible = on && dark; d.wheel.rotation.z = (c.steer || 0) * 1.6;
     if (c === P.car) { const m = cm(hex); if (d.shirt.material !== m) d.shirt.material = m; }
   }
-  const n = flowMesh[0].count;
-  for (const im of [drvShirt, drvHead]) { im.instanceMatrix.array.set(flowMesh[0].instanceMatrix.array.subarray(0, n * 16)); im.count = n; im.instanceMatrix.needsUpdate = true; }
-  flowGlow.forEach((p, k) => {
-    p.visible = dark; if (!dark) return;
-    const a = p.geometry.attributes.position;
-    for (let i = 0; i < n; i++) { flowMesh[0].getMatrixAt(i, fgM); [-.64, .64].forEach((x, j) => { fgV.set(x, k ? .86 : .8, k ? -2.32 : 2.32).applyMatrix4(fgM); a.setXYZ(i * 2 + j, fgV.x, fgV.y, fgV.z); }); }
-    a.needsUpdate = true; p.geometry.setDrawRange(0, n * 2);
-  });
 }
 
 /* ---------- glue ---------- */

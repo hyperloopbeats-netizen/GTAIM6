@@ -574,7 +574,6 @@ const bigKinds = [null,
 ];
 const BIGN = 90;
 const bigMesh = bigKinds.map(k => k && { n: 0, parts: k.map(([geo, m]) => { const im = new T.InstancedMesh(geo, m === 'tint' ? mat(0xffffff, { roughness: .3, metalness: .4 }) : m, BIGN); im.frustumCulled = false; im.castShadow = true; im.userData.tint = m === 'tint'; if (m === 'tint') for (let i = 0; i < BIGN; i++) im.setColorAt(i, gC.setHex(0xffffff)); scene.add(im); return im; }) });
-function bigPut(q, m) { const k = bigMesh[q.kind]; if (k.n >= BIGN) return; for (const im of k.parts) { im.setMatrixAt(k.n, m); if (im.userData.tint) im.setColorAt(k.n, gC.setHex(BUSC[q.type] ?? q.color)); } k.n++; }
 function bigFlush() { for (const k of bigMesh) if (k) { for (const im of k.parts) { im.count = k.n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } k.n = 0; } }
 /* cyclists ride the kerb side of every road */
 const CYC = TOUCH ? 90 : 130;

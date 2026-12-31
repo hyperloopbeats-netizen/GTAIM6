@@ -7,12 +7,16 @@ const BLD = [], INNER = { on: false };
 const perm = v => ((v * 34 + 1) * v) % 289, phash = (i, j) => perm((perm(((i % 289) + 289) % 289) + ((j % 289) + 289) % 289) % 289) / 289;
 function pn(x, y) { const i = Math.floor(x), j = Math.floor(y); let fx = x - i, fy = y - j; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); const a = phash(i, j) + (phash(i + 1, j) - phash(i, j)) * fx, b = phash(i, j + 1) + (phash(i + 1, j + 1) - phash(i, j + 1)) * fx; return a + (b - a) * fy; }
 const puddleAt = (x, z) => pn(x * .11, z * .11) * .72 + pn(x * .43, z * .43) * .28;
+/* how full the puddles are: fills in the rain, dries in the sun */
+const PUD = { value: 0 }, pudEdge = () => .84 - .172 * PUD.value;
+const wetNow = (x, z) => PUD.value > .1 && puddleAt(x, z) > pudEdge() + .012;
 const SURF_NOISE = 'float pm_(float v){return mod((v*34.+1.)*v,289.);}float ph_(vec2 p){return pm_(mod(pm_(mod(p.x,289.))+mod(p.y,289.),289.))/289.;}float pn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph_(i),ph_(i+vec2(1,0)),f.x),mix(ph_(i+vec2(0,1)),ph_(i+1.),f.x),f.y);}float sh_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}vec2 sh2_(vec2 p){return vec2(sh_(p),sh_(p+17.3));}float sn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sh_(i),sh_(i+vec2(1,0)),f.x),mix(sh_(i+vec2(0,1)),sh_(i+1.),f.x),f.y);}\n';
 function worldShader(m, key, frag, after) {
   m.userData.masonry = true; m.customProgramCacheKey = () => key;
   m.onBeforeCompile = sh => {
+    sh.uniforms.uPud = PUD;
     sh.vertexShader = 'varying vec3 vSW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 w_ = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n w_ = instanceMatrix * w_;\n#endif\n vSW = (modelMatrix * w_).xyz; }');
-    sh.fragmentShader = 'varying vec3 vSW;\nfloat wet_ = 0.;\n' + SURF_NOISE + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + frag);
+    sh.fragmentShader = 'varying vec3 vSW;\nuniform float uPud;\nfloat wet_ = 0.;\n' + SURF_NOISE + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + frag);
     if (after) sh.fragmentShader = sh.fragmentShader.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + after);
   };
   return m;
@@ -53,7 +57,7 @@ const PAVE_FRAG = (slabs, puddle) => `{
   float crack = (1. - smoothstep(.004, .024, b - a)) * smoothstep(.45, .72, sn_(p * .16 + 4.));
   diffuseColor.rgb *= 1. - .62 * crack * fade;
  }
- ${puddle ? 'wet_ = smoothstep(.668, .695, pn_(p * .11) * .72 + pn_(p * .43) * .28); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .26, .34), wet_);' : ''}
+ ${puddle ? 'float th_ = .84 - .172 * uPud; wet_ = smoothstep(th_, th_ + .027, pn_(p * .11) * .72 + pn_(p * .43) * .28) * smoothstep(0., .12, uPud); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .26, .34), wet_);' : ''}
 }`;
 const WET_AFTER = 'roughnessFactor = mix(roughnessFactor, .015, wet_); metalnessFactor = mix(metalnessFactor, .96, wet_);';
 const roadify = m => worldShader(m, 'road', PAVE_FRAG(false, true), WET_AFTER);

@@ -203,9 +203,6 @@ for (const k of ['police']) {
   const p = PLACES[k]; sign(p.name.toUpperCase(), p.c, p.x, 4.6, p.z + 1.3, 0);
   box(.2, 4.6, .2, roofMat, p.x - 4.3, 2.3, p.z + 1.2, scene); box(.2, 4.6, .2, roofMat, p.x + 4.3, 2.3, p.z + 1.2, scene);
 }
-sign("JUNO'S GARAGE", '#3fe0c5', PLACES.garage.x, 6, PLACES.garage.z - 20, 0, 16);
-box(20, 5, .6, mat(0x2b3038), PLACES.garage.x, 2.5, PLACES.garage.z - 20.5, scene);
-addCollider(PLACES.garage.x - 10, PLACES.garage.x + 10, PLACES.garage.z - 20.8, PLACES.garage.z - 20.2, 5);
 
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -1424,7 +1421,7 @@ hitPed = (p, dmg, by) => { if (by) { hitT = .15; Audio_.tone(p.hp <= dmg ? 500 :
 /* ================= boats, ramps, rain grip, skid marks ================= */
 const SEA_Z = -EDGE - 2;
 const boat = makeCar('boat', roadAt(4) + 11, -EDGE - 46, Math.PI); boat.keep = boat.mission = true;
-const RAMPS = [[blockC(1), blockC(6), 0], [blockC(4), blockC(2), Math.PI / 2], [blockC(3), blockC(4) + 20, Math.PI / 2], [blockC(6), blockC(6), Math.PI]];
+const RAMPS = [[blockC(1), blockC(6), 0], [blockC(4), blockC(2), Math.PI / 2], [blockC(2) + 6, blockC(3) + 6, Math.PI / 2], [blockC(6), blockC(6), Math.PI]];
 for (const [x, z, ry] of RAMPS) { const g = new T.BoxGeometry(5, 1.8, 7), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getZ(i) < 0 && p.getY(i) > 0) p.setY(i, -.85); g.computeVertexNormals(); const m = new T.Mesh(g, cm(0xd08a2e)); m.position.set(x, .9, z); m.rotation.y = ry; m.castShadow = true; scene.add(m); }
 const skidG = new T.PlaneGeometry(.3, 1.5).rotateX(-Math.PI / 2), skids = new T.InstancedMesh(skidG, new T.MeshBasicMaterial({ color: 0x08090b, transparent: true, opacity: .45, depthWrite: false }), 400);
 skids.count = 0; skids.frustumCulled = false; scene.add(skids);
@@ -1628,10 +1625,10 @@ if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);
 for (let i = 0; i < 34; i++) spawnPed(true);
 /* a car waiting outside the garage, and a few parked ones */
-makeCar('hatch', PLACES.garage.x + 14, PLACES.garage.z + 8, 0, 0xf2792e).keep = true;
+makeCar('hatch', PLACES.garage.x + 14, PLACES.garage.z - 3, 0, 0xf2792e).keep = true;
 [[1, 6, 'sport'], [4, 2, 'truck'], [6, 6, 'sedan']].forEach(([i, j, t]) => makeCar(t, blockC(i), blockC(j), Math.PI / 2).keep = true);
 updateSky();
-window.GAME = { ...hooks11, ...hooks12, ...hooks13, ...hooks14, colliders, flowCars, trains, stations, HM, FURN, placePiece, openHome, board, slides, get level() { return floorNo; }, get shown() { return shown; }, scene, halls, crowd, music, batched, gov, rig, clockSet: v => clock = v, offerSide, openMusic, addSongs, moodNow, units, swim, visit, beachfolk, travel, openWeapons, density: () => density, info: () => renderer.info.render, aim: (x, z, pitch = .06) => { camYaw = Math.atan2(x - P.x, z - P.z); camPitch = pitch; lookIdle = 0; }, hold: v => { firing = v; fired = false; }, crews, win, kernel, scars, scar, mapOpen: () => mapOpen, groups, spots, match, venues, panes, carsOf: () => cars, cast, bullet, places: PLACES, fire: () => attack(), look, get mate() { return mate; }, makeCar: (...a) => makeCar(...a), damageAt, repair, explode: c => explode(c), sparks, Daemons, Sprites, weather, boat, waypoint, P, cars, peds, tick, action, keys, enterCar, get state() { return state; }, get mission() { return M; }, get wanted() { return wanted; }, setWanted, save: () => save };
+window.GAME = { ...hooks11, ...hooks12, ...hooks13, ...hooks14, ...hooks15, colliders, flowCars, trains, stations, HM, FURN, placePiece, openHome, board, slides, get level() { return floorNo; }, get shown() { return shown; }, scene, halls, crowd, music, batched, gov, rig, clockSet: v => clock = v, offerSide, openMusic, addSongs, moodNow, units, swim, visit, beachfolk, travel, openWeapons, density: () => density, info: () => renderer.info.render, aim: (x, z, pitch = .06) => { camYaw = Math.atan2(x - P.x, z - P.z); camPitch = pitch; lookIdle = 0; }, hold: v => { firing = v; fired = false; }, crews, win, kernel, scars, scar, mapOpen: () => mapOpen, groups, spots, match, venues, panes, carsOf: () => cars, cast, bullet, places: PLACES, fire: () => attack(), look, get mate() { return mate; }, makeCar: (...a) => makeCar(...a), damageAt, repair, explode: c => explode(c), sparks, Daemons, Sprites, weather, boat, waypoint, P, cars, peds, tick, action, keys, enterCar, get state() { return state; }, get mission() { return M; }, get wanted() { return wanted; }, setWanted, save: () => save };
 requestAnimationFrame(frame);
 
 })();

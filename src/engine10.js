@@ -364,7 +364,7 @@ const flowGeo = [
   [mergeG([-.62, .62].map(x => new T.BoxGeometry(.4, .16, .08).translate(x, .78, 2.17)).concat([-.62, .62].map(x => new T.BoxGeometry(.46, .035, .09).translate(x, .9, 2.17)), [-.99, .99].flatMap(x => [-.35, .55].map(z => new T.BoxGeometry(.04, .05, .24).translate(x, .98, z))))), lit(0xfff1c8)],
   [mergeG([-.66, .66].map(x => new T.BoxGeometry(.4, .14, .08).translate(x, .86, -2.17)).concat([new T.BoxGeometry(1.7, .045, .07).translate(0, .98, -2.16)])), lit(0xff2a30)]];
 const flowMesh = flowGeo.map(([g, m, tint]) => { const im = new T.InstancedMesh(g, m, FLOW + 40); im.frustumCulled = false; if (tint) for (let i = 0; i < FLOW + 40; i++) im.setColorAt(i, new T.Color(0xffffff)); scene.add(im); return im; });
-const fO = new T.Object3D(), fC = new T.Color(); let lightT = 0, shown = 0;
+let lightT = 0, shown = 0;
 function promote(q, p) {
   const c = makeCar(q.type, p.x, p.z, p.yaw, q.color), l = q.lane; q.real = c;
   if (l.city) { const dir = DIRS.findIndex(([dx, dz]) => l.axis === 'x' ? dx === l.dir && !dz : dz === l.dir && !dx), cross = clamp(Math.round((q.s + HALF) / CELL + l.dir * .5), 0, N), road = clamp(Math.round((l.fixed + HALF) / CELL), 0, N); c.driver = 'ai'; c.ai = { i: l.axis === 'x' ? cross : road, j: l.axis === 'x' ? road : cross, dir, stuck: 0 }; const f = Math.min(q.v, 9); c.vx = Math.sin(p.yaw) * f; c.vz = Math.cos(p.yaw) * f; }
@@ -388,11 +388,10 @@ function updateFlow(dt) {
       }
       const want = clamp((gap - (q.kind ? 10 : 7)) * .9, 0, q.max); q.v += clamp(want - q.v, -22 * dt, 4 * dt); q.s += l.dir * q.v * dt;
       if (q.s > l.b) q.s -= span; else if (q.s < l.a) q.s += span;
-      if (near && q.kind) { fO.position.set(p.x, 0, p.z); fO.rotation.set(0, p.yaw, 0); fO.updateMatrix(); bigPut(q, fO.matrix); }
-      else if (near && n < FLOW + 40) { fO.position.set(p.x, 0, p.z); fO.rotation.set(0, p.yaw, 0); fO.updateMatrix(); for (const im of flowMesh) im.setMatrixAt(n, fO.matrix); flowMesh[0].setColorAt(n, fC.setHex(q.color)); n++; }
+      if (near) n++;
     }
   }
-  bigFlush(); shown = n; for (const im of flowMesh) { im.count = n; im.instanceMatrix.needsUpdate = true; } flowMesh[0].instanceColor.needsUpdate = true;
+  bigFlush(); shown = n; for (const im of flowMesh) { im.count = 0; im.instanceMatrix.needsUpdate = true; } flowMesh[0].instanceColor.needsUpdate = true;
 }
 
 /* ---------- three times the people ---------- */

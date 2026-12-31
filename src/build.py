@@ -46,6 +46,7 @@ MODULES = [
     ('engine12.js', 'Traffic'),                           # solid traffic, carjacking, tills, more guns
     ('engine13.js', 'Residents and gardens'),             # falls, residents, gardens, casino tables, fixtures, hunger
     ('engine14.js', 'Homes, lots and garages'),           # residence, parking lots, body shops, stadium gates, routed citizens, car and bike detail
+    ('engine15.js', 'Birds and street life'),             # drying puddles, full-detail traffic, Lucia, gun panic, birds and street items, home together
     ('modules/vehicle-steps.js', ''),
     ('modules/gpu-recovery.js', ''),
     ('modules/controls.js', ''),

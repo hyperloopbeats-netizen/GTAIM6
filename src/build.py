@@ -65,6 +65,7 @@ MODULES = [
     ('modules/tutorial.js', ''),
     ('modules/photo-mode.js', ''),
     ('modules/achievements.js', ''),
+    ('modules/vfx.js', ''),
     ('modules/hud.js', ''),
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css', 'hud.css']

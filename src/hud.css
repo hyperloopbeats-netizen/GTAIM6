@@ -103,3 +103,16 @@
 }
 #app.istouch #ctlTop{display:flex;gap:6px;align-items:center}
 #app.istouch #hudRight #mutebtn{position:static;inset:auto;width:auto;min-width:30px;height:28px;padding:0 8px;border-radius:9px;font:700 9px var(--fl);letter-spacing:.06em;pointer-events:auto;background:var(--card);border-color:var(--cardEdge)}
+
+/* VFX panel */
+#vfx{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:#05060acc}
+#vfx[hidden]{display:none}
+#vfx .card{width:min(480px,100%);background:#121724f5;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 18px 60px #000a}
+#vfx h3{margin:0 0 12px;font:700 28px/1.05 var(--fp);text-transform:uppercase;color:var(--bone)}
+#vfx .vrow{margin:0 0 12px}
+#vfx .vrow b{display:block;margin:0 0 6px;font:700 12px var(--fl);letter-spacing:.1em;text-transform:uppercase;color:#c9cfda}
+#vfx .seg{display:flex;gap:6px;flex-wrap:wrap}
+#vfx .seg button{flex:1;min-width:52px;padding:9px 6px;border-radius:10px;font:700 13px var(--fl);letter-spacing:.04em;color:#e8ebf1}
+#vfx .seg button.on{border-color:var(--teal,#3fe0c5);color:#fff;box-shadow:0 0 0 1px var(--teal,#3fe0c5),inset 0 0 12px #3fe0c544}
+#vfx p{margin:4px 0 14px;font-size:14px;line-height:1.35;color:#d6dbe4}
+#vfx .row{justify-content:flex-end;margin:0}

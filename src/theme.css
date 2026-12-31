@@ -167,3 +167,7 @@ body.win #ctx{display:none}
 #edit14 button{min-height:36px;padding:4px 2px;border-radius:9px;border:1px solid #ffffff2e;background:#14161d;color:#f1ece2;font:700 14px 'Barlow Condensed',sans-serif;touch-action:manipulation}
 #edit14 button:active{border-color:#3fe0c5;box-shadow:0 0 10px #3fe0c5}
 #edit14[hidden]{display:none}
+#home15 { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 168px); display: flex; gap: 8px; z-index: 12; }
+#home15[hidden], #home15 button[hidden] { display: none; }
+#home15 button { font: 700 14px/1 system-ui, sans-serif; color: #f4f1e8; background: rgba(8, 10, 16, .82); border: 1px solid #3fe0c5; border-radius: 12px; padding: 12px 14px; white-space: nowrap; box-shadow: 0 0 10px rgba(63, 224, 197, .35); }
+#home15 button:active { background: #3fe0c5; color: #06120f; }

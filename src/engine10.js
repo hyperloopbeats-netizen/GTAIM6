@@ -388,11 +388,10 @@ function updateFlow(dt) {
       }
       const want = clamp((gap - (q.kind ? 10 : 7)) * .9, 0, q.max); q.v += clamp(want - q.v, -22 * dt, 4 * dt); q.s += l.dir * q.v * dt;
       if (q.s > l.b) q.s -= span; else if (q.s < l.a) q.s += span;
-      if (near && q.kind) { fO.position.set(p.x, 0, p.z); fO.rotation.set(0, p.yaw, 0); fO.updateMatrix(); bigPut(q, fO.matrix); }
-      else if (near && n < FLOW + 40) { fO.position.set(p.x, 0, p.z); fO.rotation.set(0, p.yaw, 0); fO.updateMatrix(); for (const im of flowMesh) im.setMatrixAt(n, fO.matrix); flowMesh[0].setColorAt(n, fC.setHex(q.color)); n++; }
+      if (near) n++;
     }
   }
-  bigFlush(); shown = n; for (const im of flowMesh) { im.count = n; im.instanceMatrix.needsUpdate = true; } flowMesh[0].instanceColor.needsUpdate = true;
+  bigFlush(); shown = n; for (const im of flowMesh) { im.count = 0; im.instanceMatrix.needsUpdate = true; } flowMesh[0].instanceColor.needsUpdate = true;
 }
 
 /* ---------- three times the people ---------- */

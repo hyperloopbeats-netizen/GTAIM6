@@ -604,10 +604,47 @@ tick = dt => {
 };
 /* Lucia */
 function feminine(m) {
-  for (const o of m.children) if (o.isMesh && Math.abs(o.position.y - 1.25) < .01) o.scale.x *= .84;
-  const hair = cm(0x24140e);
-  box(.4, .52, .12, hair, 0, 1.72, -.2, m); box(.08, .42, .26, hair, -.2, 1.76, -.04, m); box(.08, .42, .26, hair, .2, 1.76, -.04, m); box(.16, .46, .14, hair, 0, 1.36, -.28, m);
-  box(.62, .09, .36, cm(0xd8b25a), 0, .93, 0, m); box(.07, .07, .03, cm(0xffd86b), -.19, 1.72, .08, m); box(.07, .07, .03, cm(0xffd86b), .19, 1.72, .08, m);
+  /* rebuild the figure: hourglass top, hips, long hair, a made-up face */
+  for (const o of [...m.children]) if (o.isMesh && o !== m.gun) m.remove(o);
+  /* fresh materials: the shared box ones expect vertex colours these shapes do not have */
+  const top = mat(0xe0245e, { roughness: .55 }), skin = mat(0xc98d68, { roughness: .7 });
+  const jeans = mat(0x2a4a7a, { roughness: .6 }), hair = mat(0x2a150e, { roughness: .42, metalness: .18 }), lips = mat(0xc0143c, { roughness: .2 }), ink = cm(0x140c0c), blush = mat(0xd9707a, { roughness: .9 }), shade = mat(0x8a3f7a, { roughness: .5 }), gold = mat(0xffd86b, { metalness: .9, roughness: .25 }), white = cm(0xf6f2ee);
+  const add = (p, geo, mt, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const o = new T.Mesh(geo, mt); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; p.add(o); return o; };
+  const ball = new T.SphereGeometry(1, 14, 10);
+  const lathe = pts => new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), 16);
+  /* hips, waist, ribs, shoulders */
+  add(m, lathe([[0, .76], [.2, .78], [.29, .9], [.27, .98], [.18, 1.02]]), jeans, 0, 0, -.01, 1, 1, .68);
+  add(m, lathe([[.18, 1.02], [.155, 1.12], [.19, 1.24], [.25, 1.38], [.265, 1.5], [.23, 1.58], [.09, 1.63], [0, 1.64]]), top, 0, 0, 0, 1, 1, .66);
+  add(m, new T.TorusGeometry(.19, .022, 6, 20).rotateX(Math.PI / 2), gold, 0, 1.015, -.005, 1, 1, .7);
+  for (const s of [-1, 1]) { add(m, ball, top, s * .1, 1.39, .1, .108, .1, .098); add(m, ball, jeans, s * .115, .87, -.13, .145, .14, .125); }
+  add(m, new T.CylinderGeometry(.062, .075, .14, 10), skin, 0, 1.67, 0);
+  /* face */
+  add(m, ball, skin, 0, 1.84, .005, .165, .2, .16);
+  for (const s of [-1, 1]) {
+    add(m, ball, white, s * .062, 1.855, .15, .03, .018, .012); add(m, ball, cm(0x3a2012), s * .062, 1.855, .161, .013, .015, .006);
+    add(m, BOX, shade, s * .064, 1.879, .153, .066, .014, .008); add(m, BOX, ink, s * .066, 1.869, .161, .07, .009, .006); add(m, BOX, ink, s * .104, 1.876, .148, .026, .008, .008).rotation.z = s * .6;
+    add(m, BOX, ink, s * .066, 1.908, .152, .074, .011, .008).rotation.z = -s * .12;
+    add(m, ball, blush, s * .092, 1.805, .128, .028, .018, .014);
+    add(m, new T.TorusGeometry(.036, .008, 5, 12), gold, s * .17, 1.77, .02).rotation.y = Math.PI / 2;
+  }
+  add(m, ball, skin, 0, 1.815, .165, .018, .028, .02);
+  add(m, ball, lips, 0, 1.762, .148, .05, .014, .02); add(m, ball, lips, 0, 1.744, .145, .042, .018, .022);
+  /* long hair: crown, a fall down her back to the waist, locks over each shoulder */
+  add(m, new T.SphereGeometry(1, 18, 12, 0, 6.283, 0, 1.55), hair, 0, 1.875, -.012, .188, .19, .19).rotation.x = -.28;
+  add(m, ball, hair, 0, 1.83, -.085, .19, .2, .12);
+  add(m, lathe([[0, 1.14], [.12, 1.17], [.2, 1.34], [.19, 1.56], [.17, 1.76], [.13, 1.93], [0, 1.99]]), hair, 0, 0, -.165, 1.05, 1, .42);
+  for (const s of [-1, 1]) { add(m, new T.CapsuleGeometry(.045, .2, 3, 8), hair, s * .165, 1.77, .02, 1, 1, 1.3); add(m, new T.CapsuleGeometry(.036, .2, 3, 8), hair, s * .19, 1.54, .07, 1, 1, 1).rotation.z = s * .16; }
+  add(m, ball, hair, -.06, 1.985, .085, .12, .05, .09).rotation.z = .3;
+  /* slimmer arms and shaped legs */
+  for (const [i, a] of m.arms.entries()) {
+    a.position.x = (i ? 1 : -1) * .31; a.position.y = 1.52; for (const o of [...a.children]) if (o !== m.gun) a.remove(o);
+    add(a, ball, top, 0, -.02, 0, .078, .085, .082); add(a, new T.CylinderGeometry(.052, .042, .34, 10), skin, 0, -.21, 0); add(a, new T.CylinderGeometry(.042, .03, .3, 10), skin, 0, -.52, 0); add(a, ball, skin, 0, -.7, 0, .04, .06, .03);
+  }
+  for (const l of m.legs) {
+    l.position.x *= .82; for (const o of [...l.children]) l.remove(o);
+    add(l, new T.CylinderGeometry(.125, .085, .46, 12), jeans, 0, -.22, 0); add(l, new T.CylinderGeometry(.085, .052, .38, 12), jeans, 0, -.63, 0); add(l, ball, jeans, 0, -.45, 0, .086, .08, .086);
+    add(l, BOX, cm(0x14151a), 0, -.86, .05, .13, .09, .27); add(l, BOX, cm(0x14151a), 0, -.82, -.05, .09, .12, .08);
+  }
 }
 if (save.partner && !PARTNERS[save.partner]) save.partner = 'lucia';
 if (mate) feminine(mate.mesh);

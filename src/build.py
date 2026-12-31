@@ -49,6 +49,7 @@ MODULES = [
     ('engine15.js', 'Birds and street life'),             # drying puddles, full-detail traffic, Lucia, gun panic, birds and street items, home together
     ('modules/vehicle-steps.js', ''),
     ('modules/car-lights.js', ''),
+    ('modules/water.js', ''),
     ('modules/gpu-recovery.js', ''),
     ('modules/controls.js', ''),
     ('modules/key-hints.js', ''),

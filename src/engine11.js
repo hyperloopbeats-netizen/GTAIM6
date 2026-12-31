@@ -44,10 +44,10 @@ function buildRadio() {
   const filt = (type, f, q = .7, g = 0) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = g; return n; };
   const hp = filt('highpass', 240), peak = filt('peaking', 1800, .9, 5), lp = music.lp = filt('lowpass', 4800), comp = ac.createDynamicsCompressor();
   comp.threshold.value = -24; comp.ratio.value = 5; wet.gain.value = 0;
-  bus.connect(dry).connect(ac.destination); bus.connect(hp).connect(peak).connect(lp).connect(comp).connect(wet).connect(ac.destination);
+  bus.connect(dry).connect(music.master); bus.connect(hp).connect(peak).connect(lp).connect(comp).connect(wet).connect(music.master);
   const buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), data = buf.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (Math.random() < .002 ? 1 : .12);
-  const hiss = ac.createBufferSource(); hiss.buffer = buf; hiss.loop = true; music.hiss = ac.createGain(); music.hiss.gain.value = 0; hiss.connect(filt('bandpass', 3200, .5)).connect(music.hiss).connect(ac.destination); hiss.start();
+  const hiss = ac.createBufferSource(); hiss.buffer = buf; hiss.loop = true; music.hiss = ac.createGain(); music.hiss.gain.value = 0; hiss.connect(filt('bandpass', 3200, .5)).connect(music.hiss).connect(music.master); hiss.start();
   for (const d of music.decks) if (!d.raw) { d.g.disconnect(); d.g.connect(bus); }
   music.synthG.disconnect(); music.synthG.connect(bus);
 }
@@ -316,7 +316,7 @@ const die = n => `<i class="die">${'⚀⚁⚂⚃⚄⚅'[n - 1]}</i>`;
 const cz_ = document.createElement('div'); cz_.id = 'casino'; cz_.hidden = true;
 cz_.innerHTML = '<div class="box"><h2 id="cztitle"></h2><p id="czrule"></p><div id="czstage"></div><div id="czchips"></div><p id="czmsg"></p><div id="czopts"></div><div id="czstake"></div><div class="foot"><button id="czleave">Leave the table</button></div></div>';
 document.body.appendChild(cz_);
-let stake = 10, czGame = null, czBusy = false, czHand = null, czT = null;
+let stake = 10, czBusy = false, czHand = null, czT = null;
 const CZ = id => $(id);
 function closeCasino() { if (czHand) { czHand = null; } czBusy = false; clearTimeout(czT); clearInterval(czT); cz_.hidden = true; state = 'play'; }
 CZ('czleave').onclick = closeCasino;
@@ -442,7 +442,7 @@ const GAMES = {
 };
 function openCasino(id) {
   if (state !== 'play') return;
-  const [name, rule, setup] = GAMES[id]; czGame = id; czHand = null; czBusy = false; state = 'phone'; firing = false; if (document.pointerLockElement) document.exitPointerLock();
+  const [name, rule, setup] = GAMES[id]; czHand = null; czBusy = false; state = 'phone'; firing = false; if (document.pointerLockElement) document.exitPointerLock();
   CZ('czchips').innerHTML = ''; CZ('cztitle').textContent = name; CZ('czrule').textContent = rule; msg(''); drawStake(); setup(); cz_.hidden = false;
 }
 const casinoFx = { wheels: [], dice: [], cardsMoving: [], screens: [] };
@@ -574,7 +574,6 @@ const bigKinds = [null,
 ];
 const BIGN = 90;
 const bigMesh = bigKinds.map(k => k && { n: 0, parts: k.map(([geo, m]) => { const im = new T.InstancedMesh(geo, m === 'tint' ? mat(0xffffff, { roughness: .3, metalness: .4 }) : m, BIGN); im.frustumCulled = false; im.castShadow = true; im.userData.tint = m === 'tint'; if (m === 'tint') for (let i = 0; i < BIGN; i++) im.setColorAt(i, gC.setHex(0xffffff)); scene.add(im); return im; }) });
-function bigPut(q, m) { const k = bigMesh[q.kind]; if (k.n >= BIGN) return; for (const im of k.parts) { im.setMatrixAt(k.n, m); if (im.userData.tint) im.setColorAt(k.n, gC.setHex(BUSC[q.type] ?? q.color)); } k.n++; }
 function bigFlush() { for (const k of bigMesh) if (k) { for (const im of k.parts) { im.count = k.n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } k.n = 0; } }
 /* cyclists ride the kerb side of every road */
 const CYC = TOUCH ? 90 : 130;
@@ -625,7 +624,7 @@ function setQuality(level) {
   const size = level ? (TOUCH ? 1536 : 2048) : 1024;
   if (size !== shadowSize) { shadowSize = size; sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; renderer.shadowMap.needsUpdate = true; }
 }
-setQuality(save.quality === 'smooth' ? 0 : 1);
+setQuality(save.quality === 'smooth' || (save.quality !== 'high' && DEVICE === 'low') ? 0 : 1);
 let lagFor = 0;
 daemon('quality', 1, () => { if (save.quality === 'high' || save.quality === 'smooth') return; lagFor = gov.fps < 27 ? lagFor + 1 : gov.fps > 50 ? lagFor - 1 : lagFor; lagFor = clamp(lagFor, -8, 8); if (lagFor >= 6) setQuality(0); else if (lagFor <= -8) setQuality(1); });
 const moonCol = new T.Color(0x9ab4ff);

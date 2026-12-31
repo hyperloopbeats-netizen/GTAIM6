@@ -2,7 +2,7 @@
    ENGINE 4: black glass HUD and touch controls
    ================================================================================ */
 if (TOUCH) {
-  const app = $('app'), hud = document.querySelector('.hud'), touch = $('touch');
+  const hud = document.querySelector('.hud'), touch = $('touch');
   const el = (id, cls, ...kids) => { const d = document.createElement('div'); d.id = id; if (cls) d.className = cls; d.append(...kids); return d; };
   const ICON = {
     fire: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>',

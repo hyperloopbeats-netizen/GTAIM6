@@ -294,10 +294,12 @@ function unlockMusic() {
   if (music.ac) { if (music.ac.state !== 'running' && state !== 'paused') music.ac.resume(); return; }
   try {
     const ac = music.ac = new (window.AudioContext || window.webkitAudioContext)();
-    music.synthG = ac.createGain(); music.synthG.gain.value = 0; music.synthG.connect(ac.destination); music.next = ac.currentTime;
+    /* everything this context plays goes through one gain, for the mixer and for lowering music under dialogue */
+    music.master = ac.createGain(); music.master.connect(ac.destination);
+    music.synthG = ac.createGain(); music.synthG.gain.value = 0; music.synthG.connect(music.master); music.next = ac.currentTime;
     music.decks = [0, 1].map(() => {
       const el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); const d = { el, g: ac.createGain(), mood: null, url: '' };
-      d.g.gain.value = 0; try { ac.createMediaElementSource(el).connect(d.g).connect(ac.destination); } catch (e) { d.raw = true; }
+      d.g.gain.value = 0; try { ac.createMediaElementSource(el).connect(d.g).connect(music.master); } catch (e) { d.raw = true; }
       el.src = SILENT; el.play().catch(() => {});
       el.onended = () => { if (d.mood) { nextTrack(d.mood); } };
       return d;
@@ -435,6 +437,7 @@ updateCamera = dt => {
   const dir = new T.Vector3(-Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), -Math.cos(camYaw) * Math.cos(camPitch));
   const d = Math.max(1, rayWorld(rig.f, dir, rig.d) - .35);
   camPos.copy(rig.f).addScaledVector(dir, d); camPos.y = Math.max(.4, camPos.y); camera.position.copy(camPos);
+  if (save.shake === false) shake = 0;
   if (shake > 0) { camera.position.x += rand(-shake, shake) * .4; camera.position.y += rand(-shake, shake) * .4; shake = Math.max(0, shake - dt * 2.5); }
   camera.lookAt(rig.f.clone().addScaledVector(dir, -20));
 };
@@ -475,8 +478,9 @@ void main(){
   gl_FragColor.rgb=mix(o,n,amount);
 }` }));
 fxQuad.frustumCulled = false; fxScene.add(fxQuad);
-const gov = { scale: 1, t: 0, n: 0, last: 0, fps: 60, calls: 0 };
+const gov = { scale: DEVICE === 'low' ? .8 : 1, t: 0, n: 0, last: 0, fps: 60, calls: 0 };
 let fxRT = null; const fxSize = new T.Vector2();
+const FX_TARGET = { type: TARGET_TYPE, samples: renderer.capabilities.isWebGL2 ? (TOUCH ? 2 : 4) : 0 };
 const fpsEl = document.createElement('div'); fpsEl.id = 'fps'; document.body.appendChild(fpsEl);
 renderer.shadowMap.autoUpdate = false; let shadowTick = 0;
 function present() {
@@ -484,14 +488,14 @@ function present() {
   if (ms > 0 && ms < 250) { gov.t += ms; gov.n++; }
   if (gov.t > 1500) {
     const avg = gov.t / gov.n; gov.fps = 1000 / avg; gov.t = gov.n = 0;
-    if (state === 'play') { if (avg > 19.5) gov.scale = Math.max(.65, gov.scale - .08); else if (avg < 17.5) gov.scale = Math.min(1, gov.scale + .04); }
-    if (save.fps) fpsEl.textContent = `${Math.round(gov.fps)} fps · ${Math.round(gov.scale * 100)}% res`;
+    if (save.quality === 'high') gov.scale = 1; else if (state === 'play') governScale(gov, avg);
+    if (save.fps) fpsEl.textContent = `${Math.round(gov.fps)} fps · ${Math.round(gov.scale * 100)}% res` + (gov.cap ? ` · capped at ${Math.round(1000 / gov.cap)}` : '');
   }
   fpsEl.hidden = !save.fps;
   renderer.shadowMap.needsUpdate = !TOUCH || (shadowTick++ & 1) === 0;
   renderer.getDrawingBufferSize(fxSize);
   const w = Math.max(2, Math.round(fxSize.x * gov.scale)), h = Math.max(2, Math.round(fxSize.y * gov.scale));
-  if (!fxRT) { fxRT = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: TOUCH ? 2 : 4 }); fxU.map.value = fxRT.texture; fxRT.depthTexture = new T.DepthTexture(w, h); fxU.depth.value = fxRT.depthTexture; }
+  if (!fxRT) { fxRT = new T.WebGLRenderTarget(w, h, FX_TARGET); fxU.map.value = fxRT.texture; fxRT.depthTexture = new T.DepthTexture(w, h); fxU.depth.value = fxRT.depthTexture; }
   else if (fxRT.width !== w || fxRT.height !== h) fxRT.setSize(w, h);
   fxU.texel.value.set(1 / w * Math.max(1, renderer.getPixelRatio()), 1 / h * Math.max(1, renderer.getPixelRatio())); fxU.near.value = camera.near; fxU.far.value = camera.far; fxU.blur.value = save.blur === false ? 0 : 1;
   const want = 20 + Math.hypot(camera.position.x - P.x, camera.position.y - P.y, camera.position.z - P.z) + (P.aim ? 60 : 0) + Math.max(0, camera.position.y - 12) * 3; fxU.focus.value += (want - fxU.focus.value) * .1;

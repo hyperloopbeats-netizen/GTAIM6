@@ -756,7 +756,7 @@ function carKit(type) {
   carKits.set(type, k); return k;
 }
 const glowPt = (color, size) => new T.PointsMaterial({ map: blobTex, color, size, transparent: true, opacity: .85, depthWrite: false, blending: T.AdditiveBlending });
-const glowWM = glowPt(0xfff0c0, 1.5), glowRM = glowPt(0xff2020, 1.1), hairM14 = cm(0x20140c);
+const glowWM = glowPt(0xfff0c0, 1.5), glowRM = glowPt(0xff2020, 1.1);
 function detail14(c) {
   if (c.d14 || !isCarBody(c) || !c.cabMesh) return c;
   const k = carKit(c.type), m = new T.Group(), add = (geo, mt) => { const o = new T.Mesh(geo, mt); m.add(o); return o; };

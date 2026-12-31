@@ -55,7 +55,7 @@ const stucco = worldShader(mat(0x1a1a1e, { roughness: .95 }), 'stucco', `{ vec2 
 const timber = worldShader(mat(0x9a6434, { roughness: .45 }), 'timber', `{ vec2 u = vec2(vSW.x + vSW.z, vSW.y); float k = floor(u.x * 4.2), f = fract(u.x * 4.2); diffuseColor.rgb *= (.72 + .5 * sh_(vec2(k, 3.))) * (.85 + .3 * sn_(vec2(u.x * 46., u.y * 2.3))) * smoothstep(.0, .09, f); }`);
 const gold = mat(0xd9b25a, { metalness: 1, roughness: .24 });
 const homeGlass = paneM.clone(); homeGlass.opacity = .2; homeGlass.color.setHex(0x9fd6ee); homeGlass.depthWrite = false;
-const trim10 = gold, homeTop = new T.Group(), upper = new T.Group(); scene.add(homeTop, upper);
+const homeTop = new T.Group(), upper = new T.Group(); scene.add(homeTop, upper);
 const hbox = (x0, x1, z0, z1, y0, y1, m = stucco, parent = scene) => box(x1 - x0, y1 - y0, z1 - z0, m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, parent);
 const hsolid = (x0, x1, z0, z1, y1 = 8, m = stucco) => { hbox(x0, x1, z0, z1, 0, y1, m); solid10(x0, x1, z0, z1, y1); };
 /* a full-height window wall with slim gold frames; along x when flatZ, else along z */
@@ -227,7 +227,7 @@ const STALLS = [['Sunny Scoops', 'Ice cream', 8], ['Wave Rider', 'Board wax', 20
 const shopX = [];
 for (let x = -X1 + 24, n = 0; x < X1 - 20; x += 24) {
   if (Math.abs(x) < 20 || (x > WP.x0 - 10 && x < WP.x0 + 20) || Math.abs(x - 0) < 1) continue;
-  const [name, item, price] = STALLS[n % STALLS.length], c = [0xe8556a, 0x2fa3c0, 0xf2a134, 0x52a866, 0x8e5bd0][n % 5], z = EDGE - 2 + 6;
+  const [name, item, price] = STALLS[n % STALLS.length], c = [0xe8556a, 0x2fa3c0, 0xf2a134, 0x52a866, 0x8e5bd0][n % 5];
   const zz = EDGE - 1;
   block10(11, 3.4, .3, cm(c), x, 1.7, zz - 2.2, true); for (const e of [-1, 1]) block10(.3, 3.4, 4, cm(c), x + e * 5.4, 1.7, zz - .3, true);
   block10(9, 1.05, .8, white10, x, .52, zz + 1.2, true); block10(9.2, .1, 1, deckM, x, 1.1, zz + 1.2);
@@ -364,7 +364,7 @@ const flowGeo = [
   [mergeG([-.62, .62].map(x => new T.BoxGeometry(.4, .16, .08).translate(x, .78, 2.17)).concat([-.62, .62].map(x => new T.BoxGeometry(.46, .035, .09).translate(x, .9, 2.17)), [-.99, .99].flatMap(x => [-.35, .55].map(z => new T.BoxGeometry(.04, .05, .24).translate(x, .98, z))))), lit(0xfff1c8)],
   [mergeG([-.66, .66].map(x => new T.BoxGeometry(.4, .14, .08).translate(x, .86, -2.17)).concat([new T.BoxGeometry(1.7, .045, .07).translate(0, .98, -2.16)])), lit(0xff2a30)]];
 const flowMesh = flowGeo.map(([g, m, tint]) => { const im = new T.InstancedMesh(g, m, FLOW + 40); im.frustumCulled = false; if (tint) for (let i = 0; i < FLOW + 40; i++) im.setColorAt(i, new T.Color(0xffffff)); scene.add(im); return im; });
-const fO = new T.Object3D(), fC = new T.Color(); let lightT = 0, shown = 0;
+let lightT = 0, shown = 0;
 function promote(q, p) {
   const c = makeCar(q.type, p.x, p.z, p.yaw, q.color), l = q.lane; q.real = c;
   if (l.city) { const dir = DIRS.findIndex(([dx, dz]) => l.axis === 'x' ? dx === l.dir && !dz : dz === l.dir && !dx), cross = clamp(Math.round((q.s + HALF) / CELL + l.dir * .5), 0, N), road = clamp(Math.round((l.fixed + HALF) / CELL), 0, N); c.driver = 'ai'; c.ai = { i: l.axis === 'x' ? cross : road, j: l.axis === 'x' ? road : cross, dir, stuck: 0 }; const f = Math.min(q.v, 9); c.vx = Math.sin(p.yaw) * f; c.vz = Math.cos(p.yaw) * f; }
@@ -465,7 +465,7 @@ updatePlayer = dt => {
     P.x = q.x; P.z = q.z; P.y = Math.max(0, q.y - .7); P.yaw = Math.atan2(t.x, t.z); P.mesh.position.set(q.x, q.y - .9, q.z); P.mesh.rotation.order = 'YXZ'; P.mesh.rotation.set(-1.1, P.yaw, 0); camYaw += angDiff(P.yaw, camYaw) * Math.min(1, dt * 4);
     if (s.t >= 1) { P.slide = null; P.mesh.rotation.set(0, P.yaw, 0); Audio_.noise(.5, .3, 900); banner('Splash!', '', '#3fe0ff', 1.2); } return;
   }
-  const before = floorNo, was = P.y;
+  const before = floorNo;
   _updatePlayer10(dt);
   if (P.car) { floorNo = 0; return; }
   /* floors of your house */

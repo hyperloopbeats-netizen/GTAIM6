@@ -161,3 +161,9 @@ body.win #ctx{display:none}
 #czchips i{width:22px;height:22px;margin-left:-6px;border-radius:50%;background:#d6453d;border:3px dashed #fff;box-shadow:0 2px 3px #0008}
 #czchips i:nth-child(3n){background:#2e7dd1}#czchips i:nth-child(3n+1){background:#2fa37b}
 #czchips b{margin-left:10px;font-size:13px;color:#f2c14e}
+#edit14{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 168px);z-index:30;width:min(360px,94vw);padding:8px;border-radius:14px;background:#08090dcc;border:1px solid #d9b25a88;text-align:center;font-family:'Barlow Condensed',sans-serif}
+#edit14 b{display:block;color:#f4e2b4;font-size:16px;letter-spacing:.06em;margin-bottom:6px}
+#edit14 div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#edit14 button{min-height:36px;padding:4px 2px;border-radius:9px;border:1px solid #ffffff2e;background:#14161d;color:#f1ece2;font:700 14px 'Barlow Condensed',sans-serif;touch-action:manipulation}
+#edit14 button:active{border-color:#3fe0c5;box-shadow:0 0 10px #3fe0c5}
+#edit14[hidden]{display:none}

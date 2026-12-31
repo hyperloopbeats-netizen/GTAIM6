@@ -45,6 +45,7 @@ MODULES = [
     ('modules/dialog.js', ''),                            # dialogs and settingBtn(); after engine11, which builds the Settings tab
     ('engine12.js', 'Traffic'),                           # solid traffic, carjacking, tills, more guns
     ('engine13.js', 'Residents and gardens'),             # falls, residents, gardens, casino tables, fixtures, hunger
+    ('engine14.js', 'Homes, lots and garages'),           # residence, parking lots, body shops, stadium gates, routed citizens, car and bike detail
     ('modules/vehicle-steps.js', ''),
     ('modules/gpu-recovery.js', ''),
     ('modules/controls.js', ''),

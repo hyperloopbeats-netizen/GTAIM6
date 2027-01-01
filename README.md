@@ -29,7 +29,7 @@ CI fails when they don't match the source.
 1. `python3 src/build.py --check`: the committed `index.html` and `assets/` match the source
 2. a parse of the built script
 3. `node dup.js` (from `src/`): no name is declared twice
-4. `node --test tests/*.test.js`: unit tests for the save layer, frame timing, the resolution governor and key names
+4. `node --test tests/*.test.js`: unit tests for the save layer, frame timing, the resolution governor, key names and the sun core levels
 5. ESLint (`eslint.config.mjs`) on the built script: no undefined or unused names
 
 GitHub Actions runs the same script on every pull request (`.github/workflows/check.yml`).
@@ -40,6 +40,7 @@ All game files share one scope: `build.py` joins them into a single script, in t
 
 - `save.js`, `timing.js`, `keys.js` – small helpers with no game state, tested in `tests/`
 - `surf.js` – brick, stone, pavement and puddle shaders
+- `shader-one-config.js` – how the sun core backdrop looks in each part of the game; `modules/shader-one.js` holds the shader and `modules/backdrop.js` drives it. Open the game with `#dev` to make a bad level stop with an error
 - `game.js` – the core: city, people, cars, missions, HUD
 - `engine*.js`, `art.js`, `modules/*.js` – feature modules, inserted into the core in the order of `MODULES` in `build.py`
 

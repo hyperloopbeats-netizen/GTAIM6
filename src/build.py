@@ -6,6 +6,7 @@ python3 src/build.py --check only checks that the committed index.html matches t
 The game is one script made of plain files that share a single scope:
   save.js, timing.js, keys.js   small helpers with tests in tests/, loaded first
   surf.js                       brick, stone, pavement and puddle shaders
+  shader-one-config.js          levels for the sun core backdrop and their check
   game.js                       the core: city, people, cars, missions, HUD
   MODULES below                 feature modules, inserted into the core in this order
   loading.js                    the loading screen; build.py puts a step between modules so it can be drawn
@@ -27,7 +28,7 @@ import sys
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
-HELPERS = ['save.js', 'timing.js', 'keys.js', 'surf.js']
+HELPERS = ['save.js', 'timing.js', 'keys.js', 'surf.js', 'shader-one-config.js']
 CORE = 'game.js'
 # (file, what the loading screen says while it runs)
 MODULES = [
@@ -68,6 +69,8 @@ MODULES = [
     ('modules/achievements.js', ''),
     ('modules/vfx.js', ''),
     ('modules/hud.js', ''),
+    ('modules/shader-one.js', ''),
+    ('modules/backdrop.js', ''),
 ]
 CSS = ['glass.css', 'theme.css', 'ui.css', 'hud.css']
 # The pictures (about 670 KB) are served as their own file, so the page is a third smaller and the browser keeps

@@ -4657,6 +4657,46 @@ const PAVE_FRAG = (slabs, puddle) => `{
 const WET_AFTER = 'roughnessFactor = mix(roughnessFactor, .015, wet_); metalnessFactor = mix(metalnessFactor, .96, wet_);';
 const roadify = m => worldShader(m, 'road', PAVE_FRAG(false, true), WET_AFTER);
 const walkify = m => worldShader(m, 'walk', PAVE_FRAG(true, true), WET_AFTER);
+/* =================================================================
+   SHADER ONE LEVELS: how the sun core looks in each part of the game,
+   and the check that a level is well formed.
+   Plain data and functions, tested in tests/shader-one.test.js.
+   ================================================================= */
+const SHADER_ONE_DEFAULT = {
+  arms: 3, depth: 5, speed: 1,
+  day: .4, night: .75,                       // strength of the core
+  coverDay: .18, coverNight: .5,            // how much of the real sky it hides
+  low: [.01, .1, .22], high: [.92, .52, .12], core: [1, .88, .55], shock: [.25, .65, 1],
+};
+const SHADER_ONE_LEVELS = {
+  city: {},
+  mission: { arms: 4, speed: 1.15 },
+  portal: { arms: 6, speed: 1.6, day: .62, night: 1, high: [.2, .85, .9], core: [.75, 1, .95] },   // blended in near the objective beam
+  boss1: { arms: 5, speed: 1.5, day: .7, night: .95, coverDay: .4, low: [.14, .02, .1], high: [.9, .2, .18] },
+  boss2: { arms: 6, speed: 2, day: .8, night: 1, coverDay: .5, low: [.18, .01, .07], high: [1, .14, .12], core: [1, .6, .35] },
+  boss3: { arms: 8, speed: 2.6, day: .9, night: 1, coverDay: .6, low: [.2, 0, .03], high: [1, .05, .05], core: [1, .45, .3], shock: [1, .35, .3] },
+  interior: { day: 0, night: 0 },
+};
+const SHADER_ONE_RANGES = { arms: [2, 8], depth: [2, 10], speed: [0, 4], day: [0, 1], night: [0, 1], coverDay: [0, 1], coverNight: [0, 1] };
+const SHADER_ONE_COLOURS = ['low', 'high', 'core', 'shock'];
+/* returns a complete level. A bad or unknown field throws when strict (tests, #dev); otherwise it is reported
+   through warn and the default is used, so a typo never stops the game */
+function validateShaderOneLevelConfig(config, { strict = false, warn = () => {} } = {}) {
+  const out = { ...SHADER_ONE_DEFAULT };
+  const bad = text => { if (strict) throw new Error('Shader One level: ' + text); warn('Shader One level: ' + text); };
+  if (!config || typeof config !== 'object' || Array.isArray(config)) { bad('the level is not an object'); return out; }
+  for (const [key, value] of Object.entries(config)) {
+    const range = SHADER_ONE_RANGES[key];
+    if (range) {
+      if (Number.isFinite(value) && value >= range[0] && value <= range[1]) out[key] = value;
+      else bad(`${key} should be a number from ${range[0]} to ${range[1]}, not ${value}`);
+    } else if (SHADER_ONE_COLOURS.includes(key)) {
+      if (Array.isArray(value) && value.length === 3 && value.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) out[key] = [...value];
+      else bad(`${key} should be three numbers from 0 to 1`);
+    } else bad(`unknown field ${key}`);
+  }
+  return out;
+}
 await loadStep(0, 16, 'Building the city');
 const T = window.THREE;
 const $ = id => document.getElementById(id);
@@ -14124,6 +14164,263 @@ const ACT_ONE_JOBS = MISSIONS.length;
     } else speedSig = '';
   };
 }
+/* ================================================================================
+   SHADER ONE: the Digital Sun Core backdrop. Only the shader, its material, its
+   full-screen quad and the functions that feed it: no animation loop, no DOM, no
+   listeners. modules/backdrop.js connects it to the game
+   ================================================================================ */
+const SHADER_ONE_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.999999, 1.0);   /* just inside the far plane */
+  }
+`;
+
+const SHADER_ONE_FRAGMENT = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+
+  uniform vec2 u_resolution;
+  uniform float u_dpr;
+  uniform float u_time;
+  uniform float u_bass;
+  uniform float u_arms;
+  uniform float u_depth;
+  uniform vec2 u_mouse;
+  uniform vec2 u_shockwave;
+  uniform float u_shockwaveTime;
+
+  uniform vec2 u_foldBias;
+  uniform vec2 u_juliaOffset;
+  uniform vec3 u_colLow;
+  uniform vec3 u_colHigh;
+  uniform vec3 u_colCore;
+  uniform vec3 u_shockColor;
+
+  uniform vec2 u_center;
+  uniform float u_opacity;
+  uniform float u_cover;
+
+  #define PI 3.14159265359
+
+  vec2 complexMul(vec2 a, vec2 b) {
+    return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
+  }
+
+  float getFractalDensity(vec2 p, float rot, float arms, float maxDepth) {
+    float accum = 0.0;
+    float scale = 1.0;
+    vec2 z = p;
+
+    float c = cos(rot);
+    float s = sin(rot);
+    mat2 rotMat = mat2(c, -s, s, c);
+    z = rotMat * z;
+
+    for (int i = 0; i < 10; i++) {
+      if (float(i) >= maxDepth) break;
+
+      float angle = atan(z.y, z.x);
+      float radius = length(z);
+      angle = mod(angle + PI / arms, 2.0 * PI / arms) - PI / arms;
+      z = vec2(cos(angle), sin(angle)) * radius;
+
+      z = abs(z) - u_foldBias * (1.0 + u_bass * 0.25);
+      z = complexMul(z, z) - u_juliaOffset;
+
+      accum += sin(z.x * 4.0 + u_time * 0.4) * cos(z.y * 4.0 - u_time * 0.25) / scale;
+      scale *= 1.4;
+    }
+
+    return abs(accum);
+  }
+
+  void main() {
+    vec2 fragCoord = vUv * u_resolution;
+    vec2 st = (fragCoord - 0.5 * u_resolution) / max(min(u_resolution.x, u_resolution.y), 1.0);
+
+    vec2 mouseOffset = (u_mouse / max(u_resolution, vec2(1.0)) - 0.5) * 0.25;
+    st += mouseOffset - u_center;
+
+    float time = u_time * 0.12;
+    float r = length(st);
+    if (r > 0.69 && u_shockwaveTime > 0.72) discard;   /* nothing to show out here: skip the fractal */
+
+    float coreGlow = 0.07 / (r + 0.04 + u_bass * 0.15);
+
+    float shockDist = length(fragCoord - u_shockwave) / max(u_dpr, 1.0);
+    float shockWave =
+      (1.0 - smoothstep(0.0, 35.0, abs(shockDist - u_shockwaveTime * 320.0))) *
+      max(0.0, 1.0 - u_shockwaveTime * 1.4);
+
+    float depthParam = clamp(u_depth, 2.0, 10.0);
+    float fractalPattern = getFractalDensity(st, time * 0.4, u_arms, depthParam);
+
+    float dust = smoothstep(
+      0.93,
+      1.0,
+      fract(sin(dot(st * r, vec2(12.9898, 78.233))) * 43758.5453)
+    );
+
+    vec3 color = mix(u_colLow, u_colHigh, clamp(fractalPattern * 1.4 + r * 0.45, 0.0, 1.0));
+    color += u_colCore * coreGlow * (1.0 + u_bass * 1.5);
+    color += vec3(0.6, 0.85, 1.0) * dust * (0.08 + u_bass * 0.6);
+    color += u_shockColor * shockWave * 2.2;
+
+    /* premultiplied: u_cover says how much of the real sky the core hides (little by day, most of it at night) */
+    float fall = clamp(1.0 - r * 1.45, 0.0, 1.0);
+    fall *= fall;
+    float a = u_opacity * max(fall, shockWave);
+    gl_FragColor = vec4(pow(max(color, 0.0), vec3(2.2)) * a, a * u_cover);
+    #include <colorspace_fragment>
+  }
+`;
+
+function createShaderOneMaterial(initial = {}) {
+  const v2 = (x, y) => ({ value: new T.Vector2(x, y) }), colour = (r, g, b) => ({ value: new T.Color(r, g, b) });
+  return new T.ShaderMaterial({
+    vertexShader: SHADER_ONE_VERTEX,
+    fragmentShader: SHADER_ONE_FRAGMENT,
+    depthTest: true, depthWrite: false, transparent: true, premultipliedAlpha: true, fog: false,
+    uniforms: {
+      u_resolution: v2(1, 1), u_dpr: { value: 1 }, u_time: { value: 0 }, u_bass: { value: 0 },
+      u_arms: { value: initial.arms ?? 3 }, u_depth: { value: initial.depth ?? 5 },
+      u_mouse: v2(.5, .5), u_shockwave: v2(-2000, -2000), u_shockwaveTime: { value: 999 },
+      u_foldBias: v2(.32, .14), u_juliaOffset: v2(.38, .12),
+      u_colLow: colour(.01, .1, .22), u_colHigh: colour(.92, .52, .12), u_colCore: colour(1, .88, .55), u_shockColor: colour(.25, .65, 1),
+      u_center: v2(0, .36), u_opacity: { value: 0 }, u_cover: { value: .3 },
+    },
+  });
+}
+/* the quad goes in the scene on its own layer, so only the player's camera sees it (not the reflection probe) */
+function createShaderOneBackdrop(material) {
+  const mesh = new T.Mesh(new T.PlaneGeometry(2, 2), material);
+  mesh.frustumCulled = false; mesh.renderOrder = -1000; mesh.visible = false; mesh.layers.set(1);
+  return mesh;
+}
+function resizeShaderOne(material, width, height, dpr = 1) {
+  const u = material.uniforms;
+  u.u_resolution.value.set(Math.max(1, width * dpr), Math.max(1, height * dpr));
+  u.u_dpr.value = dpr;
+}
+/* x and y in drawing-buffer pixels, counted from the bottom left */
+function triggerShaderOneShockwave(material, xPx, yPx) {
+  const u = material.uniforms;
+  u.u_shockwave.value.set(xPx, yPx);
+  u.u_shockwaveTime.value = 0;
+}
+/* speed scales the clock itself: multiplying inside the shader would make the pattern jump when it changes */
+function stepShaderOne(material, dtSeconds, { speed = 1, bass, mouse } = {}) {
+  const u = material.uniforms;
+  u.u_time.value += dtSeconds * speed;
+  u.u_shockwaveTime.value += dtSeconds;
+  if (typeof bass === 'number') u.u_bass.value = bass;
+  if (mouse) u.u_mouse.value.set(mouse.x, mouse.y);
+}
+/* ================================================================================
+   BACKDROP: puts the Shader One sun core in the sky and drives it from the game:
+   music (bass), looking around (parallax), explosions (shockwaves), the objective
+   beam (portal) and the boss fights (phases). It runs inside tick; no loop of its own
+   ================================================================================ */
+const hooksSun = {};
+{
+  const strict = location.hash === '#dev';
+  const levels = {};
+  const loadLevel = name => (levels[name] = validateShaderOneLevelConfig(SHADER_ONE_LEVELS[name], { strict, warn: m => console.warn(m) }));
+  const loadLevels = () => { for (const name in SHADER_ONE_LEVELS) loadLevel(name); };
+  loadLevels();
+
+  const material = createShaderOneMaterial(), u = material.uniforms, quad = createShaderOneBackdrop(material);
+  scene.add(quad); camera.layers.enable(1);
+  /* phones and the Low setting run fewer fractal steps */
+  const clampDepthMax = () => save.vfxQ === 'low' ? 4 : TOUCH ? 5 : 6;
+
+  /* ---- level load: a new game and each mission check the levels again ---- */
+  const _newGameSun = newGame; newGame = (...a) => { loadLevels(); return _newGameSun(...a); };
+  const _startMissionSun = startMission; startMission = (...a) => { loadLevels(); return _startMissionSun(...a); };
+
+  /* ---- bass: listen in on the game's own music and the music player ---- */
+  const taps = new Map(), bins = new Uint8Array(32);
+  const listen = (ac, node) => {
+    if (!ac || !node || taps.has(node)) return;
+    const an = ac.createAnalyser(); an.fftSize = 64; an.smoothingTimeConstant = .6; node.connect(an); taps.set(node, an);
+  };
+  function bassNow() {
+    listen(Audio_.ctx, Audio_.musicOut); listen(music.ac, music.master);
+    let best = 0;
+    for (const an of taps.values()) { an.getByteFrequencyData(bins); best = Math.max(best, (bins[0] + bins[1] + bins[2]) / 765); }
+    return best;
+  }
+
+  /* ---- shockwaves: from where the blast is on screen ---- */
+  const at = new T.Vector3();
+  let quiet = 0;
+  function shockAt(x, y, z) {
+    if (quiet > 0) return;
+    quiet = .25;
+    at.set(x, y, z).project(camera);
+    const behind = at.z > 1, w = u.u_resolution.value.x, h = u.u_resolution.value.y;
+    triggerShaderOneShockwave(material, behind ? w / 2 : (clamp(at.x, -1, 1) + 1) / 2 * w, behind ? h * .68 : (clamp(at.y, -1, 1) + 1) / 2 * h);
+  }
+  const _explodeSun = explode; explode = c => { _explodeSun(c); if (dist(c, P) < 140) shockAt(c.x, (c.y || 0) + 1, c.z); };
+  const _downSun = down; down = (...a) => { shockAt(P.x, P.y + 1, P.z); return _downSun(...a); };
+
+  /* ---- parallax: looking around leans the core, then it settles ---- */
+  const lean = { x: 0, y: 0 };
+  const _lookSun = look; look = (dx, dy) => { _lookSun(dx, dy); lean.x = clamp(lean.x + dx * .002, -.5, .5); lean.y = clamp(lean.y - dy * .002, -.5, .5); };
+
+  /* ---- which level the moment calls for ---- */
+  const startHp = new WeakMap();
+  function bossPhase() {
+    if (!M) return 0;
+    for (const p of M.enemies) {
+      if (!startHp.has(p)) startHp.set(p, p.hp);
+      const full = startHp.get(p);
+      if (full >= 200 && !p.dead) return p.hp > full * .66 ? 1 : p.hp > full * .33 ? 2 : 3;
+    }
+    return 0;
+  }
+
+  const now = { ...SHADER_ONE_DEFAULT, low: [...SHADER_ONE_DEFAULT.low], high: [...SHADER_ONE_DEFAULT.high], core: [...SHADER_ONE_DEFAULT.core], shock: [...SHADER_ONE_DEFAULT.shock] };
+  let phase = 0, portal = 0, level = 'city', size = '', bass = 0;
+  function updateBackdrop(dt) {
+    quiet -= dt;
+    const inside = INNER.on;
+    const p = bossPhase();
+    if (p > phase) shockAt(P.x, P.y + 6, P.z);
+    phase = p;
+    level = inside ? 'interior' : phase ? 'boss' + phase : M ? 'mission' : 'city';
+    const goal = levels[level];
+    portal = !inside && !phase && beam.visible ? clamp(1 - Math.hypot(beam.position.x - P.x, beam.position.z - P.z) / 70, 0, 1) : 0;
+
+    const k = Math.min(1, dt * (inside ? 6 : 1.5));
+    for (const key in SHADER_ONE_RANGES) now[key] = lerp(now[key], lerp(goal[key], inside ? goal[key] : levels.portal[key], portal), k);
+    for (const key of SHADER_ONE_COLOURS) for (let i = 0; i < 3; i++) now[key][i] = lerp(now[key][i], lerp(goal[key][i], levels.portal[key][i], portal), k);
+
+    const dark = clamp(darkness(), 0, 1), clear = 1 - weather.rain * .7;
+    u.u_opacity.value = lerp(now.day, now.night, dark) * clear;
+    u.u_cover.value = lerp(now.coverDay, now.coverNight, dark);
+    u.u_arms.value = Math.round(now.arms);
+    u.u_depth.value = clamp(Math.min(now.depth, clampDepthMax()), 2, 10);
+    u.u_colLow.value.setRGB(...now.low); u.u_colHigh.value.setRGB(...now.high); u.u_colCore.value.setRGB(...now.core); u.u_shockColor.value.setRGB(...now.shock);
+    quad.visible = u.u_opacity.value > .01;
+
+    const dpr = renderer.getPixelRatio(), key = innerWidth + 'x' + innerHeight + '@' + dpr;
+    if (key !== size) { size = key; resizeShaderOne(material, innerWidth, innerHeight, dpr); }
+    lean.x *= Math.exp(-dt * 1.5); lean.y *= Math.exp(-dt * 1.5);
+    const heard = bassNow();
+    bass = lerp(bass, heard, Math.min(1, dt * (heard > bass ? 18 : 5)));
+    const w = u.u_resolution.value.x, h = u.u_resolution.value.y;
+    stepShaderOne(material, dt, { speed: now.speed, bass, mouse: { x: w * (.5 + lean.x), y: h * (.5 + lean.y) } });
+  }
+  const _tickSun = tick;
+  tick = dt => { _tickSun(dt); updateBackdrop(dt); };
+
+  Object.assign(hooksSun, { material, quad, levels, state: () => ({ level, phase, portal, bass }), shockAt });   // for automated checks
+}
 if (save.mission > 0 || save.money !== 40) $('go').textContent = 'Continue';
 for (let i = 0; i < 14; i++) spawnTraffic(true);
 for (let i = 0; i < 34; i++) spawnPed(true);
@@ -14131,7 +14428,7 @@ for (let i = 0; i < 34; i++) spawnPed(true);
 makeCar('hatch', PLACES.garage.x + 14, PLACES.garage.z - 3, 0, 0xf2792e).keep = true;
 [[1, 6, 'sport'], [4, 2, 'truck'], [6, 6, 'sedan']].forEach(([i, j, t]) => makeCar(t, blockC(i), blockC(j), Math.PI / 2).keep = true);
 updateSky();
-window.GAME = { ...hooks11, ...hooks12, ...hooks13, ...hooks14, ...hooks15, colliders, flowCars, trains, stations, HM, FURN, placePiece, openHome, board, slides, get level() { return floorNo; }, get shown() { return shown; }, scene, halls, crowd, music, batched, gov, rig, clockSet: v => clock = v, offerSide, openMusic, addSongs, moodNow, units, swim, visit, beachfolk, travel, openWeapons, density: () => density, info: () => renderer.info.render, aim: (x, z, pitch = .06) => { camYaw = Math.atan2(x - P.x, z - P.z); camPitch = pitch; lookIdle = 0; }, hold: v => { firing = v; fired = false; }, crews, win, kernel, scars, scar, mapOpen: () => mapOpen, groups, spots, match, venues, panes, carsOf: () => cars, cast, bullet, places: PLACES, fire: () => attack(), look, get mate() { return mate; }, makeCar: (...a) => makeCar(...a), damageAt, repair, explode: c => explode(c), sparks, Daemons, Sprites, weather, boat, waypoint, P, cars, peds, tick, action, keys, enterCar, get state() { return state; }, get mission() { return M; }, get wanted() { return wanted; }, setWanted, save: () => save };
+window.GAME = { sunCore: hooksSun, ...hooks11, ...hooks12, ...hooks13, ...hooks14, ...hooks15, colliders, flowCars, trains, stations, HM, FURN, placePiece, openHome, board, slides, get level() { return floorNo; }, get shown() { return shown; }, scene, halls, crowd, music, batched, gov, rig, clockSet: v => clock = v, offerSide, openMusic, addSongs, moodNow, units, swim, visit, beachfolk, travel, openWeapons, density: () => density, info: () => renderer.info.render, aim: (x, z, pitch = .06) => { camYaw = Math.atan2(x - P.x, z - P.z); camPitch = pitch; lookIdle = 0; }, hold: v => { firing = v; fired = false; }, crews, win, kernel, scars, scar, mapOpen: () => mapOpen, groups, spots, match, venues, panes, carsOf: () => cars, cast, bullet, places: PLACES, fire: () => attack(), look, get mate() { return mate; }, makeCar: (...a) => makeCar(...a), damageAt, repair, explode: c => explode(c), sparks, Daemons, Sprites, weather, boat, waypoint, P, cars, peds, tick, action, keys, enterCar, get state() { return state; }, get mission() { return M; }, get wanted() { return wanted; }, setWanted, save: () => save };
 requestAnimationFrame(frame);
 
 loadDone();
